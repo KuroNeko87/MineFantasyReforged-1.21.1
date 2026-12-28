@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "copper"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "minecraft:copper_ingot"
+  }
+}

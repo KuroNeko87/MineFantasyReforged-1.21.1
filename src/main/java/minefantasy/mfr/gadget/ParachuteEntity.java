@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -54,10 +54,10 @@ public class ParachuteEntity extends Entity {
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		entityData.define(HURT_TIME, 0);
-		entityData.define(DAMAGE, 0F);
+		builder.define(HURT_TIME, 0);
+		builder.define(DAMAGE, 0F);
 	}
 
 	public int getHurtTime()
@@ -89,9 +89,9 @@ public class ParachuteEntity extends Entity {
 	}
 
 	@Override
-	public double getPassengersRidingOffset()
+	protected net.minecraft.world.phys.Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale)
 	{
-		return 1D;
+		return minefantasy.mfr.util.Riding.attachment(this, passenger, 1D);
 	}
 
 	/** Punching it down: creative players at once, others after a few hits, which gives the item back */

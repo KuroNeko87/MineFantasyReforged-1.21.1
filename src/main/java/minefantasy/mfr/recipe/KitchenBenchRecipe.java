@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,11 +7,17 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
 import minefantasy.mfr.init.MFRRecipes;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
@@ -27,9 +33,9 @@ public class KitchenBenchRecipe extends CarpenterRecipe {
 
 	private final float dirt;
 
-	public KitchenBenchRecipe(ResourceLocation id, Common common, ResourceLocation sound, float dirt)
+	public KitchenBenchRecipe(Common common, ResourceLocation sound, float dirt)
 	{
-		super(id, common, sound, false);
+		super(common, sound, false);
 		this.dirt = dirt;
 	}
 
@@ -53,27 +59,27 @@ public class KitchenBenchRecipe extends CarpenterRecipe {
 
 	public static class Serializer implements RecipeSerializer<KitchenBenchRecipe> {
 
+		private static final MapCodec<KitchenBenchRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Common.mapCodec("kitchen_tier").forGetter(GridRecipe::common),
+				ResourceLocation.CODEC.optionalFieldOf("sound", ResourceLocation.withDefaultNamespace("block.wood.step")).forGetter(CarpenterRecipe::getSoundId),
+				Codec.FLOAT.optionalFieldOf("dirt", 0F).forGetter(KitchenBenchRecipe::getDirt)
+		).apply(instance, KitchenBenchRecipe::new));
+		private static final StreamCodec<RegistryFriendlyByteBuf, KitchenBenchRecipe> STREAM_CODEC = StreamCodec.composite(
+				Common.STREAM_CODEC, GridRecipe::common,
+				ResourceLocation.STREAM_CODEC, CarpenterRecipe::getSoundId,
+				ByteBufCodecs.FLOAT, KitchenBenchRecipe::getDirt,
+				KitchenBenchRecipe::new);
+
 		@Override
-		public KitchenBenchRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<KitchenBenchRecipe> codec()
 		{
-			return new KitchenBenchRecipe(id, Common.fromJson(id, json, "kitchen_tier"),
-					new ResourceLocation(GsonHelper.getAsString(json, "sound", "minecraft:block.wood.step")),
-					GsonHelper.getAsFloat(json, "dirt", 0F));
+			return CODEC;
 		}
 
 		@Override
-		public KitchenBenchRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, KitchenBenchRecipe> streamCodec()
 		{
-			Common common = Common.fromNetwork(buffer);
-			return new KitchenBenchRecipe(id, common, buffer.readResourceLocation(), buffer.readFloat());
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, KitchenBenchRecipe recipe)
-		{
-			recipe.writeCommon(buffer);
-			buffer.writeResourceLocation(recipe.getSoundId());
-			buffer.writeFloat(recipe.dirt);
+			return STREAM_CODEC;
 		}
 	}
 }

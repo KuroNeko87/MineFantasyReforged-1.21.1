@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:sticky_piston"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:piston"
+    },
+    {
+      "id": "minecraft:slime_ball"
+    }
+  ]
+}

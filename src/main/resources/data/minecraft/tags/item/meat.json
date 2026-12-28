@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minefantasyreforged:wolf_raw",
+    "minefantasyreforged:wolf_cooked",
+    "minefantasyreforged:horse_raw",
+    "minefantasyreforged:horse_cooked",
+    "minefantasyreforged:generic_meat_uncooked",
+    "minefantasyreforged:generic_meat_cooked",
+    "minefantasyreforged:generic_meat_strip_uncooked",
+    "minefantasyreforged:generic_meat_strip_cooked",
+    "minefantasyreforged:generic_meat_chunk_uncooked",
+    "minefantasyreforged:generic_meat_chunk_cooked",
+    "minefantasyreforged:generic_meat_mince_uncooked",
+    "minefantasyreforged:generic_meat_mince_cooked",
+    "minefantasyreforged:jerky",
+    "minefantasyreforged:saussage_raw",
+    "minefantasyreforged:saussage_cooked"
+  ]
+}

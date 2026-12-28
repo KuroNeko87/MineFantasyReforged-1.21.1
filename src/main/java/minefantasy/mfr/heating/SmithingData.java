@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.heating;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -21,11 +22,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ import java.util.function.Supplier;
  * fuel, {@code {"ingredient": {...}, "burn_time": 1200}} in furnace ticks (the heater burns a quarter of that).</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 @SuppressWarnings("unchecked")
 public final class SmithingData {
 
@@ -111,53 +112,61 @@ public final class SmithingData {
 	}
 
 	/** Server -> client: the smithing data as the server loaded it */
-	public record SyncPacket(List<ForgeFuel> fuels, List<HeatableEntry> heatables, List<Carbon> carbon, List<BlastFuel> blastFuels) {
+	public record SyncPacket(List<ForgeFuel> fuels, List<HeatableEntry> heatables, List<Carbon> carbon, List<BlastFuel> blastFuels) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
 
-		public void encode(FriendlyByteBuf buf)
+	public static final Type<SyncPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("smithing_data"));
+
+	@Override
+	public Type<SyncPacket> type()
+	{
+		return TYPE;
+	}
+
+
+		public void encode(net.minecraft.network.RegistryFriendlyByteBuf buf)
 		{
 			buf.writeCollection(fuels, (b, fuel) -> {
-				fuel.ingredient().toNetwork(b);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buf, fuel.ingredient());
 				b.writeFloat(fuel.duration());
 				b.writeVarInt(fuel.temperature());
 				b.writeBoolean(fuel.lights());
 				b.writeBoolean(fuel.refined());
 			});
 			buf.writeCollection(heatables, (b, entry) -> {
-				entry.ingredient().toNetwork(b);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buf, entry.ingredient());
 				b.writeBoolean(entry.fromMaterial());
 				b.writeVarInt(entry.workable());
 				b.writeVarInt(entry.unstable());
 			});
 			buf.writeCollection(carbon, (b, entry) -> {
-				entry.ingredient().toNetwork(b);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buf, entry.ingredient());
 				b.writeVarInt(entry.uses());
 			});
 			buf.writeCollection(blastFuels, (b, entry) -> {
-				entry.ingredient().toNetwork(b);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buf, entry.ingredient());
 				b.writeVarInt(entry.burnTime());
 			});
 		}
 
-		public static SyncPacket decode(FriendlyByteBuf buf)
+		public static SyncPacket decode(net.minecraft.network.RegistryFriendlyByteBuf buf)
 		{
-			List<ForgeFuel> fuels = buf.readList(b -> new ForgeFuel(Ingredient.fromNetwork(b), b.readFloat(), b.readVarInt(), b.readBoolean(),
+			List<ForgeFuel> fuels = buf.readList(b -> new ForgeFuel(Ingredient.CONTENTS_STREAM_CODEC.decode(buf), b.readFloat(), b.readVarInt(), b.readBoolean(),
 					b.readBoolean()));
-			List<HeatableEntry> heatables = buf.readList(b -> new HeatableEntry(Ingredient.fromNetwork(b), b.readBoolean(), b.readVarInt(),
+			List<HeatableEntry> heatables = buf.readList(b -> new HeatableEntry(Ingredient.CONTENTS_STREAM_CODEC.decode(buf), b.readBoolean(), b.readVarInt(),
 					b.readVarInt()));
-			List<Carbon> carbon = buf.readList(b -> new Carbon(Ingredient.fromNetwork(b), b.readVarInt()));
-			List<BlastFuel> blastFuels = buf.readList(b -> new BlastFuel(Ingredient.fromNetwork(b), b.readVarInt()));
+			List<Carbon> carbon = buf.readList(b -> new Carbon(Ingredient.CONTENTS_STREAM_CODEC.decode(buf), b.readVarInt()));
+			List<BlastFuel> blastFuels = buf.readList(b -> new BlastFuel(Ingredient.CONTENTS_STREAM_CODEC.decode(buf), b.readVarInt()));
 			return new SyncPacket(fuels, heatables, carbon, blastFuels);
 		}
 
 		/** In single player the server already filled the same lists; this sets them again to equal copies */
-		public void handle(Supplier<NetworkEvent.Context> context)
+		public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 		{
 			SmithingData.fuels = List.copyOf(fuels);
 			SmithingData.heatables = List.copyOf(heatables);
 			SmithingData.carbon = List.copyOf(carbon);
 			SmithingData.blastFuels = List.copyOf(blastFuels);
 			minefantasy.mfr.compat.common.CompatHooks.smithingDataChanged.run();
-			context.get().setPacketHandled(true);
 		}
 	}
 
@@ -217,7 +226,7 @@ public final class SmithingData {
 
 		private final String kind;
 
-		Loader(String kind, net.minecraftforge.common.crafting.conditions.ICondition.IContext context)
+		Loader(String kind, net.neoforged.neoforge.common.conditions.ICondition.IContext context)
 		{
 			super(MineFantasyReforged.MOD_ID + "/" + kind, context);
 			this.kind = kind;
@@ -255,7 +264,7 @@ public final class SmithingData {
 			try
 			{
 				JsonObject json = GsonHelper.convertToJsonObject(file.json(), kind);
-				Ingredient ingredient = Ingredient.fromJson(json.get("ingredient"));
+				Ingredient ingredient = MFRJson.ingredient(json.get("ingredient"));
 				Object entry = switch (kind)
 				{
 					case "forge_fuels" -> new ForgeFuel(ingredient, GsonHelper.getAsFloat(json, "duration"),
@@ -293,16 +302,16 @@ public final class SmithingData {
 	 * file, with the winner (the first match) and why. Not on clients, and never during play.
 	 */
 	@SubscribeEvent
-	public static void reportConflicts(net.minecraftforge.event.TagsUpdatedEvent event)
+	public static void reportConflicts(net.neoforged.neoforge.event.TagsUpdatedEvent event)
 	{
-		if (event.getUpdateCause() != net.minecraftforge.event.TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD)
+		if (event.getUpdateCause() != net.neoforged.neoforge.event.TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD)
 			return;
 		Map<String, List<?>> lists = Map.of("forge_fuels", fuels, "heatables", heatables, "carbon", carbon, "blast_fuels", blastFuels);
 		lists.forEach((kind, entries) -> {
 			List<minefantasy.mfr.data.DataPrecedence.Source> sources = SOURCES.get(kind);
 			if (sources == null || sources.size() != entries.size())
 				return;
-			for (net.minecraft.world.item.Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS)
+			for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM)
 			{
 				ItemStack stack = new ItemStack(item);
 				List<Integer> matches = new ArrayList<>();
@@ -311,7 +320,7 @@ public final class SmithingData {
 						matches.add(i);
 				if (matches.size() > 1)
 					minefantasy.mfr.data.DataPrecedence.reportIfConflict(kind,
-							String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item)), matches, sources::get, matches.get(0), null);
+							String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)), matches, sources::get, matches.get(0), null);
 			}
 		});
 	}

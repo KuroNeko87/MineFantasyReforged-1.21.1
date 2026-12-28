@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,9 +7,8 @@
 
 package minefantasy.mfr.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.config.ModConfig;
 
 import java.util.List;
 
@@ -19,121 +18,121 @@ import java.util.List;
  */
 public final class MFRConfig {
 
-	public static final ForgeConfigSpec COMMON_SPEC;
-	public static final ForgeConfigSpec CLIENT_SPEC;
+	public static final ModConfigSpec COMMON_SPEC;
+	public static final ModConfigSpec CLIENT_SPEC;
 
 	// ------------------------------------------------------------------ common
 	/** 1.12.2 ConfigCustomMaterial: materials that should not be loaded at all */
-	public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED_MATERIALS;
+	public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_MATERIALS;
 	/** 1.12.2 ConfigSpecials.mythicOreSoundTooltip */
-	public static final ForgeConfigSpec.BooleanValue MYTHIC_ORE_MESSAGE;
+	public static final ModConfigSpec.BooleanValue MYTHIC_ORE_MESSAGE;
 	/** 1.12.2 ConfigHardcore crafting options, read by the minefantasyreforged:config recipe condition */
-	public static final ForgeConfigSpec.BooleanValue HARDCORE_INGOTS;
-	public static final ForgeConfigSpec.BooleanValue ALLOW_STONE_AGE;
-	public static final ForgeConfigSpec.BooleanValue PREVENT_FURNACE_FOOD;
-	public static final ForgeConfigSpec.BooleanValue PREVENT_FURNACE_CERAMIC;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_BOOKS_CRAFT;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_TALISMANS_CRAFT;
+	public static final ModConfigSpec.BooleanValue HARDCORE_INGOTS;
+	public static final ModConfigSpec.BooleanValue ALLOW_STONE_AGE;
+	public static final ModConfigSpec.BooleanValue PREVENT_FURNACE_FOOD;
+	public static final ModConfigSpec.BooleanValue PREVENT_FURNACE_CERAMIC;
+	public static final ModConfigSpec.BooleanValue REMOVE_BOOKS_CRAFT;
+	public static final ModConfigSpec.BooleanValue REMOVE_TALISMANS_CRAFT;
 	/** 1.12.2 ConfigHardcore.HCChotBurn and Heatable.HCCquenchRuin */
-	public static final ForgeConfigSpec.BooleanValue HOT_BURN;
-	public static final ForgeConfigSpec.BooleanValue HARDCORE_QUENCH;
-	public static final ForgeConfigSpec.IntValue DRAGONFORGE_TEMPERATURE;
+	public static final ModConfigSpec.BooleanValue HOT_BURN;
+	public static final ModConfigSpec.BooleanValue HARDCORE_QUENCH;
+	public static final ModConfigSpec.IntValue DRAGONFORGE_TEMPERATURE;
 	/** M9c: the rest of 1.12.2 ConfigHardcore, ConfigTools, ConfigWeapon, ConfigSpecials, ConfigMobs, ConfigCrafting, ConfigClient */
-	public static final ForgeConfigSpec.BooleanValue WEAK_VANILLA_ITEMS;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_CRAFT_BREAD;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_CRAFT_PUMPKIN_PIE;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_CRAFT_CAKE;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_CRAFT_FLINT_AND_STEEL;
-	public static final ForgeConfigSpec.BooleanValue REMOVE_CRAFT_BUCKET;
-	public static final ForgeConfigSpec.DoubleValue HANDPICK_BONUS;
-	public static final ForgeConfigSpec.BooleanValue HANDPICK_FORTUNE;
-	public static final ForgeConfigSpec.IntValue LUMBER_AXE_MAX_LOGS;
-	public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LUMBER_AXE_IGNORED_MODS;
-	public static final ForgeConfigSpec.DoubleValue HEAVY_TOOL_RUIN_CHANCE;
-	public static final ForgeConfigSpec.DoubleValue PARRY_SPEED;
-	public static final ForgeConfigSpec.BooleanValue SAVE_ARROWS;
-	public static final ForgeConfigSpec.BooleanValue HIT_SOUNDS;
-	public static final ForgeConfigSpec.BooleanValue ARMOUR_STEP_SOUND;
-	public static final ForgeConfigSpec.BooleanValue CRITICAL_LIMP;
-	public static final ForgeConfigSpec.IntValue BLAST_FURNACE_MAX_HEIGHT;
+	public static final ModConfigSpec.BooleanValue WEAK_VANILLA_ITEMS;
+	public static final ModConfigSpec.BooleanValue REMOVE_CRAFT_BREAD;
+	public static final ModConfigSpec.BooleanValue REMOVE_CRAFT_PUMPKIN_PIE;
+	public static final ModConfigSpec.BooleanValue REMOVE_CRAFT_CAKE;
+	public static final ModConfigSpec.BooleanValue REMOVE_CRAFT_FLINT_AND_STEEL;
+	public static final ModConfigSpec.BooleanValue REMOVE_CRAFT_BUCKET;
+	public static final ModConfigSpec.DoubleValue HANDPICK_BONUS;
+	public static final ModConfigSpec.BooleanValue HANDPICK_FORTUNE;
+	public static final ModConfigSpec.IntValue LUMBER_AXE_MAX_LOGS;
+	public static final ModConfigSpec.ConfigValue<List<? extends String>> LUMBER_AXE_IGNORED_MODS;
+	public static final ModConfigSpec.DoubleValue HEAVY_TOOL_RUIN_CHANCE;
+	public static final ModConfigSpec.DoubleValue PARRY_SPEED;
+	public static final ModConfigSpec.BooleanValue SAVE_ARROWS;
+	public static final ModConfigSpec.BooleanValue HIT_SOUNDS;
+	public static final ModConfigSpec.BooleanValue ARMOUR_STEP_SOUND;
+	public static final ModConfigSpec.BooleanValue CRITICAL_LIMP;
+	public static final ModConfigSpec.IntValue BLAST_FURNACE_MAX_HEIGHT;
 	/** 1.12.2 RPGElements / ConfigHardcore research options */
-	public static final ForgeConfigSpec.BooleanValue SKILLS_ENABLED;
-	public static final ForgeConfigSpec.DoubleValue LEVEL_SPEED;
-	public static final ForgeConfigSpec.DoubleValue LEVEL_UP_DIFFICULTY;
-	public static final ForgeConfigSpec.BooleanValue EASY_RESEARCH;
-	public static final ForgeConfigSpec.BooleanValue UNLOCK_ALL_RESEARCH;
-	public static final ForgeConfigSpec.BooleanValue GIVE_RESEARCH_BOOK;
+	public static final ModConfigSpec.BooleanValue SKILLS_ENABLED;
+	public static final ModConfigSpec.DoubleValue LEVEL_SPEED;
+	public static final ModConfigSpec.DoubleValue LEVEL_UP_DIFFICULTY;
+	public static final ModConfigSpec.BooleanValue EASY_RESEARCH;
+	public static final ModConfigSpec.BooleanValue UNLOCK_ALL_RESEARCH;
+	public static final ModConfigSpec.BooleanValue GIVE_RESEARCH_BOOK;
 
 	// ------------------------------------------------------------------ client
-	public static final ForgeConfigSpec.BooleanValue SHOW_WEIGHT;
+	public static final ModConfigSpec.BooleanValue SHOW_WEIGHT;
 
 	// stamina (1.12.2 ConfigStamina), balance (ConfigWeapon)
-	public static final ForgeConfigSpec.BooleanValue STAMINA_ENABLED;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_MAX;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_DECAY;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_REGEN;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_IDLE;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_REGEN_SECONDS;
-	public static final ForgeConfigSpec.BooleanValue STAMINA_SCALE_DIFFICULTY;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_WEAPON;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_SPRINT;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_BOW;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_MINING;
-	public static final ForgeConfigSpec.BooleanValue STAMINA_AFFECT_SPEED;
-	public static final ForgeConfigSpec.BooleanValue STAMINA_AFFECT_MINING;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_EXHAUSTED_DAMAGE_DEALT;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_EXHAUSTED_DAMAGE_TAKEN;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_DODGE_FORCE;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_DODGE_COST;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_DODGE_SHIELD_COST;
-	public static final ForgeConfigSpec.BooleanValue STAMINA_LEVEL_UP;
-	public static final ForgeConfigSpec.DoubleValue STAMINA_LEVEL_AMOUNT;
-	public static final ForgeConfigSpec.BooleanValue WEAPON_BALANCE;
-	public static final ForgeConfigSpec.BooleanValue ARROWS_BREAK_GROUND;
-	public static final ForgeConfigSpec.IntValue SYRINGE_COOLDOWN;
-	public static final ForgeConfigSpec.DoubleValue ARROW_BREAK_MOD;
-	public static final ForgeConfigSpec.DoubleValue VANILLA_ARROW_SPREAD;
-	public static final ForgeConfigSpec.DoubleValue VANILLA_ARROW_FIREPOWER;
-	public static final ForgeConfigSpec.DoubleValue VANILLA_SPECIAL_ARROW_SPREAD;
-	public static final ForgeConfigSpec.DoubleValue VANILLA_SPECIAL_ARROW_FIREPOWER;
+	public static final ModConfigSpec.BooleanValue STAMINA_ENABLED;
+	public static final ModConfigSpec.DoubleValue STAMINA_MAX;
+	public static final ModConfigSpec.DoubleValue STAMINA_DECAY;
+	public static final ModConfigSpec.DoubleValue STAMINA_REGEN;
+	public static final ModConfigSpec.DoubleValue STAMINA_IDLE;
+	public static final ModConfigSpec.DoubleValue STAMINA_REGEN_SECONDS;
+	public static final ModConfigSpec.BooleanValue STAMINA_SCALE_DIFFICULTY;
+	public static final ModConfigSpec.DoubleValue STAMINA_WEAPON;
+	public static final ModConfigSpec.DoubleValue STAMINA_SPRINT;
+	public static final ModConfigSpec.DoubleValue STAMINA_BOW;
+	public static final ModConfigSpec.DoubleValue STAMINA_MINING;
+	public static final ModConfigSpec.BooleanValue STAMINA_AFFECT_SPEED;
+	public static final ModConfigSpec.BooleanValue STAMINA_AFFECT_MINING;
+	public static final ModConfigSpec.DoubleValue STAMINA_EXHAUSTED_DAMAGE_DEALT;
+	public static final ModConfigSpec.DoubleValue STAMINA_EXHAUSTED_DAMAGE_TAKEN;
+	public static final ModConfigSpec.DoubleValue STAMINA_DODGE_FORCE;
+	public static final ModConfigSpec.DoubleValue STAMINA_DODGE_COST;
+	public static final ModConfigSpec.DoubleValue STAMINA_DODGE_SHIELD_COST;
+	public static final ModConfigSpec.BooleanValue STAMINA_LEVEL_UP;
+	public static final ModConfigSpec.DoubleValue STAMINA_LEVEL_AMOUNT;
+	public static final ModConfigSpec.BooleanValue WEAPON_BALANCE;
+	public static final ModConfigSpec.BooleanValue ARROWS_BREAK_GROUND;
+	public static final ModConfigSpec.IntValue SYRINGE_COOLDOWN;
+	public static final ModConfigSpec.DoubleValue ARROW_BREAK_MOD;
+	public static final ModConfigSpec.DoubleValue VANILLA_ARROW_SPREAD;
+	public static final ModConfigSpec.DoubleValue VANILLA_ARROW_FIREPOWER;
+	public static final ModConfigSpec.DoubleValue VANILLA_SPECIAL_ARROW_SPREAD;
+	public static final ModConfigSpec.DoubleValue VANILLA_SPECIAL_ARROW_FIREPOWER;
 
 	// food (1.12.2 ConfigStamina, ConfigHardcore food)
-	public static final ForgeConfigSpec.DoubleValue FOOD_EAT_DELAY;
-	public static final ForgeConfigSpec.DoubleValue FOOD_FAT;
-	public static final ForgeConfigSpec.IntValue FOOD_FAT_THRESHOLD;
-	public static final ForgeConfigSpec.IntValue FOOD_REPEAT_LIMIT;
-	public static final ForgeConfigSpec.IntValue FOOD_DIRT_MAX;
-	public static final ForgeConfigSpec.IntValue FOOD_DIRT_SKILL;
-	public static final ForgeConfigSpec.BooleanValue FOOD_OVERHEAT;
-	public static final ForgeConfigSpec.BooleanValue FOOD_COOK_BASICS;
-	public static final ForgeConfigSpec.BooleanValue HUNTER_KNIFE;
-	public static final ForgeConfigSpec.BooleanValue LESS_HUNT;
-	public static final ForgeConfigSpec.BooleanValue DROP_RAWHIDE;
+	public static final ModConfigSpec.DoubleValue FOOD_EAT_DELAY;
+	public static final ModConfigSpec.DoubleValue FOOD_FAT;
+	public static final ModConfigSpec.IntValue FOOD_FAT_THRESHOLD;
+	public static final ModConfigSpec.IntValue FOOD_REPEAT_LIMIT;
+	public static final ModConfigSpec.IntValue FOOD_DIRT_MAX;
+	public static final ModConfigSpec.IntValue FOOD_DIRT_SKILL;
+	public static final ModConfigSpec.BooleanValue FOOD_OVERHEAT;
+	public static final ModConfigSpec.BooleanValue FOOD_COOK_BASICS;
+	public static final ModConfigSpec.BooleanValue HUNTER_KNIFE;
+	public static final ModConfigSpec.BooleanValue LESS_HUNT;
+	public static final ModConfigSpec.BooleanValue DROP_RAWHIDE;
 
 	// armour (1.12.2 ConfigArmour)
-	public static final ForgeConfigSpec.BooleanValue ARMOUR_DAMAGE_TYPES;
-	public static final ForgeConfigSpec.BooleanValue COGWORK_GRIEF;
-	public static final ForgeConfigSpec.BooleanValue COGWORK_JUMP;
-	public static final ForgeConfigSpec.DoubleValue COGWORK_FUEL;
-	public static final ForgeConfigSpec.DoubleValue COGWORK_DURABILITY;
-	public static final ForgeConfigSpec.DoubleValue COGWORK_RATING;
-	public static final ForgeConfigSpec.IntValue COGWORK_APPAREL;
-	public static final ForgeConfigSpec.BooleanValue ARMOUR_DEFLECT_ARROWS;
-	public static final ForgeConfigSpec.BooleanValue ARMOUR_SLOWS;
-	public static final ForgeConfigSpec.DoubleValue ARMOUR_MIN_SPEED;
-	public static final ForgeConfigSpec.DoubleValue ARMOUR_SLOW_RATE;
+	public static final ModConfigSpec.BooleanValue ARMOUR_DAMAGE_TYPES;
+	public static final ModConfigSpec.BooleanValue COGWORK_GRIEF;
+	public static final ModConfigSpec.BooleanValue COGWORK_JUMP;
+	public static final ModConfigSpec.DoubleValue COGWORK_FUEL;
+	public static final ModConfigSpec.DoubleValue COGWORK_DURABILITY;
+	public static final ModConfigSpec.DoubleValue COGWORK_RATING;
+	public static final ModConfigSpec.IntValue COGWORK_APPAREL;
+	public static final ModConfigSpec.BooleanValue ARMOUR_DEFLECT_ARROWS;
+	public static final ModConfigSpec.BooleanValue ARMOUR_SLOWS;
+	public static final ModConfigSpec.DoubleValue ARMOUR_MIN_SPEED;
+	public static final ModConfigSpec.DoubleValue ARMOUR_SLOW_RATE;
 
 	// client stamina bar
-	public static final ForgeConfigSpec.IntValue STAMINA_BAR_X_ORIENT;
-	public static final ForgeConfigSpec.IntValue STAMINA_BAR_Y_ORIENT;
-	public static final ForgeConfigSpec.IntValue STAMINA_BAR_X;
-	public static final ForgeConfigSpec.IntValue STAMINA_BAR_Y;
-	public static final ForgeConfigSpec.IntValue STAMINA_BAR_DIRECTION;
-	public static final ForgeConfigSpec.BooleanValue STAMINA_BREATH_SOUND;
+	public static final ModConfigSpec.IntValue STAMINA_BAR_X_ORIENT;
+	public static final ModConfigSpec.IntValue STAMINA_BAR_Y_ORIENT;
+	public static final ModConfigSpec.IntValue STAMINA_BAR_X;
+	public static final ModConfigSpec.IntValue STAMINA_BAR_Y;
+	public static final ModConfigSpec.IntValue STAMINA_BAR_DIRECTION;
+	public static final ModConfigSpec.BooleanValue STAMINA_BREATH_SOUND;
 
 	static
 	{
-		ForgeConfigSpec.Builder common = new ForgeConfigSpec.Builder();
+		ModConfigSpec.Builder common = new ModConfigSpec.Builder();
 		common.push("materials");
 		DISABLED_MATERIALS = common
 				.comment("Custom materials (metal, wood, leather) that are not loaded, e.g. [\"tin\", \"ebony_wood\"].",
@@ -280,7 +279,7 @@ public final class MFRConfig {
 		minefantasy.mfr.compat.common.CompatConfig.defineCommon(common);
 		COMMON_SPEC = common.build();
 
-		ForgeConfigSpec.Builder client = new ForgeConfigSpec.Builder();
+		ModConfigSpec.Builder client = new ModConfigSpec.Builder();
 		client.push("tooltips");
 		SHOW_WEIGHT = client.comment("Show the weight of material items").define("showWeight", true);
 		client.pop();
@@ -298,10 +297,10 @@ public final class MFRConfig {
 
 	private MFRConfig() {}
 
-	public static void register()
+	public static void register(net.neoforged.fml.ModContainer container)
 	{
-		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
-		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
+		container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
+		container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
 	}
 
 	/**
@@ -313,33 +312,33 @@ public final class MFRConfig {
 	}
 
 	/** Config value, or its default while the config isn't loaded (early load, or client without a server config) */
-	public static boolean get(ForgeConfigSpec.BooleanValue value)
+	public static boolean get(ModConfigSpec.BooleanValue value)
 	{
 		return COMMON_SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 
-	public static double get(ForgeConfigSpec.DoubleValue value)
+	public static double get(ModConfigSpec.DoubleValue value)
 	{
 		return COMMON_SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 
-	public static int get(ForgeConfigSpec.IntValue value)
+	public static int get(ModConfigSpec.IntValue value)
 	{
 		return COMMON_SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 
-	public static float getF(ForgeConfigSpec.DoubleValue value)
+	public static float getF(ModConfigSpec.DoubleValue value)
 	{
 		return (float) get(value);
 	}
 
 	/** Client config value, or its default before the config loads */
-	public static int client(ForgeConfigSpec.IntValue value)
+	public static int client(ModConfigSpec.IntValue value)
 	{
 		return CLIENT_SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 
-	public static boolean client(ForgeConfigSpec.BooleanValue value)
+	public static boolean client(ModConfigSpec.BooleanValue value)
 	{
 		return CLIENT_SPEC.isLoaded() ? value.get() : value.getDefault();
 	}

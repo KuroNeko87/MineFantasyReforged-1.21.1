@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.bomb.BombComponentItem;
 import minefantasy.mfr.bomb.BombItem;
 import minefantasy.mfr.bomb.ExplodingArrowItem;
@@ -36,7 +37,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -140,7 +141,7 @@ public class BombBenchBlockEntity extends SyncedBlockEntity implements MenuProvi
 	private boolean canFit(ItemStack result)
 	{
 		ItemStack current = inventory.getStackInSlot(RESULT);
-		return current.isEmpty() || ItemStack.isSameItemSameTags(current, result) && current.getCount() + result.getCount() <= current.getMaxStackSize();
+		return current.isEmpty() || ItemStack.isSameItemSameComponents(current, result) && current.getCount() + result.getCount() <= current.getMaxStackSize();
 	}
 
 	/**
@@ -178,7 +179,7 @@ public class BombBenchBlockEntity extends SyncedBlockEntity implements MenuProvi
 				return false;
 			efficiency = ToolHelper.getCrafterEfficiency(spanner);
 			level.playSound(null, worldPosition, MFRSounds.TWIST_BOLT.get(), SoundSource.BLOCKS, 0.25F, 1F);
-			spanner.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			spanner.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		}
 		progress += efficiency;
 		if (progress >= MAX_PROGRESS)
@@ -227,7 +228,7 @@ public class BombBenchBlockEntity extends SyncedBlockEntity implements MenuProvi
 			inventory.setStackInSlot(SPARE, container);
 			return;
 		}
-		if (ItemStack.isSameItemSameTags(spare, container))
+		if (ItemStack.isSameItemSameComponents(spare, container))
 		{
 			int moved = Math.min(container.getCount(), spare.getMaxStackSize() - spare.getCount());
 			spare.grow(moved);
@@ -243,10 +244,11 @@ public class BombBenchBlockEntity extends SyncedBlockEntity implements MenuProvi
 	{
 		ItemStack result = inventory.getStackInSlot(RESULT);
 		if (!(result.getItem() instanceof BombItem) || result.getItem() instanceof BombItem.Crude
-				|| result.getTag() == null || result.getTag().getBoolean(Explosive.STICKY))
+				|| !result.has(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get()) || result.get(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get()).sticky())
 			return false;
 		ItemStack sticky = result.copy();
-		sticky.getOrCreateTag().putBoolean(Explosive.STICKY, true);
+		minefantasy.mfr.init.MFRComponents.ExplosiveParts parts = sticky.get(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get());
+		sticky.set(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get(), new minefantasy.mfr.init.MFRComponents.ExplosiveParts(parts.casing(), parts.filling(), parts.fuse(), parts.powder(), true));
 		inventory.setStackInSlot(RESULT, sticky);
 		return true;
 	}
@@ -265,18 +267,18 @@ public class BombBenchBlockEntity extends SyncedBlockEntity implements MenuProvi
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 	}
 }

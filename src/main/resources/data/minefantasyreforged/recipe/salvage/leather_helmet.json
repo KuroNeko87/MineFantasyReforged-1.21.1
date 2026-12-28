@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:leather_helmet"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:leather",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:compass"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:redstone"
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 4
+    }
+  ]
+}

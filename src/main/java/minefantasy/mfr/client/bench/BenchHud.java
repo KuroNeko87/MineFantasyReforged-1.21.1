@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,35 +22,39 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * The bars above the hotbar while looking at a bench (1.12.2 MineFantasyHUD.renderCraftMetre / renderQualityBalance):
  * project and progress on the anvil and carpenter bench, the anvil's quality marker, and the forge's temperature and
  * fuel.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public final class BenchHud implements IGuiOverlay {
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+public final class BenchHud implements LayeredDraw.Layer {
 
 	private static final int BAR = 160;
 
 	private BenchHud() {}
 
 	@SubscribeEvent
-	public static void register(RegisterGuiOverlaysEvent event)
+	public static void register(RegisterGuiLayersEvent event)
 	{
-		event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "bench_metre", new BenchHud());
+		event.registerAbove(VanillaGuiLayers.HOTBAR, minefantasy.mfr.MineFantasyReforged.id("bench_metre"), new BenchHud());
 	}
 
 	@Override
-	public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height)
+	public void render(GuiGraphics graphics, DeltaTracker delta)
 	{
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		float partialTick = delta.getGameTimeDeltaPartialTick(false);
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.options.hideGui || minecraft.screen != null || minecraft.level == null)

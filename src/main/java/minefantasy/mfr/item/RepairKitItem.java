@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,7 @@
 
 package minefantasy.mfr.item;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.block.RepairKitBlock;
 import minefantasy.mfr.material.MFRRarity;
 import net.minecraft.ChatFormatting;
@@ -31,7 +32,7 @@ public class RepairKitItem extends MFRBlockItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (kit.isOrnate())
 		{
@@ -42,7 +43,7 @@ public class RepairKitItem extends MFRBlockItem {
 			tooltip.add(line("attribute.kit.repairRate.name", kit.repairLevel));
 		tooltip.add(line("attribute.kit.repairChance.name", kit.successRate));
 		tooltip.add(line("attribute.kit.breakChance.name", kit.breakChance));
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 	}
 
 	private static Component line(String key, float value)

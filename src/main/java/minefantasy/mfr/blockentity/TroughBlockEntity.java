@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,12 @@
 
 package minefantasy.mfr.blockentity;
 
+import minefantasy.mfr.init.MFRComponents;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.heating.IQuenchBlock;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.material.CustomMaterial;
@@ -102,17 +108,29 @@ public class TroughBlockEntity extends SyncedBlockEntity implements IQuenchBlock
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putInt("fill", fill);
 		tag.putString("material", material);
 	}
 
+	/** The trough's item keeps its wood and water: its loot table copies these */
 	@Override
-	public void load(CompoundTag tag)
+	protected void collectImplicitComponents(DataComponentMap.Builder components)
 	{
-		super.load(tag);
+		super.collectImplicitComponents(components);
+		components.set(MFRComponents.MATERIALS.get(), new MFRComponents.Materials(java.util.Optional.of(material), java.util.Optional.empty()));
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("fill", fill);
+		BlockEntity.addEntityType(tag, getType());
+		components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+	}
+
+	@Override
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+	{
+		super.loadAdditional(tag, registries);
 		fill = tag.getInt("fill");
 		if (tag.contains("material"))
 			material = tag.getString("material");
@@ -120,9 +138,9 @@ public class TroughBlockEntity extends SyncedBlockEntity implements IQuenchBlock
 
 	/** The wood colour is a block tint: redraw when the material arrives */
 	@Override
-	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet)
+	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries)
 	{
-		super.onDataPacket(connection, packet);
+		super.onDataPacket(connection, packet, registries);
 		if (level != null && level.isClientSide)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 	}

@@ -8,7 +8,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:carpenter_bench"
+        "id": "minefantasyreforged:carpenter_bench"
       },
       "unlocked": true,
       "pages": [
@@ -31,7 +31,7 @@
       "y": -4,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:salvage_basic"
+        "id": "minefantasyreforged:salvage_basic"
       },
       "unlocked": true,
       "pages": [
@@ -58,7 +58,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:book"
+        "id": "minecraft:book"
       },
       "unlocked": true,
       "pages": [
@@ -387,7 +387,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:research_book"
+        "id": "minefantasyreforged:research_book"
       },
       "unlocked": true,
       "pages": [
@@ -414,7 +414,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:talisman_lesser"
+        "id": "minefantasyreforged:talisman_lesser"
       },
       "parent": "research",
       "unlocked": true,
@@ -580,7 +580,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:copper_ore"
+        "id": "minecraft:copper_ore"
       },
       "unlocked": true,
       "pages": [
@@ -616,10 +616,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minecraft:copper_ore"
+            "id": "minecraft:copper_ore"
           },
           "output": {
-            "item": "minecraft:copper_ingot"
+            "id": "minecraft:copper_ingot"
           },
           "conditions": [
             {
@@ -652,10 +652,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minefantasyreforged:tin_ore"
+            "id": "minefantasyreforged:tin_ore"
           },
           "output": {
-            "item": "minefantasyreforged:tin_ingot"
+            "id": "minefantasyreforged:tin_ingot"
           },
           "conditions": [
             {
@@ -688,10 +688,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minefantasyreforged:silver_ore"
+            "id": "minefantasyreforged:silver_ore"
           },
           "output": {
-            "item": "minefantasyreforged:silver_ingot"
+            "id": "minefantasyreforged:silver_ingot"
           },
           "conditions": [
             {
@@ -791,7 +791,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:log_ironbark"
+        "id": "minefantasyreforged:log_ironbark"
       },
       "parent": "ores",
       "unlocked": true,
@@ -849,7 +849,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:chimney_stone_thin"
+        "id": "minefantasyreforged:chimney_stone_thin"
       },
       "unlocked": true,
       "pages": [
@@ -911,7 +911,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:leather"
+        "id": "minecraft:leather"
       },
       "unlocked": true,
       "special": true,
@@ -959,7 +959,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:nail"
+        "id": "minefantasyreforged:nail"
       },
       "unlocked": true,
       "pages": [
@@ -1124,7 +1124,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:clay_pot"
+        "id": "minefantasyreforged:clay_pot"
       },
       "parent": "commodities",
       "unlocked": true,
@@ -1204,7 +1204,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_hammer"
+        "id": "minefantasyreforged:standard_hammer"
       },
       "unlocked": true,
       "pages": [
@@ -1337,7 +1337,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:feather"
+        "id": "minecraft:feather"
       },
       "parent": "craft_crafters",
       "unlocked": true,
@@ -1355,7 +1355,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:iron_sword"
+        "id": "minecraft:iron_sword"
       },
       "parent": "stamina",
       "unlocked": true,
@@ -1393,7 +1393,7 @@
       "y": 0,
       "artefacts": 5,
       "icon": {
-        "item": "minefantasyreforged:hide_chestplate"
+        "id": "minefantasyreforged:hide_chestplate"
       },
       "parent": "combat",
       "unlocked": true,
@@ -1459,7 +1459,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:flint_and_steel"
+        "id": "minecraft:flint_and_steel"
       },
       "unlocked": true,
       "pages": [
@@ -1503,7 +1503,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:dragon_heart"
+        "id": "minefantasyreforged:dragon_heart"
       },
       "unlocked": true,
       "pages": [
@@ -1564,7 +1564,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:beef"
+        "id": "minecraft:beef"
       },
       "unlocked": true,
       "pages": [
@@ -1624,7 +1624,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bloomery"
+        "id": "minefantasyreforged:bloomery"
       },
       "unlocked": true,
       "special": true,
@@ -1656,7 +1656,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:crucible_stone"
+        "id": "minefantasyreforged:crucible_stone"
       },
       "unlocked": true,
       "special": true,
@@ -1723,7 +1723,7 @@
       "y": 0,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:fireclay"
+        "id": "minefantasyreforged:fireclay"
       },
       "parent": "crucible",
       "skills": {
@@ -1781,7 +1781,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:copper_ingot"
+        "id": "minecraft:copper_ingot"
       },
       "unlocked": true,
       "metal_tier": "copper",
@@ -1805,10 +1805,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minecraft:copper_ore"
+            "id": "minecraft:copper_ore"
           },
           "output": {
-            "item": "minecraft:copper_ingot"
+            "id": "minecraft:copper_ingot"
           },
           "conditions": [
             {
@@ -1826,7 +1826,7 @@
       "y": 2,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:bronze_ingot"
+        "id": "minefantasyreforged:bronze_ingot"
       },
       "parent": "crucible",
       "skills": {
@@ -1853,10 +1853,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minefantasyreforged:tin_ore"
+            "id": "minefantasyreforged:tin_ore"
           },
           "output": {
-            "item": "minefantasyreforged:tin_ingot"
+            "id": "minefantasyreforged:tin_ingot"
           },
           "conditions": [
             {
@@ -1880,7 +1880,7 @@
       "y": 4,
       "artefacts": 1,
       "icon": {
-        "item": "minecraft:iron_ingot"
+        "id": "minecraft:iron_ingot"
       },
       "skills": {
         "artisanry": 10
@@ -1916,10 +1916,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minecraft:iron_ore"
+            "id": "minecraft:iron_ore"
           },
           "output": {
-            "item": "minecraft:iron_ingot"
+            "id": "minecraft:iron_ingot"
           },
           "conditions": [
             {
@@ -1937,7 +1937,7 @@
       "y": 6,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:coal_flux"
+        "id": "minefantasyreforged:coal_flux"
       },
       "parent": "smelt_iron",
       "skills": {
@@ -1969,7 +1969,7 @@
       "y": 5,
       "artefacts": 5,
       "icon": {
-        "item": "minefantasyreforged:blast_heater"
+        "id": "minefantasyreforged:blast_heater"
       },
       "parent": "smelt_iron",
       "special": true,
@@ -2071,7 +2071,7 @@
       "y": 5,
       "artefacts": 4,
       "icon": {
-        "item": "minefantasyreforged:furnace_stone"
+        "id": "minefantasyreforged:furnace_stone"
       },
       "parent": "smelt_iron",
       "special": true,
@@ -2169,7 +2169,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:pig_iron_ingot"
+        "id": "minefantasyreforged:pig_iron_ingot"
       },
       "parent": "blast_furnace",
       "unlocked": true,
@@ -2212,7 +2212,7 @@
       "y": 5,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:steel_ingot"
+        "id": "minefantasyreforged:steel_ingot"
       },
       "parent": "smelt_pig_iron",
       "skills": {
@@ -2251,7 +2251,7 @@
       "y": 5,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:diamond_shards"
+        "id": "minefantasyreforged:diamond_shards"
       },
       "parent": "smelt_steel",
       "skills": {
@@ -2284,7 +2284,7 @@
       "y": 3,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:obsidian_ingot"
+        "id": "minefantasyreforged:obsidian_ingot"
       },
       "parent": "smelt_steel",
       "skills": {
@@ -2317,7 +2317,7 @@
       "y": 7,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:black_steel_ingot"
+        "id": "minefantasyreforged:black_steel_ingot"
       },
       "parent": "smelt_steel",
       "skills": {
@@ -2356,7 +2356,7 @@
       "y": -1,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:dragon_heart"
+        "id": "minefantasyreforged:dragon_heart"
       },
       "skills": {
         "artisanry": 50
@@ -2379,7 +2379,7 @@
       "y": 9,
       "artefacts": 5,
       "icon": {
-        "item": "minefantasyreforged:red_steel_ingot"
+        "id": "minefantasyreforged:red_steel_ingot"
       },
       "parent": "smelt_black_steel",
       "skills": {
@@ -2412,7 +2412,7 @@
       "y": 9,
       "artefacts": 5,
       "icon": {
-        "item": "minefantasyreforged:blue_steel_ingot"
+        "id": "minefantasyreforged:blue_steel_ingot"
       },
       "parent": "smelt_black_steel",
       "skills": {
@@ -2445,7 +2445,7 @@
       "y": 12,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:mithril_ingot"
+        "id": "minefantasyreforged:mithril_ingot"
       },
       "skills": {
         "artisanry": 75
@@ -2475,7 +2475,7 @@
       "y": 12,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:adamantium_ingot"
+        "id": "minefantasyreforged:adamantium_ingot"
       },
       "skills": {
         "artisanry": 75
@@ -2505,7 +2505,7 @@
       "y": 13,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:ancient_jewel_master"
+        "id": "minefantasyreforged:ancient_jewel_master"
       },
       "special": true,
       "skills": {
@@ -2539,7 +2539,7 @@
       "y": 15,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:ignotumite_ingot"
+        "id": "minefantasyreforged:ignotumite_ingot"
       },
       "parent": "smelt_master",
       "skills": {
@@ -2566,7 +2566,7 @@
       "y": 15,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:mithium_ingot"
+        "id": "minefantasyreforged:mithium_ingot"
       },
       "parent": "smelt_master",
       "skills": {
@@ -2593,7 +2593,7 @@
       "y": 16,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:ender_ingot"
+        "id": "minefantasyreforged:ender_ingot"
       },
       "parent": "smelt_master",
       "skills": {
@@ -2620,7 +2620,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:stone_pick"
+        "id": "minefantasyreforged:stone_pick"
       },
       "unlocked": true,
       "pages": [
@@ -2819,7 +2819,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bellows"
+        "id": "minefantasyreforged:bellows"
       },
       "unlocked": true,
       "pages": [
@@ -2842,7 +2842,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:trough_wood"
+        "id": "minefantasyreforged:trough_wood"
       },
       "parent": "bellows",
       "unlocked": true,
@@ -2876,7 +2876,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:forge_stone"
+        "id": "minefantasyreforged:forge_stone"
       },
       "unlocked": true,
       "pages": [
@@ -2912,7 +2912,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:anvil_iron"
+        "id": "minefantasyreforged:anvil_iron"
       },
       "parent": "forge",
       "unlocked": true,
@@ -3010,7 +3010,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bar"
+        "id": "minefantasyreforged:bar"
       },
       "parent": "anvil",
       "unlocked": true,
@@ -3046,7 +3046,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:leather_apron"
+        "id": "minefantasyreforged:leather_apron"
       },
       "parent": "anvil",
       "unlocked": true,
@@ -3070,7 +3070,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_pick"
+        "id": "minefantasyreforged:standard_pick"
       },
       "parent": "bar",
       "unlocked": true,
@@ -3118,7 +3118,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_heavy_pick"
+        "id": "minefantasyreforged:standard_heavy_pick"
       },
       "parent": "craft_tools",
       "unlocked": true,
@@ -3206,7 +3206,7 @@
       "y": 1,
       "artefacts": 5,
       "icon": {
-        "item": "minefantasyreforged:standard_sword"
+        "id": "minefantasyreforged:standard_sword"
       },
       "parent": "bar",
       "unlocked": true,
@@ -3280,7 +3280,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_battleaxe"
+        "id": "minefantasyreforged:standard_battleaxe"
       },
       "parent": "craft_weapons",
       "unlocked": true,
@@ -3354,7 +3354,7 @@
       "y": 4,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_arrow"
+        "id": "minefantasyreforged:standard_arrow"
       },
       "parent": "bar",
       "unlocked": true,
@@ -3398,7 +3398,7 @@
       "y": -1,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:ornate_items"
+        "id": "minefantasyreforged:ornate_items"
       },
       "skills": {
         "artisanry": 35
@@ -3423,7 +3423,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:stud_leather_chestplate"
+        "id": "minefantasyreforged:stud_leather_chestplate"
       },
       "parent": "anvil",
       "unlocked": true,
@@ -3549,7 +3549,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:standard_chain_chestplate"
+        "id": "minefantasyreforged:standard_chain_chestplate"
       },
       "parent": "craft_armour_light",
       "skills": {
@@ -3633,7 +3633,7 @@
       "y": 3,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:standard_plate_chestplate"
+        "id": "minefantasyreforged:standard_plate_chestplate"
       },
       "parent": "craft_armour_medium",
       "skills": {
@@ -3749,7 +3749,7 @@
       "y": 5,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:standard_arrow_bodkin"
+        "id": "minefantasyreforged:standard_arrow_bodkin"
       },
       "parent": "arrows",
       "skills": {
@@ -3775,7 +3775,7 @@
       "y": 5,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:standard_arrow_broad"
+        "id": "minefantasyreforged:standard_arrow_broad"
       },
       "parent": "arrows",
       "skills": {
@@ -3801,7 +3801,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_spanner"
+        "id": "minefantasyreforged:standard_spanner"
       },
       "unlocked": true,
       "pages": [
@@ -3830,7 +3830,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bolt"
+        "id": "minefantasyreforged:bolt"
       },
       "parent": "engineering_tools",
       "unlocked": true,
@@ -3888,7 +3888,7 @@
       "y": -1,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:tungsten_ingot"
+        "id": "minefantasyreforged:tungsten_ingot"
       },
       "parent": "engineering_components",
       "skills": {
@@ -3923,7 +3923,7 @@
       "y": -1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:coke"
+        "id": "minefantasyreforged:coke"
       },
       "parent": "engineering_components",
       "pages": [
@@ -3940,10 +3940,10 @@
         {
           "type": "smelting",
           "input": {
-            "item": "minefantasyreforged:prepared_coal"
+            "id": "minefantasyreforged:prepared_coal"
           },
           "output": {
-            "item": "minefantasyreforged:coke"
+            "id": "minefantasyreforged:coke"
           }
         }
       ]
@@ -3955,7 +3955,7 @@
       "y": 0,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:climbing_pick_basic"
+        "id": "minefantasyreforged:climbing_pick_basic"
       },
       "parent": "engineering_components",
       "unlocked": true,
@@ -3983,7 +3983,7 @@
       "y": 1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:spyglass"
+        "id": "minefantasyreforged:spyglass"
       },
       "parent": "climber",
       "skills": {
@@ -4009,7 +4009,7 @@
       "y": 2,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:parachute"
+        "id": "minefantasyreforged:parachute"
       },
       "parent": "climber",
       "skills": {
@@ -4035,7 +4035,7 @@
       "y": -2,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:syringe_empty"
+        "id": "minefantasyreforged:syringe_empty"
       },
       "parent": "engineering_components",
       "skills": {
@@ -4061,7 +4061,7 @@
       "y": 2,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:tanner_metal"
+        "id": "minefantasyreforged:tanner_metal"
       },
       "parent": "engineering_components",
       "skills": {
@@ -4088,7 +4088,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:crucible_auto"
+        "id": "minefantasyreforged:crucible_auto"
       },
       "parent": "engineering_tanner",
       "skills": {
@@ -4143,7 +4143,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:forge_metal"
+        "id": "minefantasyreforged:forge_metal"
       },
       "parent": "advanced_crucible",
       "skills": {
@@ -4170,7 +4170,7 @@
       "y": 0,
       "artefacts": 4,
       "icon": {
-        "item": "minefantasyreforged:blackpowder"
+        "id": "minefantasyreforged:blackpowder"
       },
       "skills": {
         "engineering": 0
@@ -4207,7 +4207,7 @@
       "y": -2,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:blackpowder_advanced"
+        "id": "minefantasyreforged:blackpowder_advanced"
       },
       "parent": "blackpowder",
       "skills": {
@@ -4233,7 +4233,7 @@
       "y": 2,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:bomb_custom"
+        "id": "minefantasyreforged:bomb_custom"
       },
       "parent": "blackpowder",
       "special": true,
@@ -4281,7 +4281,7 @@
       "y": 1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:bomb_press"
+        "id": "minefantasyreforged:bomb_press"
       },
       "parent": "bombs",
       "skills": {
@@ -4307,7 +4307,7 @@
       "y": 1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:exploding_arrow"
+        "id": "minefantasyreforged:exploding_arrow"
       },
       "parent": "bombs",
       "skills": {
@@ -4339,7 +4339,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bomb_fuse"
+        "id": "minefantasyreforged:bomb_fuse"
       },
       "parent": "bombs",
       "unlocked": true,
@@ -4373,7 +4373,7 @@
       "y": 4,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:shrapnel"
+        "id": "minefantasyreforged:shrapnel"
       },
       "parent": "bombs",
       "skills": {
@@ -4399,7 +4399,7 @@
       "y": 6,
       "artefacts": 2,
       "icon": {
-        "item": "minecraft:blaze_powder"
+        "id": "minecraft:blaze_powder"
       },
       "parent": "shrapnel",
       "skills": {
@@ -4433,7 +4433,7 @@
       "y": 2,
       "artefacts": 1,
       "icon": {
-        "item": "minecraft:slime_ball"
+        "id": "minecraft:slime_ball"
       },
       "parent": "bombs",
       "skills": {
@@ -4457,7 +4457,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bomb_casing_ceramic"
+        "id": "minefantasyreforged:bomb_casing_ceramic"
       },
       "parent": "bombs",
       "unlocked": true,
@@ -4487,7 +4487,7 @@
       "y": 5,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:bomb_casing_iron"
+        "id": "minefantasyreforged:bomb_casing_iron"
       },
       "parent": "bomb_ceramic",
       "skills": {
@@ -4513,7 +4513,7 @@
       "y": 7,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:bomb_casing_obsidian"
+        "id": "minefantasyreforged:bomb_casing_obsidian"
       },
       "parent": "bomb_iron",
       "skills": {
@@ -4539,7 +4539,7 @@
       "y": 9,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:bomb_casing_crystal"
+        "id": "minefantasyreforged:bomb_casing_crystal"
       },
       "parent": "bomb_obsidian",
       "skills": {
@@ -4565,7 +4565,7 @@
       "y": 3,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:mine_casing_ceramic"
+        "id": "minefantasyreforged:mine_casing_ceramic"
       },
       "parent": "bombs",
       "skills": {
@@ -4597,7 +4597,7 @@
       "y": 5,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:mine_casing_iron"
+        "id": "minefantasyreforged:mine_casing_iron"
       },
       "parent": "mine_ceramic",
       "skills": {
@@ -4623,7 +4623,7 @@
       "y": 7,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:mine_casing_obsidian"
+        "id": "minefantasyreforged:mine_casing_obsidian"
       },
       "parent": "mine_iron",
       "skills": {
@@ -4649,7 +4649,7 @@
       "y": 9,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:mine_casing_crystal"
+        "id": "minefantasyreforged:mine_casing_crystal"
       },
       "parent": "mine_obsidian",
       "skills": {
@@ -4675,7 +4675,7 @@
       "y": 0,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:crossbow_bench"
+        "id": "minefantasyreforged:crossbow_bench"
       },
       "special": true,
       "skills": {
@@ -4727,7 +4727,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:crossbow_stock_wood"
+        "id": "minefantasyreforged:crossbow_stock_wood"
       },
       "parent": "crossbows",
       "unlocked": true,
@@ -4761,7 +4761,7 @@
       "y": 4,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:crossbow_stock_iron"
+        "id": "minefantasyreforged:crossbow_stock_iron"
       },
       "parent": "crossbow_shafts",
       "skills": {
@@ -4787,7 +4787,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:crossbow_arms_basic"
+        "id": "minefantasyreforged:crossbow_arms_basic"
       },
       "parent": "crossbows",
       "unlocked": true,
@@ -4831,7 +4831,7 @@
       "y": -3,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:crossbow_arms_advanced"
+        "id": "minefantasyreforged:crossbow_arms_advanced"
       },
       "parent": "crossbow_heads",
       "skills": {
@@ -4857,7 +4857,7 @@
       "y": -3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:crossbow_bayonet"
+        "id": "minefantasyreforged:crossbow_bayonet"
       },
       "parent": "crossbow_heads",
       "skills": {
@@ -4883,7 +4883,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:crossbow_ammo"
+        "id": "minefantasyreforged:crossbow_ammo"
       },
       "parent": "crossbow_shafts",
       "skills": {
@@ -4909,7 +4909,7 @@
       "y": 3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:crossbow_scope"
+        "id": "minefantasyreforged:crossbow_scope"
       },
       "parent": "crossbow_shafts",
       "skills": {
@@ -4935,7 +4935,7 @@
       "y": -3,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:block_cogwork_helm"
+        "id": "minefantasyreforged:block_cogwork_helm"
       },
       "parent": "tungsten",
       "skills": {
@@ -5074,7 +5074,7 @@
       "y": -3,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:composite_alloy_ingot"
+        "id": "minefantasyreforged:composite_alloy_ingot"
       },
       "parent": "tungsten",
       "skills": {
@@ -5101,7 +5101,7 @@
       "y": 0,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:repair_kit_basic"
+        "id": "minefantasyreforged:repair_kit_basic"
       },
       "skills": {
         "artisanry": 10
@@ -5126,7 +5126,7 @@
       "y": 0,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:repair_kit_advanced"
+        "id": "minefantasyreforged:repair_kit_advanced"
       },
       "parent": "repair_basic",
       "skills": {
@@ -5152,7 +5152,7 @@
       "y": 2,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:repair_kit_ornate"
+        "id": "minefantasyreforged:repair_kit_ornate"
       },
       "parent": "repair_advanced",
       "skills": {
@@ -5178,7 +5178,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:timber_cut"
+        "id": "minefantasyreforged:timber_cut"
       },
       "unlocked": true,
       "pages": [
@@ -5237,7 +5237,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:reinforced_stone"
+        "id": "minefantasyreforged:reinforced_stone"
       },
       "unlocked": true,
       "pages": [
@@ -5266,7 +5266,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:framed_glass"
+        "id": "minefantasyreforged:framed_glass"
       },
       "unlocked": true,
       "pages": [
@@ -5295,7 +5295,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:cobble_brick"
+        "id": "minefantasyreforged:cobble_brick"
       },
       "parent": "reinforced_stone",
       "unlocked": true,
@@ -5333,7 +5333,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:steel_bars"
+        "id": "minefantasyreforged:steel_bars"
       },
       "parent": "glass",
       "unlocked": true,
@@ -5362,7 +5362,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:thatch"
+        "id": "minefantasyreforged:thatch"
       },
       "unlocked": true,
       "pages": [
@@ -5391,7 +5391,7 @@
       "y": 0,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:refined_planks"
+        "id": "minefantasyreforged:refined_planks"
       },
       "skills": {
         "construction": 0
@@ -5434,7 +5434,7 @@
       "y": -1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:clay_wall"
+        "id": "minefantasyreforged:clay_wall"
       },
       "skills": {
         "construction": 5
@@ -5459,7 +5459,7 @@
       "y": 0,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:paint_brush"
+        "id": "minefantasyreforged:paint_brush"
       },
       "parent": "refined_planks",
       "skills": {
@@ -5491,7 +5491,7 @@
       "y": 0,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:reinforced_stone_framed"
+        "id": "minefantasyreforged:reinforced_stone_framed"
       },
       "parent": "brickworks",
       "skills": {
@@ -5523,7 +5523,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:rack_wood"
+        "id": "minefantasyreforged:rack_wood"
       },
       "unlocked": true,
       "pages": [
@@ -5550,7 +5550,7 @@
       "y": 4,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:food_box_basic"
+        "id": "minefantasyreforged:food_box_basic"
       },
       "parent": "tool_rack",
       "unlocked": true,
@@ -5578,7 +5578,7 @@
       "y": 4,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:ammo_box_basic"
+        "id": "minefantasyreforged:ammo_box_basic"
       },
       "parent": "food_box",
       "skills": {
@@ -5608,7 +5608,7 @@
       "y": 4,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:crate_basic"
+        "id": "minefantasyreforged:crate_basic"
       },
       "parent": "ammo_box",
       "skills": {
@@ -5638,7 +5638,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:kitchen_bench_granite"
+        "id": "minefantasyreforged:kitchen_bench_granite"
       },
       "unlocked": true,
       "pages": [
@@ -5673,7 +5673,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:pie_tray"
+        "id": "minefantasyreforged:pie_tray"
       },
       "unlocked": true,
       "pages": [
@@ -5708,7 +5708,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:firepit"
+        "id": "minefantasyreforged:firepit"
       },
       "unlocked": true,
       "pages": [
@@ -5755,7 +5755,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:generic_meat_uncooked"
+        "id": "minefantasyreforged:generic_meat_uncooked"
       },
       "unlocked": true,
       "pages": [
@@ -5838,7 +5838,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:horse_raw"
+        "id": "minefantasyreforged:horse_raw"
       },
       "unlocked": true,
       "pages": [
@@ -5862,7 +5862,7 @@
       "y": -4,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:stew"
+        "id": "minefantasyreforged:stew"
       },
       "parent": "generic_meat",
       "unlocked": true,
@@ -5886,7 +5886,7 @@
       "y": -6,
       "artefacts": 1,
       "icon": {
-        "item": "minefantasyreforged:jerky"
+        "id": "minefantasyreforged:jerky"
       },
       "parent": "stew",
       "skills": {
@@ -5912,7 +5912,7 @@
       "y": -6,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:saussage_cooked"
+        "id": "minefantasyreforged:saussage_cooked"
       },
       "parent": "jerky",
       "skills": {
@@ -5956,7 +5956,7 @@
       "y": -8,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:sandwitch_meat"
+        "id": "minefantasyreforged:sandwitch_meat"
       },
       "parent": "jerky",
       "skills": {
@@ -5988,7 +5988,7 @@
       "y": -8,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:sandwitch_big"
+        "id": "minefantasyreforged:sandwitch_big"
       },
       "parent": "sandwitch",
       "skills": {
@@ -6014,7 +6014,7 @@
       "y": -8,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:pie_meat"
+        "id": "minefantasyreforged:pie_meat"
       },
       "parent": "jerky",
       "skills": {
@@ -6052,7 +6052,7 @@
       "y": -9,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:pie_shepards"
+        "id": "minefantasyreforged:pie_shepards"
       },
       "parent": "meatpie",
       "skills": {
@@ -6090,7 +6090,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:breadroll"
+        "id": "minefantasyreforged:breadroll"
       },
       "unlocked": true,
       "pages": [
@@ -6189,7 +6189,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:oats"
+        "id": "minefantasyreforged:oats"
       },
       "parent": "bread",
       "unlocked": true,
@@ -6213,7 +6213,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:salt"
+        "id": "minefantasyreforged:salt"
       },
       "unlocked": true,
       "pages": [
@@ -6236,7 +6236,7 @@
       "y": -3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:jug_water"
+        "id": "minefantasyreforged:jug_water"
       },
       "unlocked": true,
       "pages": [
@@ -6281,7 +6281,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:berries"
+        "id": "minefantasyreforged:berries"
       },
       "unlocked": true,
       "pages": [
@@ -6303,7 +6303,7 @@
       "y": 2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:icing"
+        "id": "minefantasyreforged:icing"
       },
       "parent": "berry",
       "unlocked": true,
@@ -6343,7 +6343,7 @@
       "y": 3,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:sweetroll"
+        "id": "minefantasyreforged:sweetroll"
       },
       "parent": "berry",
       "skills": {
@@ -6381,7 +6381,7 @@
       "y": 3,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:eclair"
+        "id": "minefantasyreforged:eclair"
       },
       "parent": "sweetroll",
       "skills": {
@@ -6437,7 +6437,7 @@
       "y": 5,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:cake_vanilla"
+        "id": "minefantasyreforged:cake_vanilla"
       },
       "parent": "sweetroll",
       "skills": {
@@ -6475,7 +6475,7 @@
       "y": 7,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:cake_carrot"
+        "id": "minefantasyreforged:cake_carrot"
       },
       "parent": "cake",
       "skills": {
@@ -6513,7 +6513,7 @@
       "y": 7,
       "artefacts": 3,
       "icon": {
-        "item": "minefantasyreforged:cake_chocolate"
+        "id": "minefantasyreforged:cake_chocolate"
       },
       "parent": "cake",
       "skills": {
@@ -6557,7 +6557,7 @@
       "y": 9,
       "artefacts": 4,
       "icon": {
-        "item": "minefantasyreforged:cake_bf"
+        "id": "minefantasyreforged:cake_bf"
       },
       "parent": "chocolate_cake",
       "skills": {
@@ -6595,7 +6595,7 @@
       "y": 1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:pie_berry"
+        "id": "minefantasyreforged:pie_berry"
       },
       "parent": "berry",
       "skills": {
@@ -6633,7 +6633,7 @@
       "y": 1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:pie_apple"
+        "id": "minefantasyreforged:pie_apple"
       },
       "parent": "berry_pie",
       "skills": {
@@ -6671,7 +6671,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:cheese_wheel"
+        "id": "minefantasyreforged:cheese_wheel"
       },
       "unlocked": true,
       "pages": [
@@ -6706,7 +6706,7 @@
       "y": -2,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:cheese_roll"
+        "id": "minefantasyreforged:cheese_roll"
       },
       "parent": "cheese",
       "skills": {
@@ -6732,7 +6732,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bandage_wool"
+        "id": "minefantasyreforged:bandage_wool"
       },
       "unlocked": true,
       "pages": [
@@ -6773,7 +6773,7 @@
       "y": -1,
       "artefacts": 2,
       "icon": {
-        "item": "minefantasyreforged:bandage_tough"
+        "id": "minefantasyreforged:bandage_tough"
       },
       "parent": "bandage",
       "skills": {
@@ -6799,7 +6799,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_plate_helmet"
+        "id": "minefantasyreforged:standard_plate_helmet"
       },
       "perk": true,
       "skills": {
@@ -6819,7 +6819,7 @@
       "y": 0,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:dragon_heart"
+        "id": "minefantasyreforged:dragon_heart"
       },
       "perk": true,
       "skills": {
@@ -6839,7 +6839,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:diamond_chestplate"
+        "id": "minecraft:diamond_chestplate"
       },
       "parent": "fitness",
       "perk": true,
@@ -6860,7 +6860,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minecraft:iron_sword"
+        "id": "minecraft:iron_sword"
       },
       "parent": "toughness",
       "perk": true,
@@ -6881,7 +6881,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_waraxe"
+        "id": "minefantasyreforged:standard_waraxe"
       },
       "parent": "parry_pro",
       "perk": true,
@@ -6906,7 +6906,7 @@
       "y": -2,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:standard_sword"
+        "id": "minefantasyreforged:standard_sword"
       },
       "parent": "parry_pro",
       "perk": true,
@@ -6927,7 +6927,7 @@
       "y": 1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:bandage_wool"
+        "id": "minefantasyreforged:bandage_wool"
       },
       "perk": true,
       "skills": {
@@ -6947,7 +6947,7 @@
       "y": 3,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:syringe"
+        "id": "minefantasyreforged:syringe"
       },
       "parent": "first_aid",
       "perk": true,
@@ -6968,7 +6968,7 @@
       "y": -1,
       "artefacts": 0,
       "icon": {
-        "item": "minefantasyreforged:salvage_basic"
+        "id": "minefantasyreforged:salvage_basic"
       },
       "perk": true,
       "skills": {

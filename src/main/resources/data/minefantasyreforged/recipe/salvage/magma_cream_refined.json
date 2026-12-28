@@ -1,0 +1,20 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:magma_cream_refined"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:magma_cream"
+    },
+    {
+      "id": "minefantasyreforged:dragon_heart"
+    },
+    {
+      "id": "minecraft:blaze_powder"
+    },
+    {
+      "id": "minefantasyreforged:clay_pot"
+    }
+  ]
+}

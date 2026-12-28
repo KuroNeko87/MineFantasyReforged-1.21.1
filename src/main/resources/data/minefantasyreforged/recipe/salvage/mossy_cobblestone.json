@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:mossy_cobblestone"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:cobblestone"
+    },
+    {
+      "id": "minecraft:vine"
+    }
+  ]
+}

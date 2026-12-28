@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -80,7 +80,7 @@ public enum DragonBreath {
 			return;
 		switch (this)
 		{
-			case FIRE -> living.setSecondsOnFire(5);
+			case FIRE -> living.igniteForSeconds(5);
 			case FROST ->
 			{
 				if (living instanceof Player player && Stamina.affects(player))
@@ -97,7 +97,7 @@ public enum DragonBreath {
 					{
 						ItemStack stack = living.getItemBySlot(slot);
 						if (!stack.isEmpty() && stack.isDamageableItem())
-							stack.hurtAndBreak(strength, living, owner -> owner.broadcastBreakEvent(slot));
+							stack.hurtAndBreak(strength, living, slot);
 					}
 			}
 			case ASH -> living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
@@ -132,7 +132,7 @@ public enum DragonBreath {
 					level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
 				else if (griefing && state.is(BlockTags.ICE) && !state.is(Blocks.PACKED_ICE) && !state.is(Blocks.BLUE_ICE))
 					level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-				else if (griefing && state.is(net.minecraftforge.common.Tags.Blocks.GLASS))
+				else if (griefing && state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS))
 				{
 					level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1F, 1F);
 					level.destroyBlock(pos, false);

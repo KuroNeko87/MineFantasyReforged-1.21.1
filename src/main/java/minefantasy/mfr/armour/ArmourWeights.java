@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -19,12 +19,12 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  * "weight" is kg for the piece, "class" light, medium or heavy, "slows" (default true) whether it counts for
  * movement speed. Armour without an entry counts as basic medium armour (12-18 kg a piece).
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class ArmourWeights {
 
 	public record Entry(float weight, ArmourDesign.WeightClass weightClass, boolean slows) {}
@@ -73,13 +73,22 @@ public final class ArmourWeights {
 	}
 
 	/** The server's armour weights, replacing the client's (registered with consumerMainThread) */
-	public record SyncPacket(Map<Item, Entry> weights) {
+	public record SyncPacket(Map<Item, Entry> weights) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<SyncPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("armour_weights"));
+
+	@Override
+	public Type<SyncPacket> type()
+	{
+		return TYPE;
+	}
+
 
 		public void encode(net.minecraft.network.FriendlyByteBuf buf)
 		{
 			buf.writeVarInt(weights.size());
 			weights.forEach((item, entry) -> {
-				buf.writeRegistryIdUnsafe(ForgeRegistries.ITEMS, item);
+				buf.writeVarInt(BuiltInRegistries.ITEM.getId(item));
 				buf.writeFloat(entry.weight());
 				buf.writeEnum(entry.weightClass());
 				buf.writeBoolean(entry.slows());
@@ -92,16 +101,15 @@ public final class ArmourWeights {
 			Map<Item, Entry> weights = new HashMap<>();
 			for (int i = 0; i < size; i++)
 			{
-				Item item = buf.readRegistryIdUnsafe(ForgeRegistries.ITEMS);
+				Item item = BuiltInRegistries.ITEM.byId(buf.readVarInt());
 				weights.put(item, new Entry(buf.readFloat(), buf.readEnum(ArmourDesign.WeightClass.class), buf.readBoolean()));
 			}
 			return new SyncPacket(weights);
 		}
 
-		public void handle(Supplier<NetworkEvent.Context> context)
+		public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 		{
 			entries = Map.copyOf(weights);
-			context.get().setPacketHandled(true);
 		}
 	}
 
@@ -114,7 +122,7 @@ public final class ArmourWeights {
 	/** Files in precedence order; a later file's entry for the same item wins (R5-01, DataPrecedence) */
 	private static final class Loader extends minefantasy.mfr.data.DataPrecedence.Listener {
 
-		Loader(net.minecraftforge.common.crafting.conditions.ICondition.IContext context)
+		Loader(net.neoforged.neoforge.common.conditions.ICondition.IContext context)
 		{
 			super(MineFantasyReforged.MOD_ID + "/armour_weights", context);
 		}
@@ -130,7 +138,7 @@ public final class ArmourWeights {
 	public static Map<Item, Entry> parse(List<minefantasy.mfr.data.DataPrecedence.SourcedJson> files, boolean report)
 	{
 		minefantasy.mfr.data.DataPrecedence.Keyed<Item, Entry> loaded = new minefantasy.mfr.data.DataPrecedence.Keyed<>("armour_weights",
-				item -> String.valueOf(ForgeRegistries.ITEMS.getKey(item)));
+				item -> String.valueOf(BuiltInRegistries.ITEM.getKey(item)));
 		for (minefantasy.mfr.data.DataPrecedence.SourcedJson file : files)
 		{
 			try
@@ -139,10 +147,10 @@ public final class ArmourWeights {
 				for (JsonElement entryElement : GsonHelper.getAsJsonArray(json, "entries"))
 				{
 					JsonObject entry = GsonHelper.convertToJsonObject(entryElement, "entry");
-					ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(entry, "item"));
-					if (!ForgeRegistries.ITEMS.containsKey(itemId))
+					ResourceLocation itemId = ResourceLocation.parse(GsonHelper.getAsString(entry, "item"));
+					if (!BuiltInRegistries.ITEM.containsKey(itemId))
 						continue;
-					loaded.put(ForgeRegistries.ITEMS.getValue(itemId), new Entry(GsonHelper.getAsFloat(entry, "weight"),
+					loaded.put(BuiltInRegistries.ITEM.get(itemId), new Entry(GsonHelper.getAsFloat(entry, "weight"),
 							ArmourDesign.WeightClass.byName(GsonHelper.getAsString(entry, "class", "medium")),
 							GsonHelper.getAsBoolean(entry, "slows", true)), file.source());
 				}

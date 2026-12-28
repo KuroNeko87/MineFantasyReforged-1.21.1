@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:acacia_fence"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:acacia_planks"
+    },
+    {
+      "id": "minecraft:stick"
+    }
+  ]
+}

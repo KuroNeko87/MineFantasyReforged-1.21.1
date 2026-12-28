@@ -1,0 +1,27 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:furnace_heater"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:plate",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:firebricks"
+    },
+    {
+      "id": "minefantasyreforged:forge_stone"
+    }
+  ]
+}

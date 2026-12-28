@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -22,7 +22,7 @@ public class MFRSaplingBlock extends SaplingBlock {
 
 	private final float growthModifier;
 
-	public MFRSaplingBlock(AbstractTreeGrower grower, float growthModifier, Properties properties)
+	public MFRSaplingBlock(TreeGrower grower, float growthModifier, Properties properties)
 	{
 		super(grower, properties);
 		this.growthModifier = growthModifier;

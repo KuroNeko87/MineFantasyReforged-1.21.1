@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:anvil_iron"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 6
+    }
+  ]
+}

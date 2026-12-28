@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,7 +8,7 @@
 
 package minefantasy.mfr.compat.common;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * [compat] switches, one per optional mod. All on by default: each only does anything when that mod is installed.
@@ -20,17 +20,17 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class CompatConfig {
 
-	public static ForgeConfigSpec.BooleanValue JEI;
-	public static ForgeConfigSpec.BooleanValue JEI_HIDE_LOCKED;
-	public static ForgeConfigSpec.BooleanValue JEI_TRANSFER;
-	public static ForgeConfigSpec.BooleanValue PONDER;
-	public static ForgeConfigSpec.BooleanValue FARMERS_DELIGHT;
-	public static ForgeConfigSpec.BooleanValue FD_PROGRESSION;
-	public static ForgeConfigSpec.BooleanValue BETTER_COMBAT;
+	public static ModConfigSpec.BooleanValue JEI;
+	public static ModConfigSpec.BooleanValue JEI_HIDE_LOCKED;
+	public static ModConfigSpec.BooleanValue JEI_TRANSFER;
+	public static ModConfigSpec.BooleanValue PONDER;
+	public static ModConfigSpec.BooleanValue FARMERS_DELIGHT;
+	public static ModConfigSpec.BooleanValue FD_PROGRESSION;
+	public static ModConfigSpec.BooleanValue BETTER_COMBAT;
 
 	private CompatConfig() {}
 
-	public static void defineCommon(ForgeConfigSpec.Builder common)
+	public static void defineCommon(ModConfigSpec.Builder common)
 	{
 		common.comment("Integration with other mods. Each switch only matters when that mod is installed; none of them is required.",
 				"Changes need a restart.").push("compat");
@@ -45,7 +45,7 @@ public final class CompatConfig {
 		common.pop();
 	}
 
-	public static void defineClient(ForgeConfigSpec.Builder client)
+	public static void defineClient(ModConfigSpec.Builder client)
 	{
 		client.comment("Client-side integration. Each switch only matters when that mod is installed; none of them is required.",
 				"Changes need a restart.").push("compat");

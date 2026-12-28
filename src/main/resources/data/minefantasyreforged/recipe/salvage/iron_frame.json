@@ -1,0 +1,30 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:iron_frame"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      },
+      "count": 4
+    }
+  ]
+}

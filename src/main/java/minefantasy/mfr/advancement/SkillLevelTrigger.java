@@ -1,82 +1,59 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
  =============================================================================*/
 
-
 package minefantasy.mfr.advancement;
 
-import com.google.gson.JsonObject;
-import minefantasy.mfr.MineFantasyReforged;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import minefantasy.mfr.knowledge.Skill;
-import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.advancements.critereon.SerializationContext;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Advancement criterion {@code minefantasyreforged:skill_level}: a skill reached a level. {@code "level": n} (the
- * minimum) and optional {@code "skill": "artisanry"}; without a skill any skill counts.
+ * minimum, default 1) and optional {@code "skill": "artisanry"}; without a skill, or with an unknown one, any skill
+ * counts (as in 1.20.1).
  */
 public class SkillLevelTrigger extends SimpleCriterionTrigger<SkillLevelTrigger.Instance> {
 
-	static final ResourceLocation ID = MineFantasyReforged.id("skill_level");
-
 	@Override
-	public ResourceLocation getId()
+	public Codec<Instance> codec()
 	{
-		return ID;
-	}
-
-	@Override
-	protected Instance createInstance(JsonObject json, ContextAwarePredicate player, DeserializationContext context)
-	{
-		Skill skill = null;
-		if (json.has("skill"))
-		{
-			String name = GsonHelper.getAsString(json, "skill").toLowerCase(Locale.ROOT);
-			for (Skill s : Skill.values())
-				if (s.name().toLowerCase(Locale.ROOT).equals(name))
-					skill = s;
-		}
-		return new Instance(player, skill, GsonHelper.getAsInt(json, "level", 1));
+		return Instance.CODEC;
 	}
 
 	public void fire(ServerPlayer player, Skill skill, int level)
 	{
-		trigger(player, instance -> (instance.skill == null || instance.skill == skill) && level >= instance.level);
+		trigger(player, instance -> (instance.skill() == null || instance.skill() == skill) && level >= instance.level());
 	}
 
-	public static class Instance extends AbstractCriterionTriggerInstance {
+	public record Instance(Optional<ContextAwarePredicate> player, Optional<String> skillName, int level) implements SimpleCriterionTrigger.SimpleInstance {
 
-		@Nullable
-		private final Skill skill;
-		private final int level;
+		public static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+				Codec.STRING.optionalFieldOf("skill").forGetter(Instance::skillName),
+				Codec.INT.optionalFieldOf("level", 1).forGetter(Instance::level)
+		).apply(instance, Instance::new));
 
-		public Instance(ContextAwarePredicate player, @Nullable Skill skill, int level)
+		/** The skill named, or null for any */
+		public Skill skill()
 		{
-			super(ID, player);
-			this.skill = skill;
-			this.level = level;
-		}
-
-		@Override
-		public JsonObject serializeToJson(SerializationContext context)
-		{
-			JsonObject json = super.serializeToJson(context);
-			if (skill != null)
-				json.addProperty("skill", skill.name().toLowerCase(Locale.ROOT));
-			json.addProperty("level", level);
-			return json;
+			if (skillName.isEmpty())
+				return null;
+			String name = skillName.get().toLowerCase(Locale.ROOT);
+			for (Skill s : Skill.values())
+				if (s.name().toLowerCase(Locale.ROOT).equals(name))
+					return s;
+			return null;
 		}
 	}
 }

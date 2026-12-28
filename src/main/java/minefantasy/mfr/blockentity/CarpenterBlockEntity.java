@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.menu.CarpenterMenu;
@@ -30,10 +31,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -42,7 +41,7 @@ import java.util.List;
  * Carpenter bench (1.12.2 TileEntityCarpenter). Lay the recipe on the 4x4 grid and click the top with the tool it
  * asks for (or a bare hand). Container items left over (buckets, bowls) go to the four side slots.
  */
-public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvider {
+public class CarpenterBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	/** Ticks between two hits that count (about 6 a second) */
 	public static final int MIN_HIT_INTERVAL = 3;
@@ -65,7 +64,7 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 			}
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	@Nullable
 	private GridRecipe.Craft craft;
@@ -93,7 +92,7 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 	/** The recipes this bench makes */
 	protected List<? extends CarpenterRecipe> getRecipes()
 	{
-		return level.getRecipeManager().getAllRecipesFor(MFRRecipes.CARPENTER.get());
+		return MFRRecipes.all(level.getRecipeManager(), MFRRecipes.CARPENTER.get());
 	}
 
 	/** Something besides a missing project keeping the bench from working (a dirty kitchen bench) */
@@ -171,7 +170,7 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 			return false;
 		ItemStack output = inventory.getStackInSlot(OUTPUT);
 		ItemStack result = craft.result();
-		return output.isEmpty() || (ItemStack.isSameItemSameTags(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize());
+		return output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize());
 	}
 
 	public boolean knowsCraft(Player player)
@@ -199,7 +198,7 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 		int toolTier = ToolHelper.getCrafterTier(held);
 		float efficiency = ToolHelper.getCrafterEfficiency(held);
 		if (!held.isEmpty())
-			held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		if (knowsCraft(player) && canCraft() && tool == recipe.getTool() && TIER >= requiredBenchTier && toolTier >= requiredToolTier)
 		{
 			level.playSound(null, worldPosition, recipe.getSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -234,7 +233,7 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 		if (output.isEmpty())
 		{
 			if (result.getMaxStackSize() == 1)
-				result.getOrCreateTag().putString(ToolHelper.CRAFTED_BY_TAG, player.getName().getString());
+				result.set(minefantasy.mfr.init.MFRComponents.CRAFTED_BY.get(), player.getName().getString());
 			inventory.setStackInSlot(OUTPUT, result);
 		}
 		else
@@ -341,13 +340,13 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putFloat("progress_max", progressMax);
-		tag.put("result", resultStack.save(new CompoundTag()));
+		tag.put("result", resultStack.saveOptional(registries));
 		tag.putString("tool", toolName);
 		tag.putInt("tool_tier_required", requiredToolTier);
 		tag.putInt("bench_tier_required", requiredBenchTier);
@@ -355,13 +354,13 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		progressMax = tag.getFloat("progress_max");
-		resultStack = ItemStack.of(tag.getCompound("result"));
+		resultStack = ItemStack.parseOptional(registries, tag.getCompound("result"));
 		toolName = tag.getString("tool");
 		requiredToolTier = tag.getInt("tool_tier_required");
 		requiredBenchTier = tag.getInt("bench_tier_required");
@@ -369,17 +368,9 @@ public class CarpenterBlockEntity extends SyncedBlockEntity implements MenuProvi
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

@@ -1,0 +1,31 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " BB",
+    "BBB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "red_steel"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:anvil_red_steel"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "anvil_tier": -1,
+  "time": 150,
+  "hot_output": false,
+  "research": "smelt_red_steel",
+  "skill": "artisanry",
+  "skill_xp": 3,
+  "vanilla_xp": 0.6
+}

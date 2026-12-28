@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -13,17 +13,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * Client side of the material sync (MFR-025): the server's table replaces the client's own while connected, and the
  * client's own table comes back on leaving, so nothing carries over to the next server or to singleplayer. The
  * integrated server already shares its table with the client, so its packet only refreshes the creative tabs.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
 public final class ClientMaterials {
 
 	private ClientMaterials() {}
@@ -56,7 +57,13 @@ public final class ClientMaterials {
 		if (search != null)
 		{
 			search.buildContents(parameters);
-			search.rebuildSearchTree();
+			if (mc.getConnection() != null)
+			{
+				java.util.List<net.minecraft.world.item.ItemStack> list = java.util.List.copyOf(search.getDisplayItems());
+				mc.getConnection().searchTrees().updateCreativeTooltips(mc.level.registryAccess(), list,
+						net.neoforged.neoforge.client.CreativeModeTabSearchRegistry.getNameSearchKey(search));
+				mc.getConnection().searchTrees().updateCreativeTags(list, net.neoforged.neoforge.client.CreativeModeTabSearchRegistry.getTagSearchKey(search));
+			}
 		}
 	}
 }

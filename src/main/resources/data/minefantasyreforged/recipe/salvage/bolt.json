@@ -1,0 +1,25 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bolt"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      },
+      "count": 2
+    }
+  ]
+}

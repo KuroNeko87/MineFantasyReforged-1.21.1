@@ -1,0 +1,19 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:stone_mace"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:vine"
+    },
+    {
+      "id": "minefantasyreforged:sharp_rock",
+      "count": 2
+    },
+    {
+      "id": "minecraft:stick",
+      "count": 2
+    }
+  ]
+}

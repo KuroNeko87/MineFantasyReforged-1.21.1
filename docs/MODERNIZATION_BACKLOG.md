@@ -1,0 +1,15 @@
+# Modernization backlog (1.21.1 port)
+
+Opportunities seen while porting to Minecraft 1.21.1 / NeoForge. The straight port (N1–N5) does not implement them
+unless they are needed for correct native 1.21.1 behaviour; they are candidates for the modernization phase that
+follows the verified 1.21.1 baseline. Effort and risk: S/M/L.
+
+| # | Existing implementation | Proposed improvement | Expected benefits | Compatibility implications | Effort / risk |
+|---|---|---|---|---|---|
+| MB-01 | Item materials are stored by name (`minefantasyreforged:materials` component, strings `main_material`/`haft_material`) and looked up in `CustomMaterialRegistry` on every use. | A datapack registry of materials, with the component holding `Holder<CustomMaterial>` references. | Typed references, registry validation and syncing by Minecraft, no string lookups; materials editable by datapacks like other registries. | Material data moves from MineFantasy's own loader to a registry folder; saved items keep working if the component codec reads names. Load order (materials before items) needs a design. | L / M |
+| MB-02 | Crossbow parts: a map of slot name to item id string (`crossbow_parts`). | A record component with one `Holder<Item>` per slot. | Typed, validated, smaller network encoding. | Saved crossbows need the map read once (codec fallback). | S / S |
+| MB-03 | Hot items are a separate item (`hot_item`) wrapping the real item in the `heat` component. | Heat as a component on the real item, with temperature rendered by an item decorator. | Hot items keep their own identity (tags, stacking with their kind, recipe viewers), simpler code. | Every heating path, anvil matching, tongs and the GameTests change; behaviour must stay identical. | L / H |
+| MB-04 | Recipe classes copy every field of their shared `Common` part (bench recipes) or hold long constructor lists. | Recipe classes as records over their codec parts. | Less code, codecs and stream codecs derived from one definition. | None for data; internal only. | M / S |
+| MB-05 | Block entities expose one item handler per side through `ItemHandlerHost`, registered per type. | NeoForge's sided handlers per face where the 1.20.1 code only distinguished "top" (forge fuel). | Clearer automation rules per face. | Hopper and pipe behaviour must stay as in 1.20.1 unless changed on purpose. | S / S |
+| MB-06 | Item rarity is computed per stack and shown by colouring the name (D-N1-07). | Rarity as the `minecraft:rarity` component, set when materials or enchantments change, with Poor and Unique added through NeoForge's enum extension. | Vanilla shows it everywhere (renamed items included); other mods read it. | Enchanted-item ladder differs from vanilla's; needs a rule for when the component is refreshed. | M / M |
+| MB-07 | MineFantasy's damage pipeline runs from the armour reduction step (D-N1-06). | Split it into NeoForge's damage container stages (incoming, reductions, `LivingDamageEvent`). | Plays better with other mods' damage changes. | Changes the order against vanilla armour and other mods: balance review. | M / H |

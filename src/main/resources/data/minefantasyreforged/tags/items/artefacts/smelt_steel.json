@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    {
-      "id": "#forge:ingots/pig_iron",
-      "required": false
-    }
-  ]
-}

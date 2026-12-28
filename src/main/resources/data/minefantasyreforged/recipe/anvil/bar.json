@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    "I"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots"
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:bar"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "anvil_tier": -1,
+  "time": 2,
+  "hot_output": true,
+  "dynamic": "to_bar",
+  "skill": "artisanry"
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,7 +8,7 @@
 package minefantasy.mfr.bomb;
 
 import minefantasy.mfr.init.MFRItems;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -35,8 +35,8 @@ public final class BombDispensers {
 			@Override
 			protected ItemStack execute(BlockSource source, ItemStack stack)
 			{
-				Level level = source.getLevel();
-				Direction facing = source.getBlockState().getValue(DispenserBlock.FACING);
+				Level level = source.level();
+				Direction facing = source.state().getValue(DispenserBlock.FACING);
 				Position position = DispenserBlock.getDispensePosition(source);
 				ItemStack one = stack.split(1);
 				double x = position.x() + facing.getStepX() / 2D;

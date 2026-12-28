@@ -1,0 +1,19 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:chimney_pipe_thin"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:chimney_stone_thin"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "bronze"
+        }
+      }
+    }
+  ]
+}

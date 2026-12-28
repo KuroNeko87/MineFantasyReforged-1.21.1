@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -35,9 +35,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.LazyOptional;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -263,7 +263,7 @@ public final class RegressionTests {
 		List<String> absent = new ArrayList<>();
 		for (Compat.Mod mod : Compat.Mod.values())
 		{
-			boolean installed = net.minecraftforge.fml.ModList.get().isLoaded(mod.modId());
+			boolean installed = net.neoforged.fml.ModList.get().isLoaded(mod.modId());
 			if (mod.isLoaded() != installed)
 				problems.add(mod + ": isLoaded " + mod.isLoaded() + " but the mod list says " + installed);
 			if (!installed)
@@ -273,7 +273,7 @@ public final class RegressionTests {
 					problems.add(mod + " is active without the mod installed");
 			}
 		}
-		for (var key : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKeys())
+		for (var key : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKeys())
 			if (absent.contains(key.getNamespace()))
 				problems.add("item " + key + " registered although " + key.getNamespace() + " is not installed");
 		Gt.check(helper, "optionalModsIsolated", problems, "inactive: " + absent);

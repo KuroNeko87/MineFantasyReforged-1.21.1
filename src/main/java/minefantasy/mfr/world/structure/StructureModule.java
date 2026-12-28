@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.init.MFRBlocks;
 import minefantasy.mfr.init.MFREntities;
@@ -186,7 +188,7 @@ public abstract class StructureModule {
 
 	/** A chest at x, y, z facing chestFacing (null: its default), filled from the loot table when first opened */
 	@Nullable
-	protected ChestBlockEntity placeChest(int x, int y, int z, @Nullable Direction chestFacing, ResourceLocation loot)
+	protected ChestBlockEntity placeChest(int x, int y, int z, @Nullable Direction chestFacing, ResourceKey<LootTable> loot)
 	{
 		BlockState chest = Blocks.CHEST.defaultBlockState();
 		if (chestFacing != null)
@@ -201,12 +203,12 @@ public abstract class StructureModule {
 	}
 
 	/** An ammunition box of refined wood, stocked with a stack or two of one thing from the loot table (1.12.2 placeAmmoBox) */
-	protected void placeAmmoBox(int x, int y, int z, Direction boxFacing, ResourceLocation loot)
+	protected void placeAmmoBox(int x, int y, int z, Direction boxFacing, ResourceKey<LootTable> loot)
 	{
 		placeBlockWithState(world, MFRBlocks.AMMO_BOX_BASIC.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, boxFacing), x, y, z);
 		if (!(world instanceof ServerLevel server) || !(world.getBlockEntity(offsetPos(x, y, z, facing)) instanceof StorageBoxBlockEntity box))
 			return;
-		List<ItemStack> result = server.getServer().getLootData().getLootTable(loot)
+		List<ItemStack> result = server.getServer().reloadableRegistries().getLootTable(loot)
 				.getRandomItems(new LootParams.Builder(server).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(box.getBlockPos()))
 						.create(LootContextParamSets.CHEST));
 		if (result.isEmpty())

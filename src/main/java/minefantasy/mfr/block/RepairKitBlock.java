@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,10 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.MaterialHelper;
 import net.minecraft.core.BlockPos;
@@ -35,6 +39,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * may succeed and mend a share of its durability, and a success may use the kit up. Enchanted items need an ornate kit.
  */
 public class RepairKitBlock extends HorizontalDirectionalBlock {
+
+	public static final MapCodec<RepairKitBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.FLOAT.fieldOf("repair_level").forGetter(block -> block.repairLevel), Codec.FLOAT.fieldOf("success_rate").forGetter(block -> block.successRate), Codec.FLOAT.fieldOf("break_chance").forGetter(block -> block.breakChance), Codec.FLOAT.fieldOf("repair_level_enchanted").forGetter(block -> block.repairLevelEnchanted)).apply(instance, RepairKitBlock::new));
+
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec()
+	{
+		return CODEC;
+	}
 
 	private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
 
@@ -81,8 +93,13 @@ public class RepairKitBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		ItemStack held = player.getItemInHand(hand);
 		if (!canRepair(held) || (held.isEnchanted() && !isOrnate()))

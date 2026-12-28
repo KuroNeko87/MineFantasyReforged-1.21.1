@@ -1,0 +1,20 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bomb_casing_iron"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 2
+    }
+  ]
+}

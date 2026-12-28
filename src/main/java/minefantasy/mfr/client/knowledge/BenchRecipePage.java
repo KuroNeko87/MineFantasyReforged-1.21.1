@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -62,13 +62,13 @@ public class BenchRecipePage implements EntryPage {
 		String folder = anvil ? "anvil/" : "carpenter/";
 		for (ResourceLocation id : ids)
 		{
-			ResourceLocation moved = new ResourceLocation(id.getNamespace(), folder + id.getPath());
+			ResourceLocation moved = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), folder + id.getPath());
 			for (ResourceLocation key : List.of(moved, id))
 			{
 				var recipe = Minecraft.getInstance().level.getRecipeManager().byKey(key);
-				if (recipe.isPresent() && (anvil ? recipe.get() instanceof AnvilRecipe : recipe.get() instanceof CarpenterRecipe))
+				if (recipe.isPresent() && (anvil ? recipe.get().value() instanceof AnvilRecipe : recipe.get().value() instanceof CarpenterRecipe))
 				{
-					recipes.add((GridRecipe) recipe.get());
+					recipes.add((GridRecipe) recipe.get().value());
 					break;
 				}
 			}

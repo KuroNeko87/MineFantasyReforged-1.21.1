@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.BigFurnaceBlock;
 import minefantasy.mfr.heating.IBellowsUseable;
 import minefantasy.mfr.heating.SmithingData;
@@ -38,11 +39,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -55,7 +53,7 @@ import java.util.Set;
  * at once with the heater's heat. Both must be built in: solid blocks on the sides and back (the same block, firebrick
  * or firebrick stairs), the front open, and firebrick on top of the furnace. Bellows on the heater push the heat up.
  */
-public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProvider, IBellowsUseable {
+public class BigFurnaceBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider, IBellowsUseable {
 
 	public static final int MAX_PROGRESS = 100000;
 	/** The furnace gauges are scaled to the forge's maximum */
@@ -93,7 +91,7 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 		}
 	};
 	/** Hoppers: fuel into the heater; into the furnace's inputs and out of its outputs */
-	private final LazyOptional<IItemHandler> automation = LazyOptional.of(() -> new IItemHandler() {
+	private final com.google.common.base.Supplier<IItemHandler> automation = com.google.common.base.Suppliers.memoize(() -> new IItemHandler() {
 		@Override
 		public int getSlots()
 		{
@@ -193,7 +191,7 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (BigFurnaceRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.BIG_FURNACE.get()))
+		for (BigFurnaceRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.BIG_FURNACE.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -334,7 +332,7 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 		ItemStack result = getResult(input);
 		if (result.isEmpty())
 			return false;
-		return output.isEmpty() || ItemStack.isSameItemSameTags(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize();
+		return output.isEmpty() || ItemStack.isSameItemSameComponents(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize();
 	}
 
 	private void smelt(int slot)
@@ -351,14 +349,14 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 		BigFurnaceRecipe recipe = findRecipe(input);
 		if (recipe != null)
 			return recipe.getResult();
-		if (input.isEmpty() || input.isEdible())
+		if (input.isEmpty() || input.has(net.minecraft.core.component.DataComponents.FOOD))
 			return ItemStack.EMPTY;
-		Container container = new SimpleContainer(input);
-		Optional<SmeltingRecipe> vanilla = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, container, level);
+		net.minecraft.world.item.crafting.SingleRecipeInput container = new net.minecraft.world.item.crafting.SingleRecipeInput(input);
+		Optional<net.minecraft.world.item.crafting.RecipeHolder<SmeltingRecipe>> vanilla = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, container, level);
 		if (vanilla.isEmpty())
 			return ItemStack.EMPTY;
-		ItemStack result = vanilla.get().assemble(container, level.registryAccess());
-		return result.isEdible() ? ItemStack.EMPTY : result;
+		ItemStack result = vanilla.get().value().assemble(container, level.registryAccess());
+		return result.has(net.minecraft.core.component.DataComponents.FOOD) ? ItemStack.EMPTY : result;
 	}
 
 	@Nullable
@@ -366,7 +364,7 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	{
 		if (input.isEmpty())
 			return null;
-		for (BigFurnaceRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BIG_FURNACE.get()))
+		for (BigFurnaceRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BIG_FURNACE.get()))
 			if (recipe.getTier() <= getTier() && recipe.matches(input)
 					&& (recipe.getResearch().isEmpty() || knownResearch.contains(recipe.getResearch())))
 				return recipe;
@@ -378,8 +376,8 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	{
 		if (level.isClientSide)
 			return;
-		for (BigFurnaceRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BIG_FURNACE.get()))
-			if (ItemStack.isSameItemSameTags(recipe.getResult(), taken))
+		for (BigFurnaceRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BIG_FURNACE.get()))
+			if (ItemStack.isSameItemSameComponents(recipe.getResult(), taken))
 			{
 				RecipeRewards.give(player, recipe.getSkill(), recipe.getSkillXp(), recipe.getVanillaXp(), taken.getCount());
 				return;
@@ -487,10 +485,10 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putInt("fuel", fuel);
 		tag.putInt("max_fuel", maxFuel);
 		tag.putInt("heat", heat);
@@ -501,10 +499,10 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		fuel = tag.getInt("fuel");
 		maxFuel = tag.getInt("max_fuel");
 		heat = tag.getInt("heat");
@@ -518,17 +516,9 @@ public class BigFurnaceBlockEntity extends SyncedBlockEntity implements MenuProv
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return automation.cast();
-		return super.getCapability(capability, side);
+		return automation.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		automation.invalidate();
-	}
 }

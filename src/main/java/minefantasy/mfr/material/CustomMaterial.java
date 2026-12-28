@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.material;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.JsonElement;
 import minefantasy.mfr.MineFantasyReforged;
 import net.minecraft.network.chat.Component;
@@ -103,7 +104,7 @@ public class CustomMaterial {
 			{
 				try
 				{
-					ingredient = Ingredient.fromJson(ingredientJson);
+					ingredient = MFRJson.ingredient(ingredientJson);
 				}
 				catch (Exception e)
 				{

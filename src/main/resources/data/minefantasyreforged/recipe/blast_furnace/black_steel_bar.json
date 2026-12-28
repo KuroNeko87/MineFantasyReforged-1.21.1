@@ -1,0 +1,18 @@
+{
+  "type": "minefantasyreforged:blast_furnace",
+  "ingredient": {
+    "item": "minefantasyreforged:black_steel_weak_ingot"
+  },
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "black_steel"
+      }
+    }
+  },
+  "research": "smelt_black_steel",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.6
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:tanner"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "scrap_wood"
+        }
+      },
+      "count": 8
+    }
+  ]
+}

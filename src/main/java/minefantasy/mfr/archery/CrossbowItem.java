@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,10 @@
 
 package minefantasy.mfr.archery;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import minefantasy.mfr.util.Enchants;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import minefantasy.mfr.material.MFRRarity;
 import minefantasy.mfr.client.archery.CrossbowRenderer;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRSounds;
@@ -39,8 +41,8 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
@@ -77,23 +79,21 @@ public class CrossbowItem extends Item implements IMaterialItem {
 	public static ItemStack build(Item crossbow, @Nullable Item stock, @Nullable Item mechanism, @Nullable Item mod, @Nullable Item muzzle)
 	{
 		ItemStack stack = new ItemStack(crossbow);
-		CompoundTag parts = new CompoundTag();
+		java.util.Map<String, String> parts = new java.util.HashMap<>();
 		Item[] items = {stock, mechanism, mod, muzzle};
 		for (int i = 0; i < items.length; i++)
 			if (items[i] instanceof CrossbowPartItem)
-				parts.putString(CrossbowPartItem.Slot.PARTS[i].getName(), ForgeRegistries.ITEMS.getKey(items[i]).toString());
-		stack.getOrCreateTag().put(PARTS, parts);
+				parts.put(CrossbowPartItem.Slot.PARTS[i].getName(), BuiltInRegistries.ITEM.getKey(items[i]).toString());
+		stack.set(minefantasy.mfr.init.MFRComponents.CROSSBOW_PARTS.get(), java.util.Map.copyOf(parts));
 		return stack;
 	}
 
 	@Nullable
 	public static CrossbowPartItem getPart(ItemStack crossbow, CrossbowPartItem.Slot slot)
 	{
-		CompoundTag tag = crossbow.getTag();
-		if (tag == null || !tag.getCompound(PARTS).contains(slot.getName()))
-			return null;
-		ResourceLocation id = ResourceLocation.tryParse(tag.getCompound(PARTS).getString(slot.getName()));
-		return id != null && ForgeRegistries.ITEMS.getValue(id) instanceof CrossbowPartItem part ? part : null;
+		String name = crossbow.getOrDefault(minefantasy.mfr.init.MFRComponents.CROSSBOW_PARTS.get(), java.util.Map.<String, String>of()).get(slot.getName());
+		ResourceLocation id = name != null ? ResourceLocation.tryParse(name) : null;
+		return id != null && BuiltInRegistries.ITEM.get(id) instanceof CrossbowPartItem part ? part : null;
 	}
 
 	private static float sum(ItemStack crossbow, java.util.function.ToDoubleFunction<CrossbowPartItem> stat)
@@ -166,16 +166,15 @@ public class CrossbowItem extends Item implements IMaterialItem {
 
 	public static ItemStack getLoaded(ItemStack crossbow)
 	{
-		CompoundTag tag = crossbow.getTag();
-		return tag != null && tag.contains(LOADED) ? ItemStack.of(tag.getCompound(LOADED)) : ItemStack.EMPTY;
+		return crossbow.getOrDefault(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), ItemStack.EMPTY).copy();
 	}
 
 	private static void setLoaded(ItemStack crossbow, ItemStack ammo)
 	{
 		if (ammo.isEmpty())
-			crossbow.removeTagKey(LOADED);
+			crossbow.remove(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get());
 		else
-			crossbow.getOrCreateTag().put(LOADED, ammo.save(new CompoundTag()));
+			crossbow.set(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), ammo.copy());
 	}
 
 	public static boolean isBolt(ItemStack stack)
@@ -187,12 +186,12 @@ public class CrossbowItem extends Item implements IMaterialItem {
 	private static ItemStack findAmmo(Player player, ItemStack loaded)
 	{
 		ItemStack offhand = player.getOffhandItem();
-		if (isBolt(offhand) && (loaded.isEmpty() || ItemStack.isSameItemSameTags(offhand, loaded)))
+		if (isBolt(offhand) && (loaded.isEmpty() || ItemStack.isSameItemSameComponents(offhand, loaded)))
 			return offhand;
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++)
 		{
 			ItemStack stack = player.getInventory().getItem(i);
-			if (isBolt(stack) && (loaded.isEmpty() || ItemStack.isSameItemSameTags(stack, loaded)))
+			if (isBolt(stack) && (loaded.isEmpty() || ItemStack.isSameItemSameComponents(stack, loaded)))
 				return stack;
 		}
 		return ItemStack.EMPTY;
@@ -200,13 +199,12 @@ public class CrossbowItem extends Item implements IMaterialItem {
 
 	private static String getAction(ItemStack crossbow)
 	{
-		CompoundTag tag = crossbow.getTag();
-		return tag != null ? tag.getString(ACTION) : "";
+		return crossbow.getOrDefault(minefantasy.mfr.init.MFRComponents.CROSSBOW_ACTION.get(), "");
 	}
 
 	private static void setAction(ItemStack crossbow, String action)
 	{
-		crossbow.getOrCreateTag().putString(ACTION, action);
+		crossbow.set(minefantasy.mfr.init.MFRComponents.CROSSBOW_ACTION.get(), action);
 	}
 
 	public boolean isAiming(ItemStack crossbow, LivingEntity user)
@@ -235,7 +233,7 @@ public class CrossbowItem extends Item implements IMaterialItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack crossbow)
+	public int getUseDuration(ItemStack crossbow, LivingEntity user)
 	{
 		return RELOAD.equals(getAction(crossbow)) ? (int) (getReloadTime(crossbow) * 20F) : 72000;
 	}
@@ -249,7 +247,7 @@ public class CrossbowItem extends Item implements IMaterialItem {
 	@Override
 	public void onUseTick(Level level, LivingEntity user, ItemStack crossbow, int remaining)
 	{
-		if (!level.isClientSide && RELOAD.equals(getAction(crossbow)) && remaining == getUseDuration(crossbow) - 5)
+		if (!level.isClientSide && RELOAD.equals(getAction(crossbow)) && remaining == getUseDuration(crossbow, user) - 5)
 			level.playSound(null, user.getX(), user.getY(), user.getZ(), MFRSounds.CROSSBOW_LOAD.get(), SoundSource.PLAYERS, 1F,
 					1F / (getReloadTime(crossbow) / 2F + 0.5F));
 	}
@@ -268,7 +266,7 @@ public class CrossbowItem extends Item implements IMaterialItem {
 		if (ammo.isEmpty() || loaded.getCount() >= getCapacity(crossbow))
 			return crossbow;
 		setLoaded(crossbow, loaded.isEmpty() ? ammo.copyWithCount(1) : loaded.copyWithCount(loaded.getCount() + 1));
-		boolean infinite = player.getAbilities().instabuild || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, crossbow) > 0;
+		boolean infinite = player.getAbilities().instabuild || Enchants.level(crossbow, Enchantments.INFINITY) > 0;
 		if (!infinite)
 			ammo.shrink(1);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 1F, 1F);
@@ -297,24 +295,24 @@ public class CrossbowItem extends Item implements IMaterialItem {
 			return;
 		}
 		float power = getPower(crossbow);
-		AbstractArrow arrow = boltItem.createArrow(level, loaded, user);
+		AbstractArrow arrow = boltItem.createArrow(level, loaded, user, crossbow);
 		float firepower = Math.min(1F, power);
 		if (firepower >= 1F)
 			arrow.setCritArrow(true);
 		if (arrow instanceof MFRArrowEntity bolt)
 		{
 			bolt.setBow(power, "standard");
-			int powerLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, crossbow);
+			int powerLevel = Enchants.level(crossbow, Enchantments.POWER);
 			if (powerLevel > 0)
 				bolt.setPower(1F + 0.25F * powerLevel);
 		}
-		int punch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, crossbow);
-		if (punch > 0)
-			arrow.setKnockback(punch);
-		if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, crossbow) > 0)
-			arrow.setSecondsOnFire(100);
+		int punch = Enchants.level(crossbow, Enchantments.PUNCH);
+		if (punch > 0 && arrow instanceof MFRArrowEntity bolt)
+			bolt.setKnockback(punch);
+		if (Enchants.level(crossbow, Enchantments.FLAME) > 0)
+			arrow.igniteForSeconds(100);
 		boolean infinite = user instanceof Player player && (player.getAbilities().instabuild
-				|| EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, crossbow) > 0);
+				|| Enchants.level(crossbow, Enchantments.INFINITY) > 0);
 		if (infinite)
 			arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 		arrow.shootFromRotation(user, user.getXRot(), user.getYRot(), 0F, firepower * 3F, getSpread(crossbow));
@@ -322,7 +320,7 @@ public class CrossbowItem extends Item implements IMaterialItem {
 		level.playSound(null, user.getX(), user.getY(), user.getZ(), MFRSounds.CROSSBOW_FIRE.get(), SoundSource.PLAYERS, 1F,
 				1F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 0.5F);
 		setLoaded(crossbow, loaded.copyWithCount(loaded.getCount() - 1));
-		crossbow.hurtAndBreak(1, user, u -> u.broadcastBreakEvent(u.getUsedItemHand()));
+		crossbow.hurtAndBreak(1, user, net.minecraft.world.entity.LivingEntity.getSlotForHand(user.getUsedItemHand()));
 		if (user instanceof Player player)
 			player.awardStat(Stats.ITEM_USED.get(this));
 	}
@@ -330,20 +328,18 @@ public class CrossbowItem extends Item implements IMaterialItem {
 	// ------------------------------------------------------------------ melee
 
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		if (slot != EquipmentSlot.MAINHAND)
-			return super.getAttributeModifiers(slot, stack);
-		return ImmutableMultimap.<Attribute, AttributeModifier>builder()
-				.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Crossbow bash", getBash(stack) - 1F, AttributeModifier.Operation.ADDITION))
-				.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Crossbow bash", -3F, AttributeModifier.Operation.ADDITION))
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getBash(stack) - 1F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 				.build();
 	}
 
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker)
 	{
-		stack.hurtAndBreak(1, attacker, u -> u.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
 		return true;
 	}
 
@@ -385,11 +381,11 @@ public class CrossbowItem extends Item implements IMaterialItem {
 		CrossbowPartItem mod = getPart(stack, CrossbowPartItem.Slot.MOD);
 		if (mod != null && mod.getNamePart() != null)
 			name = Component.empty().append(mod.getNamePart()).append(" ").append(name);
-		return name;
+		return MFRRarity.styleName(stack, name);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		ItemStack loaded = getLoaded(stack);
 		tooltip.add(Component.translatable("info.minefantasyreforged.crossbow.loaded", loaded.isEmpty() ? Component.literal("-") : loaded.getHoverName(),
@@ -403,15 +399,4 @@ public class CrossbowItem extends Item implements IMaterialItem {
 			tooltip.add(Component.translatable("attribute.crossbow.bash.name", FORMAT.format(getBash(stack))).withStyle(ChatFormatting.DARK_GREEN));
 	}
 
-	@Override
-	public void initializeClient(Consumer<IClientItemExtensions> consumer)
-	{
-		consumer.accept(new IClientItemExtensions() {
-			@Override
-			public BlockEntityWithoutLevelRenderer getCustomRenderer()
-			{
-				return CrossbowRenderer.getInstance();
-			}
-		});
-	}
 }

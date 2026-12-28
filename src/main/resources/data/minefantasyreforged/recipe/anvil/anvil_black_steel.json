@@ -1,0 +1,31 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " BB",
+    "BBB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "black_steel"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:anvil_black_steel"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "anvil_tier": -1,
+  "time": 100,
+  "hot_output": false,
+  "research": "smelt_black_steel",
+  "skill": "artisanry",
+  "skill_xp": 2,
+  "vanilla_xp": 0.5
+}

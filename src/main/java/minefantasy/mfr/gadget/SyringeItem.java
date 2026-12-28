@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,10 @@
 
 package minefantasy.mfr.gadget;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import minefantasy.mfr.material.MFRRarity;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRSounds;
@@ -28,7 +30,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -47,13 +50,18 @@ public class SyringeItem extends MFRItem implements minefantasy.mfr.item.IMateri
 		super(properties.stacksTo(16));
 	}
 
+	private static PotionContents contents(ItemStack syringe)
+	{
+		return syringe.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+	}
+
 	private static void inject(LivingEntity target, ItemStack syringe)
 	{
-		for (MobEffectInstance effect : PotionUtils.getMobEffects(syringe))
+		for (MobEffectInstance effect : contents(syringe).getAllEffects())
 			if (!target.hasEffect(effect.getEffect()) || target instanceof Player)
 			{
-				if (effect.getEffect().isInstantenous())
-					effect.getEffect().applyInstantenousEffect(null, null, target, effect.getAmplifier(), 1D);
+				if (effect.getEffect().value().isInstantenous())
+					effect.getEffect().value().applyInstantenousEffect(null, null, target, effect.getAmplifier(), 1D);
 				else
 					target.addEffect(new MobEffectInstance(effect));
 				target.playSound(SoundEvents.GENERIC_DRINK, 1F, 2F);
@@ -97,29 +105,30 @@ public class SyringeItem extends MFRItem implements minefantasy.mfr.item.IMateri
 	}
 
 	@Override
-	public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot)
+	public ItemAttributeModifiers getDefaultAttributeModifiers()
 	{
-		if (slot != EquipmentSlot.MAINHAND)
-			return super.getDefaultAttributeModifiers(slot);
-		return ImmutableMultimap.of(Attributes.ATTACK_SPEED,
-				new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -3.2D, AttributeModifier.Operation.ADDITION));
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3.2D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build();
 	}
 
 	/** "Healing Syringe": named after the potion's first effect */
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		List<MobEffectInstance> effects = PotionUtils.getMobEffects(stack);
+		PotionContents contents = contents(stack);
+		List<MobEffectInstance> effects = new java.util.ArrayList<>();
+		contents.getAllEffects().forEach(effects::add);
 		Component potion = effects.isEmpty()
-				? Component.translatable(PotionUtils.getPotion(stack).getName("item.minecraft.potion.effect."))
-				: effects.get(0).getEffect().getDisplayName();
-		return Component.empty().append(potion).append(Component.translatable(getDescriptionId(stack)));
+				? Component.translatable(Potion.getName(contents.potion(), "item.minecraft.potion.effect."))
+				: effects.get(0).getEffect().value().getDisplayName();
+		return MFRRarity.styleName(stack, Component.empty().append(potion).append(Component.translatable(getDescriptionId(stack))));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		PotionUtils.addPotionTooltip(stack, tooltip, 1F);
+		contents(stack).addPotionTooltip(tooltip::add, 1F, context.tickRate());
 	}
 
 	@Override
@@ -132,8 +141,6 @@ public class SyringeItem extends MFRItem implements minefantasy.mfr.item.IMateri
 	@Override
 	public void fillVariants(Consumer<ItemStack> output)
 	{
-		for (Potion potion : BuiltInRegistries.POTION)
-			if (potion != Potions.EMPTY)
-				output.accept(PotionUtils.setPotion(new ItemStack(this), potion));
+		BuiltInRegistries.POTION.holders().forEach(potion -> output.accept(PotionContents.createItemStack(this, potion)));
 	}
 }

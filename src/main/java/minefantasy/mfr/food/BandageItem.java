@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.food;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.MFRItem;
 import minefantasy.mfr.material.MFRRarity;
 import minefantasy.mfr.recipe.GridRecipe;
@@ -64,7 +65,7 @@ public class BandageItem extends MFRItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return USE_TICKS;
 	}
@@ -136,9 +137,9 @@ public class BandageItem extends MFRItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("item.bandage_heal_amount", healPower / 2F).withStyle(ChatFormatting.GRAY));
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 	}
 }

@@ -2,7 +2,7 @@
   "tool": "trow",
   "block": "minecraft:dirt",
   "drop": {
-    "item": "minecraft:bone"
+    "id": "minecraft:bone"
   },
   "chance": 5.0,
   "harvest_level": -1,

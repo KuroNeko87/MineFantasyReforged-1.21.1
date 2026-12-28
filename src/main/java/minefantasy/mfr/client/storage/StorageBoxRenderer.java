@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -156,9 +156,9 @@ public class StorageBoxRenderer implements BlockEntityRenderer<StorageBoxBlockEn
 			poseStack.scale(1F, -1F, -1F);
 			VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(base));
 			for (ModelPart part : body)
-				part.render(poseStack, consumer, light, overlay, r, g, b, 1F);
+				part.render(poseStack, consumer, light, overlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1F, r, g, b));
 			for (ModelPart part : lid)
-				part.render(poseStack, consumer, light, overlay, r, g, b, 1F);
+				part.render(poseStack, consumer, light, overlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1F, r, g, b));
 			consumer = buffers.getBuffer(RenderType.entityCutout(detail));
 			for (ModelPart part : body)
 				part.render(poseStack, consumer, light, overlay);

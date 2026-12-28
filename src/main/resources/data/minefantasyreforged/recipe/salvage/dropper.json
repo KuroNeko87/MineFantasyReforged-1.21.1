@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:dropper"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:cobblestone",
+      "count": 7
+    },
+    {
+      "id": "minecraft:redstone"
+    }
+  ]
+}

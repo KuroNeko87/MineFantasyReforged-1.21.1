@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.archery;
 
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MFRRarity;
@@ -31,7 +33,7 @@ import java.util.function.Consumer;
  * A forged arrow or crossbow bolt (1.12.2 ItemArrowMFR): the head's metal sets its damage, weight and how often it
  * breaks. Arrows sit in the {@code minecraft:arrows} tag, so vanilla bows shoot them too; bolts are only for crossbows.
  */
-public class MFRArrowItem extends ArrowItem implements IMaterialItem {
+public class MFRArrowItem extends ArrowItem implements IMaterialItem, RarityItem {
 
 	private static final DecimalFormat FORMAT = new DecimalFormat("#.##");
 	/** 1.12.2 measured arrow durability against the wooden tool material */
@@ -69,9 +71,22 @@ public class MFRArrowItem extends ArrowItem implements IMaterialItem {
 	}
 
 	@Override
-	public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter)
+	public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter, @javax.annotation.Nullable ItemStack weapon)
 	{
-		return new MFRArrowEntity(level, shooter, stack);
+		return new MFRArrowEntity(level, shooter, stack, weapon);
+	}
+
+	/** Shot from a dispenser: bomb arrows burst where they hit, the rest can be picked up */
+	@Override
+	public net.minecraft.world.entity.projectile.Projectile asProjectile(Level level, net.minecraft.core.Position position, ItemStack stack,
+			net.minecraft.core.Direction direction)
+	{
+		MFRArrowEntity arrow = new MFRArrowEntity(level, position.x(), position.y(), position.z(), stack);
+		if (stack.getItem() instanceof minefantasy.mfr.bomb.ExplodingArrowItem)
+			arrow.setExplosive(minefantasy.mfr.bomb.Explosive.of(stack));
+		else
+			arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+		return arrow;
 	}
 
 	// ------------------------------------------------------------------ IMaterialItem, display
@@ -91,19 +106,19 @@ public class MFRArrowItem extends ArrowItem implements IMaterialItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return MaterialHelper.getLocalisedName(stack, getDescriptionId(stack));
+		return MFRRarity.styleName(stack, MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)));
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, MFRRarity.COMMON);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		MaterialTools.addTooltip(stack, tooltip);
 		tooltip.add(Component.translatable("attribute.arrowPower.name").append(": " + FORMAT.format(getArrowDamage(stack)))
 				.withStyle(ChatFormatting.DARK_GREEN));

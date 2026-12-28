@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRBlocks;
 import minefantasy.mfr.init.MFRItems;
@@ -27,10 +28,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -41,7 +40,7 @@ import java.util.Set;
  * Tanning rack (1.12.2 TileEntityTanningRack). Hang a hide (right-click), then work it with the recipe's tool (either
  * click) until it's done; the whole hung stack turns into the result. The shabby rack sometimes falls apart.
  */
-public class TanningRackBlockEntity extends SyncedBlockEntity {
+public class TanningRackBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost {
 
 	public static final int LEVER_EVENT = 1;
 
@@ -69,7 +68,7 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 			}
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	public TanningRackBlockEntity(BlockPos pos, BlockState state)
 	{
@@ -133,7 +132,7 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (TannerRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.TANNER.get()))
+		for (TannerRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.TANNER.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -149,7 +148,7 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 	{
 		if (stack.isEmpty() || level == null)
 			return null;
-		for (TannerRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.TANNER.get()))
+		for (TannerRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.TANNER.get()))
 			if (recipe.matches(stack) && (recipe.getResearch().isEmpty() || knownResearch.contains(recipe.getResearch())))
 				return recipe;
 		return null;
@@ -168,7 +167,7 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 		{
 			if (ToolHelper.getCrafterTier(held) < recipe.getToolTier())
 				return true;
-			held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			float efficiency = ToolHelper.getCrafterEfficiency(held);
 			if (leftClick)
 				efficiency *= player.getAttackStrengthScale(0.5F);
@@ -221,19 +220,19 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putString("known_research", String.join(",", knownResearch));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		knownResearch = new HashSet<>();
 		for (String name : tag.getString("known_research").split(","))
@@ -242,17 +241,9 @@ public class TanningRackBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

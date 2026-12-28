@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -38,7 +38,7 @@ public class ClimbingPickItem extends PickaxeItem {
 
 	public ClimbingPickItem(Tier tier, Properties properties)
 	{
-		super(tier, 1, -2.8F, properties);
+		super(tier, properties.attributes(PickaxeItem.createAttributes(tier, 1F, -2.8F)));
 	}
 
 	@Override
@@ -71,10 +71,10 @@ public class ClimbingPickItem extends PickaxeItem {
 		BlockPos wall = findWall(level, player);
 		if (wall == null)
 			return InteractionResultHolder.pass(stack);
-		stack.getOrCreateTag().putLong(HELD, wall.asLong());
+		stack.set(minefantasy.mfr.init.MFRComponents.CLIMB_POS.get(), wall.immutable());
 		player.startUsingItem(hand);
 		if (!level.isClientSide)
-			stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+			stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
 		player.playSound(SoundEvents.SHEEP_SHEAR, 1F, 2F);
 		return InteractionResultHolder.consume(stack);
 	}
@@ -86,8 +86,7 @@ public class ClimbingPickItem extends PickaxeItem {
 			return;
 		float cost = 0.5F;
 		BlockPos wall = findWall(level, player);
-		CompoundTag tag = stack.getTag();
-		if (wall == null || tag == null || tag.getLong(HELD) != wall.asLong())
+		if (wall == null || !wall.equals(stack.get(minefantasy.mfr.init.MFRComponents.CLIMB_POS.get())))
 		{
 			player.stopUsingItem();
 			return;
@@ -117,7 +116,7 @@ public class ClimbingPickItem extends PickaxeItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return 72000;
 	}

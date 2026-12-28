@@ -1,0 +1,22 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_arms_advanced"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:tungsten_gears"
+    },
+    {
+      "id": "minefantasyreforged:crossbow_arms_basic"
+    },
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:steel_tube",
+      "count": 3
+    }
+  ]
+}

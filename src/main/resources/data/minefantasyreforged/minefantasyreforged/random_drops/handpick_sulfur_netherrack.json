@@ -2,7 +2,7 @@
   "tool": "handpick",
   "block": "minecraft:netherrack",
   "drop": {
-    "item": "minefantasyreforged:sulfur"
+    "id": "minefantasyreforged:sulfur"
   },
   "chance": 10.0,
   "harvest_level": -1

@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_stock_iron"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:iron_strut",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:crossbow_stock_wood"
+    },
+    {
+      "id": "minefantasyreforged:bolt",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:tungsten_gears",
+      "count": 2
+    },
+    {
+      "id": "minecraft:obsidian"
+    }
+  ]
+}

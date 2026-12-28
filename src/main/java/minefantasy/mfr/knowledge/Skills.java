@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -12,7 +12,7 @@ import minefantasy.mfr.network.LevelUpPacket;
 import minefantasy.mfr.network.MFRNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Skill helpers (1.12.2 RPGElements + the XP half of Skill) */
 public final class Skills {
@@ -69,8 +69,8 @@ public final class Skills {
 
 	private static void levelUp(ServerPlayer player, Skill skill, int level)
 	{
-		MinecraftForge.EVENT_BUS.post(new LevelUpEvent(player, skill, level));
-		minefantasy.mfr.advancement.MFRTriggers.SKILL_LEVEL.fire(player, skill, level);
+		NeoForge.EVENT_BUS.post(new LevelUpEvent(player, skill, level));
+		minefantasy.mfr.advancement.MFRTriggers.skillLevel().fire(player, skill, level);
 		MFRNetwork.sendTo(player, new LevelUpPacket(skill, level));
 	}
 

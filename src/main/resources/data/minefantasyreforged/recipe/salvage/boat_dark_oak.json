@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:dark_oak_boat"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:dark_oak_planks",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:padded_leggings"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:thread",
+      "count": 3
+    },
+    {
+      "id": "minecraft:white_wool"
+    },
+    {
+      "id": "minefantasyreforged:rough_leather_leggings"
+    }
+  ]
+}

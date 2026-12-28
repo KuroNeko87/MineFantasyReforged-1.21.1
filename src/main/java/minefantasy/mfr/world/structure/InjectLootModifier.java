@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -9,7 +9,7 @@
 package minefantasy.mfr.world.structure;
 
 import com.google.common.base.Suppliers;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.ResourceLocation;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.common.loot.LootModifier;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
 
 import java.util.function.Supplier;
 
@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  */
 public class InjectLootModifier extends LootModifier {
 
-	public static final Supplier<Codec<InjectLootModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(instance ->
+	public static final Supplier<MapCodec<InjectLootModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.mapCodec(instance ->
 			codecStart(instance).and(ResourceLocation.CODEC.fieldOf("table").forGetter(m -> m.table)).apply(instance, InjectLootModifier::new)));
 
 	private final ResourceLocation table;
@@ -42,7 +42,9 @@ public class InjectLootModifier extends LootModifier {
 	@Override
 	protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context)
 	{
-		LootTable extra = context.getResolver().getLootTable(table);
+		LootTable extra = context.getResolver().lookupOrThrow(net.minecraft.core.registries.Registries.LOOT_TABLE)
+				.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table))
+				.map(net.minecraft.core.Holder::value).orElse(LootTable.EMPTY);
 		int rolls = 1 + context.getRandom().nextInt(2);
 		for (int i = 0; i < rolls; i++)
 			extra.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), loot::add));
@@ -50,7 +52,7 @@ public class InjectLootModifier extends LootModifier {
 	}
 
 	@Override
-	public Codec<? extends IGlobalLootModifier> codec()
+	public MapCodec<? extends IGlobalLootModifier> codec()
 	{
 		return CODEC.get();
 	}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.FirepitBlockEntity;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRItems;
@@ -53,6 +57,14 @@ import javax.annotation.Nullable;
  * appears). Items dropped in sit in the middle; walking into a lit one burns. It leaves nothing when broken.
  */
 public class FirepitBlock extends BaseEntityBlock {
+
+	public static final MapCodec<FirepitBlock> CODEC = simpleCodec(FirepitBlock::new);
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final BooleanProperty BURNING = BooleanProperty.create("burning");
 	public static final BooleanProperty PLANKS = BooleanProperty.create("planks");
@@ -116,8 +128,13 @@ public class FirepitBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		ItemStack held = player.getItemInHand(hand);
 		if (held.isEmpty() || !(level.getBlockEntity(pos) instanceof FirepitBlockEntity firepit))
@@ -136,7 +153,7 @@ public class FirepitBlock extends BaseEntityBlock {
 		}
 		if (firepit.isBurning())
 		{
-			if (held.isEdible())
+			if (held.getFoodProperties(player) != null)
 				roast(level, pos, player, held);
 			return InteractionResult.CONSUME;
 		}
@@ -157,10 +174,10 @@ public class FirepitBlock extends BaseEntityBlock {
 	 */
 	private static void roast(Level level, BlockPos pos, Player player, ItemStack held)
 	{
-		var smelting = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(held), level);
+		var smelting = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new net.minecraft.world.item.crafting.SingleRecipeInput(held), level);
 		if (smelting.isEmpty())
 			return;
-		ItemStack result = smelting.get().getResultItem(level.registryAccess());
+		ItemStack result = smelting.get().value().getResultItem(level.registryAccess());
 		if (result.isEmpty() || level.random.nextInt(10) != 0)
 			return;
 		float chance = 75F + Skills.getLevel(player, Skill.PROVISIONING) / 4F;
@@ -194,7 +211,7 @@ public class FirepitBlock extends BaseEntityBlock {
 		else if (state.getValue(BURNING) && entity instanceof LivingEntity)
 		{
 			entity.hurt(level.damageSources().inFire(), 1F);
-			entity.setSecondsOnFire(2);
+			entity.igniteForSeconds(2);
 		}
 	}
 

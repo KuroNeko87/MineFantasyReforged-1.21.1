@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:ender_eye"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:ender_pearl"
+    },
+    {
+      "id": "minecraft:blaze_powder"
+    }
+  ]
+}

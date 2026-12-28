@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,23 +7,25 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 
@@ -37,9 +39,8 @@ import javax.annotation.Nullable;
  * Every second the item cooks by heat / 100; it's done at {@code cook_time}, once hotter than the minimum. With
  * {@code can_burn} it burns when the heat goes over the maximum, or when left in past {@code burn_time}.
  */
-public class RoastRecipe implements Recipe<Container> {
+public class RoastRecipe implements Recipe<SingleRecipeInput> {
 
-	private final ResourceLocation id;
 	private final Ingredient ingredient;
 	private final ItemStack result;
 	private final ItemStack burnt;
@@ -55,10 +56,9 @@ public class RoastRecipe implements Recipe<Container> {
 	private final int skillXp;
 	private final float vanillaXp;
 
-	public RoastRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, ItemStack burnt, boolean oven, int minTemperature,
+	public RoastRecipe(Ingredient ingredient, ItemStack result, ItemStack burnt, boolean oven, int minTemperature,
 			int maxTemperature, int cookTime, int burnTime, boolean canBurn, String research, @Nullable Skill skill, int skillXp, float vanillaXp)
 	{
-		this.id = id;
 		this.ingredient = ingredient;
 		this.result = result;
 		this.burnt = burnt;
@@ -77,9 +77,7 @@ public class RoastRecipe implements Recipe<Container> {
 	/** What a stove makes of food a furnace cooks (1.12.2 canCookBasics): 100-300 degrees, 20 to cook, 80 to burn */
 	public static RoastRecipe basic(ItemStack input, ItemStack output)
 	{
-		ResourceLocation name = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(output.getItem());
-		return new RoastRecipe(new ResourceLocation(minefantasy.mfr.MineFantasyReforged.MOD_ID, "basic/" + (name != null ? name.getPath() : "food")),
-				Ingredient.of(input.getItem()), output.copy(), new ItemStack(MFRItems.BURNT_FOOD.get()), false, 100, 300, 20, 80, true, "",
+		return new RoastRecipe(Ingredient.of(input.getItem()), output.copy(), new ItemStack(MFRItems.BURNT_FOOD.get()), false, 100, 300, 20, 80, true, "",
 				Skill.PROVISIONING, 1, 0.3F);
 	}
 
@@ -89,9 +87,9 @@ public class RoastRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(SingleRecipeInput container, Level level)
 	{
-		return ingredient.test(container.getItem(0));
+		return ingredient.test(container.item());
 	}
 
 	public ItemStack getResult()
@@ -145,6 +143,11 @@ public class RoastRecipe implements Recipe<Container> {
 		return skill;
 	}
 
+	public String getSkillName()
+	{
+		return skill != null ? skill.getName() : "none";
+	}
+
 	public int getSkillXp()
 	{
 		return skillXp;
@@ -161,7 +164,7 @@ public class RoastRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(SingleRecipeInput container, HolderLookup.Provider access)
 	{
 		return result.copy();
 	}
@@ -173,7 +176,7 @@ public class RoastRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
 	}
@@ -182,12 +185,6 @@ public class RoastRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, ingredient);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -210,33 +207,41 @@ public class RoastRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<RoastRecipe> {
 
+		private static final MapCodec<RoastRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(RoastRecipe::getIngredient),
+				ItemStack.STRICT_CODEC.fieldOf("result").forGetter(RoastRecipe::getResult),
+				ItemStack.STRICT_CODEC.optionalFieldOf("burnt", ItemStack.EMPTY).forGetter(RoastRecipe::getBurnt),
+				Codec.BOOL.optionalFieldOf("oven", false).forGetter(RoastRecipe::isOven),
+				Codec.INT.optionalFieldOf("min_temperature", 0).forGetter(RoastRecipe::getMinTemperature),
+				Codec.INT.optionalFieldOf("max_temperature", 10000).forGetter(RoastRecipe::getMaxTemperature),
+				Codec.INT.optionalFieldOf("cook_time", 20).forGetter(RoastRecipe::getCookTime),
+				Codec.INT.optionalFieldOf("burn_time", 0).forGetter(RoastRecipe::getBurnTime),
+				Codec.BOOL.optionalFieldOf("can_burn", false).forGetter(RoastRecipe::canBurn),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(RoastRecipe::getResearch),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(RoastRecipe::getSkillName),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(RoastRecipe::getSkillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(RoastRecipe::getVanillaXp)
+		).apply(instance, (ingredient, result, burnt, oven, min, max, cook, burn, canBurn, research, skill, skillXp, vanillaXp) ->
+				new RoastRecipe(ingredient, result, burnt, oven, min, max, cook, burn, canBurn, research, Skill.byName(skill), skillXp, vanillaXp)));
+		private static final StreamCodec<RegistryFriendlyByteBuf, RoastRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public RoastRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<RoastRecipe> codec()
 		{
-			return new RoastRecipe(id, Ingredient.fromJson(json.get("ingredient")),
-					CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true),
-					json.has("burnt") ? CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "burnt"), true) : ItemStack.EMPTY,
-					GsonHelper.getAsBoolean(json, "oven", false), GsonHelper.getAsInt(json, "min_temperature", 0),
-					GsonHelper.getAsInt(json, "max_temperature", 10000), GsonHelper.getAsInt(json, "cook_time", 20),
-					GsonHelper.getAsInt(json, "burn_time", 0), GsonHelper.getAsBoolean(json, "can_burn", false),
-					GsonHelper.getAsString(json, "research", ""), Skill.byName(GsonHelper.getAsString(json, "skill", "none")),
-					GsonHelper.getAsInt(json, "skill_xp", 0), GsonHelper.getAsFloat(json, "vanilla_xp", 0F));
+			return CODEC;
 		}
 
 		@Override
-		public RoastRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, RoastRecipe> streamCodec()
 		{
-			return new RoastRecipe(id, Ingredient.fromNetwork(buffer), buffer.readItem(), buffer.readItem(), buffer.readBoolean(), buffer.readVarInt(),
-					buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), buffer.readUtf(),
-					Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
+			return STREAM_CODEC;
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, RoastRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, RoastRecipe recipe)
 		{
-			recipe.ingredient.toNetwork(buffer);
-			buffer.writeItem(recipe.result);
-			buffer.writeItem(recipe.burnt);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.burnt);
 			buffer.writeBoolean(recipe.oven);
 			buffer.writeVarInt(recipe.minTemperature);
 			buffer.writeVarInt(recipe.maxTemperature);
@@ -247,6 +252,13 @@ public class RoastRecipe implements Recipe<Container> {
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
+		}
+
+		private static RoastRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			return new RoastRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer), buffer.readBoolean(), buffer.readVarInt(),
+					buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), buffer.readUtf(),
+					Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
 		}
 	}
 }

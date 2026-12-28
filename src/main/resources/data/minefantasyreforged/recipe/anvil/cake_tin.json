@@ -1,0 +1,32 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " R ",
+    "I I",
+    " I "
+  ],
+  "key": {
+    "R": {
+      "item": "minefantasyreforged:rivet"
+    },
+    "I": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:cake_tin"
+  },
+  "tool": "hammer",
+  "tool_tier": 2,
+  "anvil_tier": 2,
+  "time": 60,
+  "hot_output": true,
+  "skill": "artisanry",
+  "vanilla_xp": 0.2
+}

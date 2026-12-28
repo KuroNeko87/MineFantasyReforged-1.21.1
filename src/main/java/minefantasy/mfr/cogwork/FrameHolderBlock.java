@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -38,7 +38,7 @@ public class FrameHolderBlock extends Block {
 
 	/** Breaking it drops a frame (1.12.2 dropped FRAME_BLOCK) */
 	@Override
-	public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
+	public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state)
 	{
 		return new net.minecraft.world.item.ItemStack(MFRBlocks.FRAME_BLOCK.get());
 	}

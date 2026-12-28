@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:dark_oak_fence"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:dark_oak_planks"
+    },
+    {
+      "id": "minecraft:stick"
+    }
+  ]
+}

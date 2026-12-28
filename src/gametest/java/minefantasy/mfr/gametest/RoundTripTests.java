@@ -1,5 +1,5 @@
 /*=============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -25,10 +25,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,7 +53,7 @@ public class RoundTripTests {
 		for (Recipe<?> recipe : helper.getLevel().getRecipeManager().getRecipes())
 		{
 			RecipeSerializer serializer = recipe.getSerializer();
-			ResourceLocation key = ForgeRegistries.RECIPE_SERIALIZERS.getKey(serializer);
+			ResourceLocation key = BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer);
 			if (key == null || !key.getNamespace().equals(MineFantasyReforged.MOD_ID))
 				continue;
 			checked++;
@@ -92,9 +92,9 @@ public class RoundTripTests {
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
 		int checked = 0;
-		for (Block block : ForgeRegistries.BLOCKS.getValues())
+		for (Block block : BuiltInRegistries.BLOCK)
 		{
-			ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
+			ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
 			if (id == null || !id.getNamespace().equals(MineFantasyReforged.MOD_ID) || !(block instanceof EntityBlock))
 				continue;
 			BlockState state = block.defaultBlockState();

@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:golden_shovel"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "id": "minecraft:gold_ingot"
+    }
+  ]
+}

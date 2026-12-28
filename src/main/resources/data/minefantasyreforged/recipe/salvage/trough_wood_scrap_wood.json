@@ -1,0 +1,23 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "minefantasyreforged:trough_wood",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "scrap_wood"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "scrap_wood"
+        }
+      },
+      "count": 5
+    }
+  ]
+}

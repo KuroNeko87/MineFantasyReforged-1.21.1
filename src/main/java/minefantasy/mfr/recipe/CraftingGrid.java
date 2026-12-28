@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -9,10 +9,10 @@ package minefantasy.mfr.recipe;
 
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** The crafting grid of a bench, row by row (1.12.2 AnvilCraftMatrix / CarpenterCraftMatrix) */
-public class CraftingGrid extends SimpleContainer {
+public class CraftingGrid extends SimpleContainer implements net.minecraft.world.item.crafting.RecipeInput {
 
 	private final int width;
 	private final int height;
@@ -46,5 +46,11 @@ public class CraftingGrid extends SimpleContainer {
 	public ItemStack get(int x, int y)
 	{
 		return x >= 0 && y >= 0 && x < width && y < height ? getItem(x + y * width) : ItemStack.EMPTY;
+	}
+
+	@Override
+	public int size()
+	{
+		return getContainerSize();
 	}
 }

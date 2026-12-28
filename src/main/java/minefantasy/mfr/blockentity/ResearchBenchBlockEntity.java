@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRSounds;
@@ -32,17 +33,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 /** Research bench logic (1.12.2 TileEntityResearchBench) */
-public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvider {
+public class ResearchBenchBlockEntity extends BlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	/** progress is stored x100 in the menu data (ContainerData only holds ints) */
 	public static final int DATA_SCALE = 100;
@@ -62,7 +61,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 			setChanged();
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	private float progress;
 	private float maxProgress;
@@ -231,35 +230,27 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putFloat("max_progress", maxProgress);
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		maxProgress = tag.getFloat("max_progress");
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

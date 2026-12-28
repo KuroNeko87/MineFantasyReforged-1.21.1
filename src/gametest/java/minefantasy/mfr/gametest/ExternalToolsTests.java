@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -26,8 +26,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -63,7 +63,7 @@ public final class ExternalToolsTests {
 			if (ToolHelper.getToolType(new ItemStack(skipped)) != Tool.OTHER)
 				problems.add(skipped + " comes from a malformed file and must stay unmapped, is " + ToolHelper.getToolType(new ItemStack(skipped)));
 		// MineFantasy's own tools keep their properties
-		for (Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS)
+		for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM)
 			if (item instanceof minefantasy.mfr.tool.IToolMFR tool)
 			{
 				ItemStack stack = new ItemStack(item);

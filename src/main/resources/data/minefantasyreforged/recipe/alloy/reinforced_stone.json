@@ -1,0 +1,36 @@
+{
+  "type": "minefantasyreforged:alloy",
+  "pattern": [
+    "O  ",
+    "SCB",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "C": {
+      "item": "minefantasyreforged:fireclay"
+    },
+    "B": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    },
+    "O": {
+      "item": "minefantasyreforged:obsidian_rock"
+    }
+  },
+  "crucible_tier": 1,
+  "result": {
+    "id": "minefantasyreforged:reinforced_stone"
+  },
+  "research": "reinforced_stone",
+  "skill": "construction",
+  "skill_xp": 1,
+  "vanilla_xp": 0.2
+}

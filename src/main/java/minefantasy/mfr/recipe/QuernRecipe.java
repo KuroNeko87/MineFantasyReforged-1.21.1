@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,22 +7,24 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 
@@ -33,9 +35,8 @@ import javax.annotation.Nullable;
  *  "research": "", "skill": "provisioning", "skill_xp": 1, "vanilla_xp": 0.2}
  * </pre>
  */
-public class QuernRecipe implements Recipe<Container> {
+public class QuernRecipe implements Recipe<net.minecraft.world.item.crafting.RecipeInput> {
 
-	private final ResourceLocation id;
 	private final Ingredient ingredient;
 	private final Ingredient pot;
 	private final boolean consumePot;
@@ -46,10 +47,9 @@ public class QuernRecipe implements Recipe<Container> {
 	private final int skillXp;
 	private final float vanillaXp;
 
-	public QuernRecipe(ResourceLocation id, Ingredient ingredient, Ingredient pot, boolean consumePot, ItemStack result, String research,
+	public QuernRecipe(Ingredient ingredient, Ingredient pot, boolean consumePot, ItemStack result, String research,
 			@Nullable Skill skill, int skillXp, float vanillaXp)
 	{
-		this.id = id;
 		this.ingredient = ingredient;
 		this.pot = pot;
 		this.consumePot = consumePot;
@@ -66,7 +66,7 @@ public class QuernRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(net.minecraft.world.item.crafting.RecipeInput container, Level level)
 	{
 		return matches(container.getItem(0), container.getItem(1));
 	}
@@ -102,6 +102,11 @@ public class QuernRecipe implements Recipe<Container> {
 		return skill;
 	}
 
+	public String getSkillName()
+	{
+		return skill != null ? skill.getName() : "none";
+	}
+
 	public int getSkillXp()
 	{
 		return skillXp;
@@ -113,7 +118,7 @@ public class QuernRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(net.minecraft.world.item.crafting.RecipeInput container, HolderLookup.Provider access)
 	{
 		return result.copy();
 	}
@@ -125,7 +130,7 @@ public class QuernRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
 	}
@@ -134,12 +139,6 @@ public class QuernRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, ingredient, pot);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -162,34 +161,47 @@ public class QuernRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<QuernRecipe> {
 
+		private static final MapCodec<QuernRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(QuernRecipe::getIngredient),
+				Ingredient.CODEC.optionalFieldOf("pot", Ingredient.EMPTY).forGetter(QuernRecipe::getPot),
+				Codec.BOOL.optionalFieldOf("consume_pot", true).forGetter(QuernRecipe::consumesPot),
+				ItemStack.STRICT_CODEC.fieldOf("result").forGetter(QuernRecipe::getResult),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(QuernRecipe::getResearch),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(QuernRecipe::getSkillName),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(QuernRecipe::getSkillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(QuernRecipe::getVanillaXp)
+		).apply(instance, (ingredient, pot, consumePot, result, research, skill, skillXp, vanillaXp) ->
+				new QuernRecipe(ingredient, pot, consumePot, result, research, Skill.byName(skill), skillXp, vanillaXp)));
+		private static final StreamCodec<RegistryFriendlyByteBuf, QuernRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public QuernRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<QuernRecipe> codec()
 		{
-			return new QuernRecipe(id, Ingredient.fromJson(json.get("ingredient")),
-					json.has("pot") ? Ingredient.fromJson(json.get("pot")) : Ingredient.EMPTY, GsonHelper.getAsBoolean(json, "consume_pot", true),
-					CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true), GsonHelper.getAsString(json, "research", ""),
-					Skill.byName(GsonHelper.getAsString(json, "skill", "none")), GsonHelper.getAsInt(json, "skill_xp", 0),
-					GsonHelper.getAsFloat(json, "vanilla_xp", 0F));
+			return CODEC;
 		}
 
 		@Override
-		public QuernRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, QuernRecipe> streamCodec()
 		{
-			return new QuernRecipe(id, Ingredient.fromNetwork(buffer), Ingredient.fromNetwork(buffer), buffer.readBoolean(), buffer.readItem(),
-					buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
+			return STREAM_CODEC;
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, QuernRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, QuernRecipe recipe)
 		{
-			recipe.ingredient.toNetwork(buffer);
-			recipe.pot.toNetwork(buffer);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.pot);
 			buffer.writeBoolean(recipe.consumePot);
-			buffer.writeItem(recipe.result);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
 			buffer.writeUtf(recipe.research);
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
+		}
+
+		private static QuernRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			return new QuernRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readBoolean(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer),
+					buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
 		}
 	}
 }

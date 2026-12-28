@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.data;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import minefantasy.mfr.MineFantasyReforged;
@@ -18,8 +19,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -110,7 +110,7 @@ public final class DataPrecedence {
 			{
 				JsonElement json = JsonParser.parseReader(reader);
 				if (json.isJsonObject() && json.getAsJsonObject().has("conditions")
-						&& !CraftingHelper.processConditions(json.getAsJsonObject(), "conditions", context))
+						&& !MFRJson.conditionsMatch(json.getAsJsonObject(), context))
 				{
 					MineFantasyReforged.LOG.debug("{} {} from {}: conditions not met, left out", directory, id, pack);
 					continue;

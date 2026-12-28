@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,11 @@
 
 package minefantasy.mfr.tool;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import minefantasy.mfr.util.Enchants;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.init.MFRBlocks;
 import minefantasy.mfr.item.IMaterialItem;
@@ -52,9 +55,9 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -68,7 +71,7 @@ import java.util.function.Consumer;
  * A forged (material) or stone digging tool, see {@link DigTool}. Forged tools take their durability, dig speed,
  * damage and harvest level from their head and haft materials.
  */
-public class ForgedToolItem extends DiggerItem implements IMaterialItem {
+public class ForgedToolItem extends DiggerItem implements IMaterialItem, RarityItem {
 
 	/** 1.12.2 ConfigTools "Heavy ruin-drop chance": the share of the extra blocks a heavy tool breaks that drop nothing */
 	// HEAVY_RUIN_CHANCE, LUMBER_MAX_LOGS, HANDPICK_DOUBLE_DROP: config [tools] since M9c
@@ -84,7 +87,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	 */
 	public ForgedToolItem(Properties properties, DigTool kind, boolean custom, float designSpeed, MFRRarity rarity)
 	{
-		super(kind.getBaseDamage(), kind.getAttackSpeed(), custom ? MFRTiers.CUSTOM : MFRTiers.STONE, kind.getMineable(),
+		super(custom ? MFRTiers.CUSTOM : MFRTiers.STONE, kind.getMineable(),
 				properties.durability((custom ? MFRTiers.CUSTOM : MFRTiers.STONE).getUses() * kind.getDurabilityMultiplier()));
 		this.kind = kind;
 		this.custom = custom;
@@ -124,7 +127,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	{
 		if (!kind.mines(state))
 			return false;
-		return MaterialTools.getHarvestLevel(stack, getTier().getLevel()) >= MaterialTools.getRequiredLevel(state);
+		return MaterialTools.getHarvestLevel(stack, ((MFRTiers) getTier()).getLevel()) >= MaterialTools.getRequiredLevel(state);
 	}
 
 	public float getAttackDamage(ItemStack stack)
@@ -133,14 +136,12 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		if (slot != EquipmentSlot.MAINHAND)
-			return super.getAttributeModifiers(slot, stack);
-		return ImmutableMultimap.of(
-				Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", getAttackDamage(stack), AttributeModifier.Operation.ADDITION),
-				Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", kind.getAttackSpeed(), AttributeModifier.Operation.ADDITION));
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getAttackDamage(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, kind.getAttackSpeed(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build();
 	}
 
 	@Override
@@ -156,22 +157,22 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, rarity);
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction action)
+	public boolean canPerformAction(ItemStack stack, ItemAbility action)
 	{
 		return switch (kind)
 		{
-			case PICK, HEAVY_PICK, HANDPICK -> ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(action);
-			case AXE, LUMBER -> ToolActions.DEFAULT_AXE_ACTIONS.contains(action);
-			case SPADE, HEAVY_SHOVEL, TROW -> ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(action);
-			case HOE -> ToolActions.DEFAULT_HOE_ACTIONS.contains(action);
-			case MATTOCK -> ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(action) || action == ToolActions.SHOVEL_DIG;
-			case SCYTHE -> action == ToolActions.HOE_DIG || action == ToolActions.SWORD_DIG;
+			case PICK, HEAVY_PICK, HANDPICK -> ItemAbilities.DEFAULT_PICKAXE_ACTIONS.contains(action);
+			case AXE, LUMBER -> ItemAbilities.DEFAULT_AXE_ACTIONS.contains(action);
+			case SPADE, HEAVY_SHOVEL, TROW -> ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(action);
+			case HOE -> ItemAbilities.DEFAULT_HOE_ACTIONS.contains(action);
+			case MATTOCK -> ItemAbilities.DEFAULT_PICKAXE_ACTIONS.contains(action) || action == ItemAbilities.SHOVEL_DIG;
+			case SCYTHE -> action == ItemAbilities.HOE_DIG || action == ItemAbilities.SWORD_DIG;
 		};
 	}
 
@@ -192,20 +193,20 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		{
 			case AXE, LUMBER ->
 			{
-				if (modify(context, ToolActions.AXE_STRIP, SoundEvents.AXE_STRIP, -1)
-						|| modify(context, ToolActions.AXE_SCRAPE, SoundEvents.AXE_SCRAPE, 3005)
-						|| modify(context, ToolActions.AXE_WAX_OFF, SoundEvents.AXE_WAX_OFF, 3004))
+				if (modify(context, ItemAbilities.AXE_STRIP, SoundEvents.AXE_STRIP, -1)
+						|| modify(context, ItemAbilities.AXE_SCRAPE, SoundEvents.AXE_SCRAPE, 3005)
+						|| modify(context, ItemAbilities.AXE_WAX_OFF, SoundEvents.AXE_WAX_OFF, 3004))
 					return InteractionResult.sidedSuccess(level.isClientSide);
 			}
 			case SPADE, HEAVY_SHOVEL, TROW ->
 			{
 				if (context.getClickedFace() != Direction.DOWN && level.getBlockState(pos.above()).isAir()
-						&& modify(context, ToolActions.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, -1))
+						&& modify(context, ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, -1))
 					return InteractionResult.sidedSuccess(level.isClientSide);
 			}
 			case HOE ->
 			{
-				if (modify(context, ToolActions.HOE_TILL, SoundEvents.HOE_TILL, -1))
+				if (modify(context, ItemAbilities.HOE_TILL, SoundEvents.HOE_TILL, -1))
 					return InteractionResult.sidedSuccess(level.isClientSide);
 			}
 			case MATTOCK ->
@@ -227,7 +228,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		return InteractionResult.PASS;
 	}
 
-	private boolean modify(UseOnContext context, ToolAction action, SoundEvent sound, int levelEvent)
+	private boolean modify(UseOnContext context, ItemAbility action, SoundEvent sound, int levelEvent)
 	{
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
@@ -241,7 +242,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		{
 			level.setBlock(pos, modified, Block.UPDATE_ALL_IMMEDIATE);
 			if (context.getPlayer() != null)
-				context.getItemInHand().hurtAndBreak(1, context.getPlayer(), entity -> entity.broadcastBreakEvent(context.getHand()));
+				context.getItemInHand().hurtAndBreak(1, context.getPlayer(), net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
 		}
 		return true;
 	}
@@ -267,7 +268,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		{
 			level.setBlock(pos, roadState, Block.UPDATE_CLIENTS);
 			if (player != null)
-				stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+				stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
@@ -308,7 +309,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 			BlockState below = level.getBlockState(target.below());
 			if (below.is(Blocks.FARMLAND) && level.random.nextInt(4) == 0)
 				level.setBlockAndUpdate(target.below(), Blocks.DIRT.defaultBlockState());
-			stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			Stamina.tire(player, 1F);
 		}
 		return true;
@@ -327,7 +328,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		BlockState state = level.getBlockState(hit.getBlockPos());
 		if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE))
 			return InteractionResultHolder.pass(stack);
-		int tool = MaterialTools.getHarvestLevel(stack, getTier().getLevel());
+		int tool = MaterialTools.getHarvestLevel(stack, ((MFRTiers) getTier()).getLevel());
 		int block = MaterialTools.getRequiredLevel(state);
 		player.displayClientMessage(Component.translatable(block > tool ? "prospect.cannotmine" : "prospect.canmine", tool, block)
 				.withStyle(block > tool ? ChatFormatting.RED : ChatFormatting.GREEN), false);
@@ -395,13 +396,13 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 		if (!player.isCreative() && level.random.nextFloat() * 100F >= MFRConfig.getF(MFRConfig.HEAVY_TOOL_RUIN_CHANCE))
 			Block.dropResources(state, level, pos, level.getBlockEntity(pos), player, stack);
 		level.destroyBlock(pos, false, player);
-		stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 	}
 
 	/** Logs of mods on the lumberAxeIgnoredMods list are cut one at a time (1.12.2 lumberAxeIncompatibleModList) */
 	private static boolean ignoredByLumberAxe(BlockState state)
 	{
-		var id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
+		var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
 		return id != null && MFRConfig.LUMBER_AXE_IGNORED_MODS.get().contains(id.getNamespace());
 	}
 
@@ -441,7 +442,7 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	/** Ores: a chance of a second drop; and random finds in stone (1.12.2 ItemHandpick) */
 	private void handpickDrops(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos pos, BlockState state)
 	{
-		boolean silk = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) > 0;
+		boolean silk = Enchants.level(stack, Enchantments.SILK_TOUCH) > 0;
 		if (!silk && state.is(Tags.Blocks.ORES) && isCorrectToolForDrops(stack, state))
 			// the break already dropped the ore with the handpick's own enchantments; the bonus copy uses fortune only
 			// when handpickFortune is on (1.12.2)
@@ -454,18 +455,18 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	/** Gravel always gives flint; and random finds in the ground (1.12.2 ItemTrow) */
 	private void trowDrops(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos pos, BlockState state)
 	{
-		int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, stack);
+		int fortune = Enchants.level(stack, Enchantments.FORTUNE);
 		if (state.is(Blocks.GRAVEL))
 			drop(level, pos, new ItemStack(Items.FLINT, 1 + (fortune > 0 ? level.random.nextInt(fortune) : 0)));
-		boolean silk = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) > 0;
+		boolean silk = Enchants.level(stack, Enchantments.SILK_TOUCH) > 0;
 		randomFinds(level, player, stack, pos, state, RandomDrops.Tool.TROW, silk);
 	}
 
 	private void randomFinds(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos pos, BlockState state, RandomDrops.Tool tool, boolean silk)
 	{
-		int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, stack);
+		int fortune = Enchants.level(stack, Enchantments.FORTUNE);
 		int tier = MaterialHelper.getMain(stack).getTier();
-		for (ItemStack find : RandomDrops.roll(tool, player, state, MaterialTools.getHarvestLevel(stack, getTier().getLevel()), fortune, silk,
+		for (ItemStack find : RandomDrops.roll(tool, player, state, MaterialTools.getHarvestLevel(stack, ((MFRTiers) getTier()).getLevel()), fortune, silk,
 				pos.getY(), level.random))
 		{
 			// 1.12.2: stacks of finds come out as up to the tool's tier
@@ -502,13 +503,13 @@ public class ForgedToolItem extends DiggerItem implements IMaterialItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return custom ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack);
+		return MFRRarity.styleName(stack, custom ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		MaterialTools.addTooltip(stack, tooltip);
 		if (kind != DigTool.HOE && kind != DigTool.SCYTHE)
 			tooltip.add(Component.translatable("attribute.tool.digEfficiency.name", MaterialHelper.DECIMAL_FORMAT.format(getDigSpeed(stack)))

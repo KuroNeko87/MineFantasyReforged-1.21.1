@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:stone_tongs"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:vine"
+    },
+    {
+      "id": "minecraft:stick"
+    },
+    {
+      "id": "minefantasyreforged:sharp_rock"
+    }
+  ]
+}

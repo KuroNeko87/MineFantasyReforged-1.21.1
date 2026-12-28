@@ -1,0 +1,11 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:purpur_stairs"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:purpur_slab"
+    }
+  ]
+}

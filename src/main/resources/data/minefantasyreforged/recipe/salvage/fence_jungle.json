@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:jungle_fence"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:jungle_planks"
+    },
+    {
+      "id": "minecraft:stick"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.food;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -23,13 +24,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,7 +45,7 @@ import java.util.WeakHashMap;
  * (none by default, as in 1.12.2). Fat burns off as you move: a quarter gram a step walking, half sprinting or
  * jumping, a tenth riding, and slowly under Hunger.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class FoodEvents {
 
 	private static final Gson GSON = new GsonBuilder().create();
@@ -59,10 +60,10 @@ public final class FoodEvents {
 	}
 
 	@SubscribeEvent
-	public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+	public static void onPlayerTick(PlayerTickEvent.Post event)
 	{
-		Player player = event.player;
-		if (event.phase != TickEvent.Phase.END || player.level().isClientSide)
+		Player player = event.getEntity();
+		if (player.level().isClientSide)
 			return;
 		FoodData.tickEatDelay(player);
 		if (player.hasEffect(MobEffects.HUNGER))
@@ -89,7 +90,7 @@ public final class FoodEvents {
 	public static void onFinishEating(LivingEntityUseItemEvent.Finish event)
 	{
 		ItemStack stack = event.getItem();
-		if (!(event.getEntity() instanceof Player player) || stack.getItem() instanceof MFRFoodItem || !stack.isEdible())
+		if (!(event.getEntity() instanceof Player player) || stack.getItem() instanceof MFRFoodItem || stack.getFoodProperties(player) == null)
 			return;
 		getCustomStats(stack).apply(player);
 		FoodData.onEaten(player, stack, false);
@@ -104,7 +105,7 @@ public final class FoodEvents {
 	/** Files in precedence order; a later file's entry for the same item wins (R5-01, DataPrecedence) */
 	private static final class Loader extends minefantasy.mfr.data.DataPrecedence.Listener {
 
-		Loader(net.minecraftforge.common.crafting.conditions.ICondition.IContext context)
+		Loader(net.neoforged.neoforge.common.conditions.ICondition.IContext context)
 		{
 			super(MineFantasyReforged.MOD_ID + "/food_stats", context);
 		}
@@ -120,7 +121,7 @@ public final class FoodEvents {
 	public static Map<Item, FoodStats> parse(java.util.List<minefantasy.mfr.data.DataPrecedence.SourcedJson> files, boolean report)
 	{
 		minefantasy.mfr.data.DataPrecedence.Keyed<Item, FoodStats> loaded = new minefantasy.mfr.data.DataPrecedence.Keyed<>("food_stats",
-				item -> String.valueOf(ForgeRegistries.ITEMS.getKey(item)));
+				item -> String.valueOf(BuiltInRegistries.ITEM.getKey(item)));
 		for (minefantasy.mfr.data.DataPrecedence.SourcedJson file : files)
 		{
 			try
@@ -128,10 +129,10 @@ public final class FoodEvents {
 				for (JsonElement entryElement : GsonHelper.getAsJsonArray(GsonHelper.convertToJsonObject(file.json(), "food stats"), "entries"))
 				{
 					JsonObject entry = GsonHelper.convertToJsonObject(entryElement, "entry");
-					ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(entry, "item"));
-					if (!ForgeRegistries.ITEMS.containsKey(itemId))
+					ResourceLocation itemId = ResourceLocation.parse(GsonHelper.getAsString(entry, "item"));
+					if (!BuiltInRegistries.ITEM.containsKey(itemId))
 						continue;
-					loaded.put(ForgeRegistries.ITEMS.getValue(itemId), FoodStats.of(GsonHelper.getAsInt(entry, "tier", 1),
+					loaded.put(BuiltInRegistries.ITEM.get(itemId), FoodStats.of(GsonHelper.getAsInt(entry, "tier", 1),
 							GsonHelper.getAsFloat(entry, "sugar", 0F), GsonHelper.getAsFloat(entry, "carbs", 0F),
 							GsonHelper.getAsFloat(entry, "fats", 0F), 1F), file.source());
 				}

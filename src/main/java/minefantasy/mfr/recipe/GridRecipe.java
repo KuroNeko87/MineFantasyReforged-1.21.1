@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,12 +7,13 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.common.collect.Maps;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+
 import minefantasy.mfr.knowledge.ResearchLogic;
 import minefantasy.mfr.knowledge.Skill;
 import minefantasy.mfr.knowledge.Skills;
@@ -23,11 +24,8 @@ import minefantasy.mfr.material.MaterialHelper;
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.tool.Tool;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
@@ -35,13 +33,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Shared part of the bench recipes (1.12.2 AnvilRecipeBase / CarpenterRecipeBase and their shaped variants): a
@@ -56,7 +52,7 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 	/** "research": "tier" asks for the smelt research of the main metal */
 	public static final String TIER_RESEARCH = "tier";
 
-	protected final ResourceLocation id;
+	protected final Common common;
 	protected final int width;
 	protected final int height;
 	protected final NonNullList<Ingredient> inputs;
@@ -77,24 +73,29 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 	/** What a matched recipe makes and what it needs, with the material tiers worked in */
 	public record Craft(GridRecipe recipe, ItemStack result, int toolTier, int benchTier, int time, String research) {}
 
-	protected GridRecipe(ResourceLocation id, Common common)
+	protected GridRecipe(Common common)
 	{
-		this.id = id;
-		this.width = common.width;
-		this.height = common.height;
-		this.inputs = common.inputs;
-		this.mirror = common.mirror;
-		this.result = common.result;
-		this.tool = common.tool;
-		this.toolTier = common.toolTier;
-		this.benchTier = common.benchTier;
-		this.time = common.time;
-		this.research = common.research;
-		this.skill = common.skill;
-		this.skillXp = common.skillXp;
-		this.vanillaXp = common.vanillaXp;
-		this.customMaterial = common.customMaterial;
-		this.tierModifyOutputCount = common.tierModifyOutputCount;
+		this.common = common;
+		this.width = common.pattern().width();
+		this.height = common.pattern().height();
+		this.inputs = common.pattern().inputs();
+		this.mirror = common.mirror();
+		this.result = common.result();
+		this.tool = common.tool();
+		this.toolTier = common.toolTier();
+		this.benchTier = common.benchTier();
+		this.time = common.time();
+		this.research = common.research();
+		this.skill = Skill.byName(common.skill());
+		this.skillXp = common.skillXp();
+		this.vanillaXp = common.vanillaXp();
+		this.customMaterial = common.customMaterial();
+		this.tierModifyOutputCount = common.tierModifyOutputCount();
+	}
+
+	public Common common()
+	{
+		return common;
 	}
 
 	// ------------------------------------------------------------------ matching
@@ -110,7 +111,7 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 	}
 
 	@Override
-	public ItemStack assemble(CraftingGrid grid, RegistryAccess access)
+	public ItemStack assemble(CraftingGrid grid, HolderLookup.Provider access)
 	{
 		Craft craft = match(grid);
 		return craft != null ? craft.result().copy() : ItemStack.EMPTY;
@@ -317,19 +318,19 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 		List<Ingredient> cells = getIngredients();
 		MaterialIngredient first = null;
 		for (Ingredient cell : cells)
-			if (cell instanceof MaterialIngredient material && (first == null || material.getType() == CustomMaterialType.METAL_MATERIAL
-					&& first.getType() != CustomMaterialType.METAL_MATERIAL))
+			if (MaterialIngredient.of(cell) instanceof MaterialIngredient material && (first == null || material.type() == CustomMaterialType.METAL_MATERIAL
+					&& first.type() != CustomMaterialType.METAL_MATERIAL))
 				first = material;
 		if (first == null)
 			return variants;
-		CustomMaterialType primary = first.getType();
+		CustomMaterialType primary = first.type();
 		java.util.Map<CustomMaterialType, String> others = new java.util.HashMap<>();
 		for (Ingredient cell : cells)
-			if (cell instanceof MaterialIngredient material && material.getType() != primary && !others.containsKey(material.getType()))
-				for (CustomMaterial option : CustomMaterialRegistry.getList(material.getType()))
+			if (MaterialIngredient.of(cell) instanceof MaterialIngredient material && material.type() != primary && !others.containsKey(material.type()))
+				for (CustomMaterial option : CustomMaterialRegistry.getList(material.type()))
 					if (material.allows(option.getName()))
 					{
-						others.put(material.getType(), option.getName());
+						others.put(material.type(), option.getName());
 						break;
 					}
 		materials:
@@ -340,9 +341,9 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 			ItemStack[] inputs = new ItemStack[cells.size()];
 			Found found = new Found();
 			for (int i = 0; i < cells.size(); i++)
-				if (cells.get(i) instanceof MaterialIngredient material)
+				if (MaterialIngredient.of(cells.get(i)) instanceof MaterialIngredient material)
 				{
-					String name = material.getType() == primary ? option.getName() : others.get(material.getType());
+					String name = material.type() == primary ? option.getName() : others.get(material.type());
 					if (name == null || !material.allows(name))
 						continue materials;
 					inputs[i] = MaterialHelper.construct(material.getItem(), name);
@@ -394,15 +395,9 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -413,143 +408,54 @@ public abstract class GridRecipe implements Recipe<CraftingGrid> {
 
 	// ------------------------------------------------------------------ JSON / network
 
-	/** The fields every bench recipe shares; "bench_key" is anvil_tier or carpenter_tier */
-	public static final class Common {
-		int width;
-		int height;
-		NonNullList<Ingredient> inputs;
-		boolean mirror;
-		ItemStack result;
-		Tool tool;
-		int toolTier;
-		int benchTier;
-		int time;
-		String research;
-		@Nullable
-		Skill skill;
-		int skillXp;
-		float vanillaXp;
-		boolean customMaterial;
-		boolean tierModifyOutputCount;
+	/** The fields every bench recipe shares; the bench tier key is anvil_tier, carpenter_tier or kitchen_tier */
+	public record Common(RecipeCodecs.Pattern pattern, boolean mirror, ItemStack result, Tool tool, int toolTier, int benchTier,
+			int time, String research, String skill, int skillXp, float vanillaXp, boolean customMaterial, boolean tierModifyOutputCount) {
 
-		public static Common fromJson(ResourceLocation id, JsonObject json, String benchKey)
+		public static MapCodec<Common> mapCodec(String benchKey)
 		{
-			Common common = new Common();
-			Map<String, Ingredient> key = keyFromJson(GsonHelper.getAsJsonObject(json, "key"));
-			String[] pattern = patternFromJson(GsonHelper.getAsJsonArray(json, "pattern"));
-			common.width = pattern[0].length();
-			common.height = pattern.length;
-			common.inputs = dissolve(pattern, key, common.width, common.height);
-			common.mirror = GsonHelper.getAsBoolean(json, "mirror", true);
-			common.result = CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true);
-			String toolName = GsonHelper.getAsString(json, "tool", "hands");
-			common.tool = Tool.byName(toolName);
-			if (common.tool == null)
-				throw new JsonSyntaxException("Unknown tool '" + toolName + "' in " + id);
-			common.toolTier = GsonHelper.getAsInt(json, "tool_tier", -1);
-			common.benchTier = GsonHelper.getAsInt(json, benchKey, -1);
-			common.time = GsonHelper.getAsInt(json, "time", 10);
-			common.research = GsonHelper.getAsString(json, "research", "");
-			String skillName = GsonHelper.getAsString(json, "skill", "none");
-			common.skill = Skill.byName(skillName);
-			common.skillXp = GsonHelper.getAsInt(json, "skill_xp", 0);
-			common.vanillaXp = GsonHelper.getAsFloat(json, "vanilla_xp", 0F);
-			common.customMaterial = GsonHelper.getAsBoolean(json, "custom_material", false);
-			common.tierModifyOutputCount = GsonHelper.getAsBoolean(json, "tier_modify_output_count", false);
-			return common;
+			return RecordCodecBuilder.mapCodec(instance -> instance.group(
+					RecipeCodecs.Pattern.MAP_CODEC.forGetter(Common::pattern),
+					Codec.BOOL.optionalFieldOf("mirror", true).forGetter(Common::mirror),
+					ItemStack.STRICT_CODEC.fieldOf("result").forGetter(Common::result),
+					RecipeCodecs.TOOL.optionalFieldOf("tool", Tool.HANDS).forGetter(Common::tool),
+					Codec.INT.optionalFieldOf("tool_tier", -1).forGetter(Common::toolTier),
+					Codec.INT.optionalFieldOf(benchKey, -1).forGetter(Common::benchTier),
+					Codec.INT.optionalFieldOf("time", 10).forGetter(Common::time),
+					Codec.STRING.optionalFieldOf("research", "").forGetter(Common::research),
+					RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(Common::skill),
+					Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(Common::skillXp),
+					Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(Common::vanillaXp),
+					Codec.BOOL.optionalFieldOf("custom_material", false).forGetter(Common::customMaterial),
+					Codec.BOOL.optionalFieldOf("tier_modify_output_count", false).forGetter(Common::tierModifyOutputCount)
+			).apply(instance, Common::new));
 		}
 
-		public static Common fromNetwork(FriendlyByteBuf buffer)
-		{
-			Common common = new Common();
-			common.width = buffer.readVarInt();
-			common.height = buffer.readVarInt();
-			common.inputs = NonNullList.withSize(common.width * common.height, Ingredient.EMPTY);
-			common.inputs.replaceAll(ignored -> Ingredient.fromNetwork(buffer));
-			common.mirror = buffer.readBoolean();
-			common.result = buffer.readItem();
-			common.tool = buffer.readEnum(Tool.class);
-			common.toolTier = buffer.readVarInt();
-			common.benchTier = buffer.readVarInt();
-			common.time = buffer.readVarInt();
-			common.research = buffer.readUtf();
-			String skillName = buffer.readUtf();
-			common.skill = Skill.byName(skillName);
-			common.skillXp = buffer.readVarInt();
-			common.vanillaXp = buffer.readFloat();
-			common.customMaterial = buffer.readBoolean();
-			common.tierModifyOutputCount = buffer.readBoolean();
-			return common;
-		}
-	}
-
-	public void writeCommon(FriendlyByteBuf buffer)
-	{
-		buffer.writeVarInt(width);
-		buffer.writeVarInt(height);
-		for (Ingredient ingredient : inputs)
-			ingredient.toNetwork(buffer);
-		buffer.writeBoolean(mirror);
-		buffer.writeItem(result);
-		buffer.writeEnum(tool);
-		buffer.writeVarInt(toolTier);
-		buffer.writeVarInt(benchTier);
-		buffer.writeVarInt(time);
-		buffer.writeUtf(research);
-		buffer.writeUtf(skill != null ? skill.getName() : "none");
-		buffer.writeVarInt(skillXp);
-		buffer.writeFloat(vanillaXp);
-		buffer.writeBoolean(customMaterial);
-		buffer.writeBoolean(tierModifyOutputCount);
-	}
-
-	private static Map<String, Ingredient> keyFromJson(JsonObject json)
-	{
-		Map<String, Ingredient> map = Maps.newHashMap();
-		for (Map.Entry<String, JsonElement> entry : json.entrySet())
-		{
-			if (entry.getKey().length() != 1)
-				throw new JsonSyntaxException("Invalid key entry: '" + entry.getKey() + "' is an invalid symbol (must be 1 character only).");
-			if (" ".equals(entry.getKey()))
-				throw new JsonSyntaxException("Invalid key entry: ' ' is a reserved symbol.");
-			map.put(entry.getKey(), Ingredient.fromJson(entry.getValue()));
-		}
-		map.put(" ", Ingredient.EMPTY);
-		return map;
-	}
-
-	private static String[] patternFromJson(JsonArray array)
-	{
-		String[] pattern = new String[array.size()];
-		if (pattern.length == 0)
-			throw new JsonSyntaxException("Invalid pattern: empty pattern not allowed");
-		for (int i = 0; i < pattern.length; i++)
-		{
-			String row = GsonHelper.convertToString(array.get(i), "pattern[" + i + "]");
-			if (i > 0 && pattern[0].length() != row.length())
-				throw new JsonSyntaxException("Invalid pattern: each row must be the same width");
-			pattern[i] = row;
-		}
-		return pattern;
-	}
-
-	private static NonNullList<Ingredient> dissolve(String[] pattern, Map<String, Ingredient> key, int width, int height)
-	{
-		NonNullList<Ingredient> list = NonNullList.withSize(width * height, Ingredient.EMPTY);
-		Set<String> unused = new java.util.HashSet<>(key.keySet());
-		unused.remove(" ");
-		for (int y = 0; y < pattern.length; y++)
-			for (int x = 0; x < pattern[y].length(); x++)
-			{
-				String symbol = pattern[y].substring(x, x + 1);
-				Ingredient ingredient = key.get(symbol);
-				if (ingredient == null)
-					throw new JsonSyntaxException("Pattern references symbol '" + symbol + "' but it's not defined in the key");
-				unused.remove(symbol);
-				list.set(x + width * y, ingredient);
-			}
-		if (!unused.isEmpty())
-			throw new JsonParseException("Key defines symbols that aren't used in pattern: " + unused);
-		return list;
+		/** Clients only need the dissolved pattern (no key or rows) */
+		public static final StreamCodec<RegistryFriendlyByteBuf, Common> STREAM_CODEC = StreamCodec.of((buffer, common) -> {
+			buffer.writeVarInt(common.pattern.width());
+			buffer.writeVarInt(common.pattern.height());
+			RecipeCodecs.INGREDIENTS.encode(buffer, common.pattern.inputs());
+			buffer.writeBoolean(common.mirror);
+			ItemStack.STREAM_CODEC.encode(buffer, common.result);
+			buffer.writeEnum(common.tool);
+			buffer.writeVarInt(common.toolTier);
+			buffer.writeVarInt(common.benchTier);
+			buffer.writeVarInt(common.time);
+			buffer.writeUtf(common.research);
+			buffer.writeUtf(common.skill);
+			buffer.writeVarInt(common.skillXp);
+			buffer.writeFloat(common.vanillaXp);
+			buffer.writeBoolean(common.customMaterial);
+			buffer.writeBoolean(common.tierModifyOutputCount);
+		}, buffer -> {
+			int width = buffer.readVarInt();
+			int height = buffer.readVarInt();
+			NonNullList<Ingredient> inputs = RecipeCodecs.INGREDIENTS.decode(buffer);
+			return new Common(new RecipeCodecs.Pattern(Map.of(), List.of(), width, height, inputs), buffer.readBoolean(),
+					ItemStack.STREAM_CODEC.decode(buffer), buffer.readEnum(Tool.class), buffer.readVarInt(), buffer.readVarInt(),
+					buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(), buffer.readFloat(), buffer.readBoolean(),
+					buffer.readBoolean());
+		});
 	}
 }

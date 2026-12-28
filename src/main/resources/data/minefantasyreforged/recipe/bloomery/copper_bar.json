@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:bloomery",
+  "ingredient": [
+    {
+      "tag": "c:ores/copper"
+    },
+    {
+      "tag": "c:raw_materials/copper"
+    },
+    {
+      "item": "minecraft:raw_copper"
+    }
+  ],
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "copper"
+      }
+    }
+  },
+  "research": "smelt_copper",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.1
+}

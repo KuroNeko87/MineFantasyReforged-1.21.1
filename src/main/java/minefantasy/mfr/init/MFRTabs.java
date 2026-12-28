@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -29,7 +29,7 @@ public final class MFRTabs {
 
 	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MineFantasyReforged.MOD_ID);
 
-	private static final Map<MFRTab, RegistryObject<CreativeModeTab>> CREATED = new EnumMap<>(MFRTab.class);
+	private static final Map<MFRTab, DeferredHolder<CreativeModeTab, CreativeModeTab>> CREATED = new EnumMap<>(MFRTab.class);
 
 	static
 	{
@@ -43,14 +43,14 @@ public final class MFRTabs {
 
 	private MFRTabs() {}
 
-	private static RegistryObject<CreativeModeTab> create(MFRTab tab)
+	private static DeferredHolder<CreativeModeTab, CreativeModeTab> create(MFRTab tab)
 	{
-		List<RegistryObject<? extends Item>> items = MFRItems.inTab(tab);
+		List<DeferredHolder<Item, ? extends Item>> items = MFRItems.inTab(tab);
 		return TABS.register(tab.getId(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup." + MineFantasyReforged.MOD_ID + "." + tab.getId()))
 				.icon(() -> icon(items.get(0).get()))
 				.displayItems((params, output) -> {
-					for (RegistryObject<? extends Item> object : items)
+					for (DeferredHolder<Item, ? extends Item> object : items)
 					{
 						Item item = object.get();
 						if (item instanceof IMaterialItem materialItem)
@@ -67,7 +67,7 @@ public final class MFRTabs {
 		ItemStack[] first = {new ItemStack(item)};
 		if (item instanceof IMaterialItem materialItem)
 			materialItem.fillVariants(stack -> {
-				if (first[0].getTag() == null)
+				if (first[0].getComponentsPatch().isEmpty())
 					first[0] = stack;
 			});
 		return first[0];

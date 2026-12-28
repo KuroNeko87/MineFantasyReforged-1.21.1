@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -36,10 +36,11 @@ final class QuadHelper {
 		int r = colour >> 16 & 255;
 		int g = colour >> 8 & 255;
 		int b = colour & 255;
-		float u0 = sprite.getU(x0);
-		float u1 = sprite.getU(x1);
-		float v0 = sprite.getV(z0);
-		float v1 = sprite.getV(z1);
+		// 1.21 sprite coordinates are fractions of the sprite, not pixels
+		float u0 = sprite.getU(x0 / 16F);
+		float u1 = sprite.getU(x1 / 16F);
+		float v0 = sprite.getV(z0 / 16F);
+		float v1 = sprite.getV(z1 / 16F);
 		float px0 = x0 / 16F, px1 = x1 / 16F, pz0 = z0 / 16F, pz1 = z1 / 16F, py = y / 16F;
 		vertex(consumer, pose, normal, px0, py, pz0, r, g, b, alpha, u0, v0, light);
 		vertex(consumer, pose, normal, px0, py, pz1, r, g, b, alpha, u0, v1, light);
@@ -50,7 +51,8 @@ final class QuadHelper {
 	private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float x, float y, float z,
 			int r, int g, int b, int a, float u, float v, int light)
 	{
-		consumer.vertex(pose, x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-				.normal(normal, 0F, 1F, 0F).endVertex();
+		org.joml.Vector3f up = normal.transform(new org.joml.Vector3f(0F, 1F, 0F));
+		consumer.addVertex(pose, x, y, z).setColor(r, g, b, a).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+				.setNormal(up.x(), up.y(), up.z());
 	}
 }

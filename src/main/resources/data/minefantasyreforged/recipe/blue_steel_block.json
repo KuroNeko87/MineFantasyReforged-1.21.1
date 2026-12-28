@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/blue_steel"
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:blue_steel_block"
+  }
+}

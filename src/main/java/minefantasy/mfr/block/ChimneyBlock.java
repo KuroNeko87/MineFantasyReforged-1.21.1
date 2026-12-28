@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,9 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import minefantasy.mfr.blockentity.ChimneyBlockEntity;
 import minefantasy.mfr.init.MFRBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -30,6 +33,14 @@ import javax.annotation.Nullable;
  * extractor (15), which also draws smoke from forges and crucibles beside or below it.
  */
 public class ChimneyBlock extends BaseEntityBlock {
+
+	public static final MapCodec<ChimneyBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.INT.fieldOf("size").forGetter(block -> block.size), Codec.BOOL.fieldOf("wide").forGetter(block -> block.wide), Codec.BOOL.fieldOf("indirect").forGetter(block -> block.indirect)).apply(instance, ChimneyBlock::new));
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	private static final VoxelShape THIN = Block.box(4, 0, 4, 12, 16, 12);
 

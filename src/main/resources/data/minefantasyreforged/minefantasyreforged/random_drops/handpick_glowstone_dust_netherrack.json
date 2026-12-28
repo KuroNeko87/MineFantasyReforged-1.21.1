@@ -2,7 +2,7 @@
   "tool": "handpick",
   "block": "minecraft:netherrack",
   "drop": {
-    "item": "minecraft:glowstone_dust"
+    "id": "minecraft:glowstone_dust"
   },
   "chance": 5.0,
   "harvest_level": -1

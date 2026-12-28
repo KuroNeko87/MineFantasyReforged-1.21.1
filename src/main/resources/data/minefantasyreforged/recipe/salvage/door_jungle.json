@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:jungle_door"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:jungle_planks",
+      "count": 3
+    }
+  ]
+}

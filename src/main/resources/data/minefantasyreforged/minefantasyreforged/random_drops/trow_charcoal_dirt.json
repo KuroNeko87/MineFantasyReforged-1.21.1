@@ -2,7 +2,7 @@
   "tool": "trow",
   "block": "minecraft:dirt",
   "drop": {
-    "item": "minecraft:charcoal"
+    "id": "minecraft:charcoal"
   },
   "chance": 1.0,
   "harvest_level": -1,

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -155,7 +157,7 @@ public class StructureGenAncientForge extends StructureModule {
 		return room;
 	}
 
-	private ResourceLocation getRandomLoot(RandomSource random) {
+	private ResourceKey<LootTable> getRandomLoot(RandomSource random) {
 		int i = random.nextInt(3);
 		if (i == 0) {
 			return random.nextBoolean() ? BuiltInLootTables.STRONGHOLD_CORRIDOR : BuiltInLootTables.STRONGHOLD_CROSSING;

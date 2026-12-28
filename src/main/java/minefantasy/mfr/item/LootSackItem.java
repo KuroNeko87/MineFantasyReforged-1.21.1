@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,7 @@
 
 package minefantasy.mfr.item;
 
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.material.MFRRarity;
 import net.minecraft.resources.ResourceLocation;
@@ -31,22 +32,22 @@ public class LootSackItem extends MFRItem {
 
 	private static final String[] TABLES = {"common", "valuable", "exquisite"};
 
-	private final ResourceLocation table;
+	private final ResourceKey<LootTable> table;
 
 	public LootSackItem(Properties properties, int tier)
 	{
 		super(properties, tier == 0 ? MFRRarity.COMMON : tier == 1 ? MFRRarity.UNCOMMON : MFRRarity.EPIC);
-		this.table = MineFantasyReforged.id("loot_sack/" + TABLES[Math.max(0, Math.min(2, tier))]);
+		this.table = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, MineFantasyReforged.id("loot_sack/" + TABLES[Math.max(0, Math.min(2, tier))]));
 	}
 
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 1F, 1.5F);
+		player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1F, 1.5F);
 		if (level instanceof ServerLevel server)
 		{
-			LootTable loot = server.getServer().getLootData().getLootTable(table);
+			LootTable loot = server.getServer().reloadableRegistries().getLootTable(table);
 			LootParams params = new LootParams.Builder(server).withParameter(LootContextParams.ORIGIN, player.position())
 					.withParameter(LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
 			for (ItemStack drop : loot.getRandomItems(params))

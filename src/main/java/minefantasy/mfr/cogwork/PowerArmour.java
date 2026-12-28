@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,23 +7,25 @@
 
 package minefantasy.mfr.cogwork;
 
+import minefantasy.mfr.util.HurtStage;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.init.MFREntities;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * Wearing a cogwork suit (1.12.2 PowerArmour and its hooks in CombatMechanics): the suit takes blows for its
  * wearer, and a powered suit adds 3 to its wearer's punches.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class PowerArmour {
 
 	private PowerArmour() {}
@@ -46,18 +48,22 @@ public final class PowerArmour {
 
 	/** Before worn armour: the suit's plating comes first */
 	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void onHurt(LivingHurtEvent event)
+	public static void onHurt(LivingIncomingDamageEvent event)
 	{
-		LivingEntity victim = event.getEntity();
-		DamageSource source = event.getSource();
-		CogworkEntity suit = getSuit(victim);
-		if (suit != null && !victim.level().isClientSide)
-			event.setAmount(suit.absorb(victim, source, event.getAmount()));
-		if (source.getEntity() instanceof Player attacker && source.getDirectEntity() == attacker && isPowered(attacker))
-			event.setAmount(event.getAmount() + 3F);
+		HurtStage.add(event, PowerArmour::hurt);
 	}
 
-	@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+	private static float hurt(LivingEntity victim, DamageSource source, float amount)
+	{
+		CogworkEntity suit = getSuit(victim);
+		if (suit != null && !victim.level().isClientSide)
+			amount = suit.absorb(victim, source, amount);
+		if (source.getEntity() instanceof Player attacker && source.getDirectEntity() == attacker && isPowered(attacker))
+			amount += 3F;
+		return amount;
+	}
+
+	@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 	public static final class Attributes {
 
 		private Attributes() {}

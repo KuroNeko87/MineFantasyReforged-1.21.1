@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:jungle_boat"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:jungle_planks",
+      "count": 5
+    }
+  ]
+}

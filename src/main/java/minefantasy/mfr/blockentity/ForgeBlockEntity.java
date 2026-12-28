@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.heating.IBellowsUseable;
@@ -34,10 +35,8 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -49,7 +48,7 @@ import javax.annotation.Nullable;
  * <p>
  * Items go in by hand or tongs (top), fuel by hand or a hopper (top side); other sides reach the item slot.
  */
-public class ForgeBlockEntity extends SyncedBlockEntity implements MenuProvider, IBellowsUseable, minefantasy.mfr.heating.IHeatSource {
+public class ForgeBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider, IBellowsUseable, minefantasy.mfr.heating.IHeatSource {
 
 	public static final float MAX_TEMPERATURE = 5000F;
 
@@ -84,8 +83,8 @@ public class ForgeBlockEntity extends SyncedBlockEntity implements MenuProvider,
 		}
 	};
 
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
-	private final LazyOptional<ItemStackHandler> fuelCap = LazyOptional.of(() -> fuelInventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> fuelCap = com.google.common.base.Suppliers.memoize(() -> fuelInventory);
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -445,7 +444,7 @@ public class ForgeBlockEntity extends SyncedBlockEntity implements MenuProvider,
 		if (Heatable.isHot(contents) && contents.getCount() < contents.getMaxStackSize())
 		{
 			ItemStack inside = Heatable.getContents(contents);
-			if (ItemStack.isSameItemSameTags(inside, held.copyWithCount(1)))
+			if (ItemStack.isSameItemSameComponents(inside, held.copyWithCount(1)))
 			{
 				contents.grow(1);
 				sendUpdate();
@@ -487,44 +486,35 @@ public class ForgeBlockEntity extends SyncedBlockEntity implements MenuProvider,
 	// ------------------------------------------------------------------ save
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putFloat("temperature", temperature);
 		tag.putFloat("fuelTemperature", fuelTemperature);
 		tag.putFloat("fuel", fuel);
 		tag.putFloat("maxFuel", maxFuel);
 		tag.putBoolean("isLit", lit);
-		tag.put("inventory", inventory.serializeNBT());
-		tag.put("fuelInventory", fuelInventory.serializeNBT());
+		tag.put("inventory", inventory.serializeNBT(registries));
+		tag.put("fuelInventory", fuelInventory.serializeNBT(registries));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		temperature = tag.getFloat("temperature");
 		fuelTemperature = tag.getFloat("fuelTemperature");
 		fuel = tag.getFloat("fuel");
 		maxFuel = tag.contains("maxFuel") ? tag.getFloat("maxFuel") : 6000F;
 		lit = tag.getBoolean("isLit");
-		inventory.deserializeNBT(tag.getCompound("inventory"));
-		fuelInventory.deserializeNBT(tag.getCompound("fuelInventory"));
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+		fuelInventory.deserializeNBT(registries, tag.getCompound("fuelInventory"));
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return side == Direction.UP ? fuelCap.cast() : inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return side == Direction.UP ? fuelCap.get() : inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-		fuelCap.invalidate();
-	}
 }

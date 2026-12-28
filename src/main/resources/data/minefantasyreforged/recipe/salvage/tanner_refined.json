@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:tanner_refined"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      },
+      "count": 8
+    }
+  ]
+}

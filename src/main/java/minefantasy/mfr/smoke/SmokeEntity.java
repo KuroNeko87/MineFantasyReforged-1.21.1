@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -17,7 +17,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -38,7 +37,7 @@ public class SmokeEntity extends Entity {
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
 	}
 
@@ -70,7 +69,7 @@ public class SmokeEntity extends Entity {
 
 	private void poison(LivingEntity living)
 	{
-		if (living.getMobType() == MobType.UNDEAD)
+		if (living.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD))
 			return;
 		living.addEffect(new MobEffectInstance(MobEffects.HUNGER, 20, 0));
 		if (random.nextInt(20) != 0)
@@ -94,11 +93,6 @@ public class SmokeEntity extends Entity {
 	}
 
 	/** Clouds aren't worth saving */
-	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return new ClientboundAddEntityPacket(this);
-	}
 
 	@Override
 	public boolean shouldBeSaved()

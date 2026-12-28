@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,24 +7,26 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import java.util.Map;
+import java.util.Optional;
+
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -42,9 +44,20 @@ import java.util.List;
  */
 public class AlloyRecipe implements Recipe<CraftingGrid> {
 
-	public record Part(Ingredient ingredient, int count) {}
+	public record Part(Ingredient ingredient, int count) {
 
-	private final ResourceLocation id;
+		static final Codec<Part> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(Part::ingredient),
+				Codec.INT.optionalFieldOf("count", 1).forGetter(Part::count)
+		).apply(instance, Part::new));
+	}
+
+	/** The recipe as written: a "ratio", or a "pattern" with its "key" (kept for encoding) */
+	record Raw(ItemStack result, int crucibleTier, String research, String skill, int skillXp, float vanillaXp,
+			Optional<List<Part>> ratio, int repeat, Optional<List<String>> rows, Optional<Map<String, Ingredient>> key) {}
+
+	@Nullable
+	private final Raw raw;
 	private final ItemStack result;
 	private final int crucibleTier;
 	private final String research;
@@ -60,10 +73,10 @@ public class AlloyRecipe implements Recipe<CraftingGrid> {
 	private final int height;
 	private final NonNullList<Ingredient> pattern;
 
-	public AlloyRecipe(ResourceLocation id, ItemStack result, int crucibleTier, String research, @Nullable Skill skill,
+	public AlloyRecipe(@Nullable Raw raw, ItemStack result, int crucibleTier, String research, @Nullable Skill skill,
 			int skillXp, float vanillaXp, List<Part> ratio, int repeat, int width, int height, NonNullList<Ingredient> pattern)
 	{
-		this.id = id;
+		this.raw = raw;
 		this.result = result;
 		this.crucibleTier = crucibleTier;
 		this.research = research;
@@ -199,7 +212,7 @@ public class AlloyRecipe implements Recipe<CraftingGrid> {
 	}
 
 	@Override
-	public ItemStack assemble(CraftingGrid grid, RegistryAccess access)
+	public ItemStack assemble(CraftingGrid grid, HolderLookup.Provider access)
 	{
 		return getResult(grid);
 	}
@@ -211,7 +224,7 @@ public class AlloyRecipe implements Recipe<CraftingGrid> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
 	}
@@ -246,12 +259,6 @@ public class AlloyRecipe implements Recipe<CraftingGrid> {
 	}
 
 	@Override
-	public ResourceLocation getId()
-	{
-		return id;
-	}
-
-	@Override
 	public boolean isSpecial()
 	{
 		return true;
@@ -271,87 +278,111 @@ public class AlloyRecipe implements Recipe<CraftingGrid> {
 
 	public static class Serializer implements RecipeSerializer<AlloyRecipe> {
 
+		private static final MapCodec<Raw> RAW = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				ItemStack.STRICT_CODEC.fieldOf("result").forGetter(Raw::result),
+				Codec.INT.optionalFieldOf("crucible_tier", 0).forGetter(Raw::crucibleTier),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(Raw::research),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(Raw::skill),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(Raw::skillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(Raw::vanillaXp),
+				Part.CODEC.listOf().optionalFieldOf("ratio").forGetter(Raw::ratio),
+				Codec.INT.optionalFieldOf("repeat", 1).forGetter(Raw::repeat),
+				Codec.STRING.listOf().optionalFieldOf("pattern").forGetter(Raw::rows),
+				Codec.unboundedMap(Codec.STRING, Ingredient.CODEC_NONEMPTY).optionalFieldOf("key").forGetter(Raw::key)
+		).apply(instance, Raw::new));
+
+		/** The ratio form, or the pattern form: rows may differ in width, a space is an empty cell (1.20.1 rules) */
+		private static final MapCodec<AlloyRecipe> CODEC = RAW.flatXmap(Serializer::build, recipe -> recipe.raw != null
+				? DataResult.success(recipe.raw) : DataResult.error(() -> "Alloy recipe received over the network can't be encoded"));
+		private static final StreamCodec<RegistryFriendlyByteBuf, AlloyRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public AlloyRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<AlloyRecipe> codec()
 		{
-			ItemStack result = CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true);
-			int tier = GsonHelper.getAsInt(json, "crucible_tier", 0);
-			String research = GsonHelper.getAsString(json, "research", "");
-			Skill skill = Skill.byName(GsonHelper.getAsString(json, "skill", "none"));
-			int skillXp = GsonHelper.getAsInt(json, "skill_xp", 0);
-			float vanillaXp = GsonHelper.getAsFloat(json, "vanilla_xp", 0F);
-			List<Part> ratio = new ArrayList<>();
-			if (json.has("ratio"))
+			return CODEC;
+		}
+
+		@Override
+		public StreamCodec<RegistryFriendlyByteBuf, AlloyRecipe> streamCodec()
+		{
+			return STREAM_CODEC;
+		}
+
+		private static DataResult<AlloyRecipe> build(Raw raw)
+		{
+			Skill skill = Skill.byName(raw.skill());
+			if (raw.ratio().isPresent())
 			{
-				for (JsonElement element : GsonHelper.getAsJsonArray(json, "ratio"))
-				{
-					JsonObject part = element.getAsJsonObject();
-					ratio.add(new Part(Ingredient.fromJson(part.get("ingredient")), GsonHelper.getAsInt(part, "count", 1)));
-				}
-				if (ratio.isEmpty())
-					throw new JsonSyntaxException("Empty ratio in alloy recipe " + id);
-				return new AlloyRecipe(id, result, tier, research, skill, skillXp, vanillaXp, ratio,
-						GsonHelper.getAsInt(json, "repeat", 1), 0, 0, NonNullList.create());
+				if (raw.ratio().get().isEmpty())
+					return DataResult.error(() -> "Empty ratio in alloy recipe");
+				return DataResult.success(new AlloyRecipe(raw, raw.result(), raw.crucibleTier(), raw.research(), skill, raw.skillXp(),
+						raw.vanillaXp(), raw.ratio().get(), raw.repeat(), 0, 0, NonNullList.create()));
 			}
-			JsonArray rows = GsonHelper.getAsJsonArray(json, "pattern");
-			JsonObject key = GsonHelper.getAsJsonObject(json, "key");
+			if (raw.rows().isEmpty() || raw.key().isEmpty())
+				return DataResult.error(() -> "Alloy recipe needs a \"ratio\" or a \"pattern\" with a \"key\"");
+			List<String> rows = raw.rows().get();
+			Map<String, Ingredient> key = raw.key().get();
 			int height = rows.size();
 			int width = 0;
-			for (JsonElement row : rows)
-				width = Math.max(width, row.getAsString().length());
+			for (String row : rows)
+				width = Math.max(width, row.length());
 			NonNullList<Ingredient> pattern = NonNullList.withSize(width * height, Ingredient.EMPTY);
 			for (int y = 0; y < height; y++)
 			{
-				String row = rows.get(y).getAsString();
+				String row = rows.get(y);
 				for (int x = 0; x < row.length(); x++)
 				{
 					String symbol = row.substring(x, x + 1);
 					if (symbol.equals(" "))
 						continue;
-					if (!key.has(symbol))
-						throw new JsonSyntaxException("Pattern symbol '" + symbol + "' isn't in the key of " + id);
-					pattern.set(x + y * width, Ingredient.fromJson(key.get(symbol)));
+					if (!key.containsKey(symbol))
+						return DataResult.error(() -> "Pattern symbol '" + symbol + "' isn't in the key");
+					pattern.set(x + y * width, key.get(symbol));
 				}
 			}
-			return new AlloyRecipe(id, result, tier, research, skill, skillXp, vanillaXp, List.of(), 1, width, height, pattern);
+			return DataResult.success(new AlloyRecipe(raw, raw.result(), raw.crucibleTier(), raw.research(), skill, raw.skillXp(),
+					raw.vanillaXp(), List.of(), 1, width, height, pattern));
 		}
 
-		@Override
-		public AlloyRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		private static AlloyRecipe read(RegistryFriendlyByteBuf buffer)
 		{
-			ItemStack result = buffer.readItem();
+			ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
 			int tier = buffer.readVarInt();
 			String research = buffer.readUtf();
 			Skill skill = Skill.byName(buffer.readUtf());
 			int skillXp = buffer.readVarInt();
 			float vanillaXp = buffer.readFloat();
-			List<Part> ratio = buffer.readList(b -> new Part(Ingredient.fromNetwork(b), b.readVarInt()));
+			int parts = buffer.readVarInt();
+			List<Part> ratio = new ArrayList<>();
+			for (int i = 0; i < parts; i++)
+				ratio.add(new Part(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readVarInt()));
 			int repeat = buffer.readVarInt();
 			int width = buffer.readVarInt();
 			int height = buffer.readVarInt();
 			NonNullList<Ingredient> pattern = NonNullList.withSize(width * height, Ingredient.EMPTY);
-			pattern.replaceAll(ignored -> Ingredient.fromNetwork(buffer));
-			return new AlloyRecipe(id, result, tier, research, skill, skillXp, vanillaXp, ratio, repeat, width, height, pattern);
+			pattern.replaceAll(ignored -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
+			return new AlloyRecipe(null, result, tier, research, skill, skillXp, vanillaXp, ratio, repeat, width, height, pattern);
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, AlloyRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, AlloyRecipe recipe)
 		{
-			buffer.writeItem(recipe.result);
+			ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
 			buffer.writeVarInt(recipe.crucibleTier);
 			buffer.writeUtf(recipe.research);
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
-			buffer.writeCollection(recipe.ratio, (b, part) -> {
-				part.ingredient().toNetwork(b);
-				b.writeVarInt(part.count());
-			});
+			buffer.writeVarInt(recipe.ratio.size());
+			for (Part part : recipe.ratio)
+			{
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, part.ingredient());
+				buffer.writeVarInt(part.count());
+			}
 			buffer.writeVarInt(recipe.repeat);
 			buffer.writeVarInt(recipe.width);
 			buffer.writeVarInt(recipe.height);
 			for (Ingredient ingredient : recipe.pattern)
-				ingredient.toNetwork(buffer);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
 		}
 	}
 }

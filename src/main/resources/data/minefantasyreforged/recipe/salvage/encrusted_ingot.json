@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:encrusted_ingot"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:steel_ingot"
+    },
+    {
+      "id": "minefantasyreforged:diamond_shards"
+    }
+  ]
+}

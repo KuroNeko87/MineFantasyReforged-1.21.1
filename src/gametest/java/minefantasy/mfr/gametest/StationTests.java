@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -45,10 +45,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -249,7 +249,7 @@ public final class StationTests {
 				problems.add("alloy done early");
 			tick.invoke(crucible, level.getBlockState(pos));
 			ItemStack out = crucible.getInventory().getStackInSlot(CrucibleBlockEntity.OUTPUT);
-			if (!ItemStack.isSameItemSameTags(out, expected) || out.getCount() != expected.getCount())
+			if (!ItemStack.isSameItemSameComponents(out, expected) || out.getCount() != expected.getCount())
 				problems.add("after " + ticks + " ticks the output holds " + out + ", expected " + expected);
 			int[] after = counts(crucible.getInventory(), CrucibleBlockEntity.OUTPUT);
 			for (int s = 0; s < before.length; s++)
@@ -301,7 +301,7 @@ public final class StationTests {
 		int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
 		for (var entry : roof.entrySet())
 		{
-			counts.merge(ForgeRegistries.BLOCKS.getKey(entry.getValue().getBlock()).toString(), 1, Integer::sum);
+			counts.merge(BuiltInRegistries.BLOCK.getKey(entry.getValue().getBlock()).toString(), 1, Integer::sum);
 			low = Math.min(low, entry.getKey().getY());
 			high = Math.max(high, entry.getKey().getY());
 		}
@@ -811,7 +811,7 @@ public final class StationTests {
 
 	private static ItemStack tool(Tool type, int tier)
 	{
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 		{
 			if (!(item instanceof IToolMFR))
 				continue;
@@ -824,7 +824,7 @@ public final class StationTests {
 
 	private static ItemStack otherTool(Tool type)
 	{
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 		{
 			if (!(item instanceof IToolMFR))
 				continue;

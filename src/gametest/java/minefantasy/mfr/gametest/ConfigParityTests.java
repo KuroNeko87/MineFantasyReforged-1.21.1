@@ -1,5 +1,5 @@
 /*=============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -11,9 +11,9 @@ import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -118,10 +118,10 @@ public class ConfigParityTests {
 		Map<String, List<Object>> defaults = new HashMap<>();
 		for (Field field : MFRConfig.class.getDeclaredFields())
 		{
-			if (!Modifier.isStatic(field.getModifiers()) || !ForgeConfigSpec.ConfigValue.class.isAssignableFrom(field.getType()))
+			if (!Modifier.isStatic(field.getModifiers()) || !ModConfigSpec.ConfigValue.class.isAssignableFrom(field.getType()))
 				continue;
 			field.setAccessible(true);
-			ForgeConfigSpec.ConfigValue<?> value = (ForgeConfigSpec.ConfigValue<?>) field.get(null);
+			ModConfigSpec.ConfigValue<?> value = (ModConfigSpec.ConfigValue<?>) field.get(null);
 			List<String> path = value.getPath();
 			defaults.computeIfAbsent(path.get(path.size() - 1), k -> new ArrayList<>()).add(value.getDefault());
 		}

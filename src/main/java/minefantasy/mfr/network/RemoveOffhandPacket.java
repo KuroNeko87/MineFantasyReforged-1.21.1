@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -11,7 +11,6 @@ package minefantasy.mfr.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
@@ -19,7 +18,16 @@ import java.util.function.Supplier;
  * Client -> server: put the off-hand item back in the inventory (1.12.2 RemoveOffhandPacket, the G key; audit
  * MFR-022). Only unstackable things such as shields and tools, as in 1.12.2; whatever doesn't fit is dropped.
  */
-public record RemoveOffhandPacket() {
+public record RemoveOffhandPacket() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<RemoveOffhandPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("remove_offhand"));
+
+	@Override
+	public Type<RemoveOffhandPacket> type()
+	{
+		return TYPE;
+	}
+
 
 	public void encode(FriendlyByteBuf buf)
 	{
@@ -30,9 +38,9 @@ public record RemoveOffhandPacket() {
 		return new RemoveOffhandPacket();
 	}
 
-	public void handle(Supplier<NetworkEvent.Context> context)
+	public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 	{
-		ServerPlayer player = context.get().getSender();
+		ServerPlayer player = context.player() instanceof ServerPlayer sp ? sp : null;
 		// queued work (consumerMainThread) can run after the player's disconnect was handled and the player saved:
 		// never change a disconnected player (R4-03)
 		if (player != null && !player.hasDisconnected())
@@ -47,6 +55,5 @@ public record RemoveOffhandPacket() {
 				player.getInventory().placeItemBackInInventory(offhand, false);
 			}
 		}
-		context.get().setPacketHandled(true);
 	}
 }

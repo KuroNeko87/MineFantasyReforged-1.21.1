@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:tinderbox"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:flint"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    },
+    {
+      "id": "minecraft:white_wool"
+    },
+    {
+      "id": "minecraft:stick",
+      "count": 2
+    }
+  ]
+}

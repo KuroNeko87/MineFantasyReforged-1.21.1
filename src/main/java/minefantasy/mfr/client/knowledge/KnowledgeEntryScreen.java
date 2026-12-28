@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -77,14 +77,20 @@ public class KnowledgeEntryScreen extends Screen {
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
 	{
-		renderBackground(graphics);
 		hoveredItem = ItemStack.EMPTY;
-		int top = (height - EntryPage.HEIGHT) / 2;
-		drawPage(graphics, currentPage, width / 2 - EntryPage.WIDTH, top, LEFT_PAGE, mouseX, mouseY);
-		drawPage(graphics, currentPage + 1, width / 2, top, RIGHT_PAGE, mouseX, mouseY);
 		super.render(graphics, mouseX, mouseY, partialTick);
 		if (!hoveredItem.isEmpty())
 			graphics.renderTooltip(font, hoveredItem, mouseX, mouseY);
+	}
+
+	/** The pages go between the screen's background and its buttons */
+	@Override
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+	{
+		super.renderBackground(graphics, mouseX, mouseY, partialTick);
+		int top = (height - EntryPage.HEIGHT) / 2;
+		drawPage(graphics, currentPage, width / 2 - EntryPage.WIDTH, top, LEFT_PAGE, mouseX, mouseY);
+		drawPage(graphics, currentPage + 1, width / 2, top, RIGHT_PAGE, mouseX, mouseY);
 	}
 
 	private void drawPage(GuiGraphics graphics, int index, int x, int y, ResourceLocation texture, int mouseX, int mouseY)

@@ -1,5 +1,5 @@
 /*=============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -19,10 +19,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +90,7 @@ public class MaterialParityTests {
 	public static void upstreamHeatingThresholds(GameTestHelper helper)
 	{
 		List<String> problems = new ArrayList<>();
-		Item bar = ForgeRegistries.ITEMS.getValue(new ResourceLocation(MineFantasyReforged.MOD_ID, "bar"));
+		Item bar = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(MineFantasyReforged.MOD_ID, "bar"));
 		int checked = 0;
 		for (UpstreamMaterials.Material up : UpstreamMaterials.ALL)
 		{

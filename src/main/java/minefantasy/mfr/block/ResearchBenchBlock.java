@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,11 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.ResearchBenchBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +32,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 
@@ -37,6 +41,14 @@ import javax.annotation.Nullable;
  * space above it, like 1.12.2.
  */
 public class ResearchBenchBlock extends HorizontalDirectionalBlock implements EntityBlock {
+
+	public static final MapCodec<ResearchBenchBlock> CODEC = simpleCodec(ResearchBenchBlock::new);
+
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec()
+	{
+		return CODEC;
+	}
 
 	private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 16, 16);
 
@@ -78,8 +90,13 @@ public class ResearchBenchBlock extends HorizontalDirectionalBlock implements En
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (!hasRoom(level, pos))
 			return InteractionResult.PASS;
@@ -88,7 +105,7 @@ public class ResearchBenchBlock extends HorizontalDirectionalBlock implements En
 		if (level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity bench && player instanceof ServerPlayer serverPlayer)
 		{
 			if (!(hit.getDirection() == Direction.UP && bench.study(serverPlayer)))
-				NetworkHooks.openScreen(serverPlayer, bench, pos);
+				serverPlayer.openMenu(bench, pos);
 		}
 		return InteractionResult.CONSUME;
 	}

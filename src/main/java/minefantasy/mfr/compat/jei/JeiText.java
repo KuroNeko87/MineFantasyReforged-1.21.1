@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,7 +22,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ final class JeiText {
 		}
 		return TOOLS.computeIfAbsent(tool, t -> {
 			List<ItemStack> list = new ArrayList<>();
-			for (Item item : ForgeRegistries.ITEMS)
+			for (Item item : BuiltInRegistries.ITEM)
 			{
 				ItemStack stack = new ItemStack(item);
 				if (ToolHelper.getToolType(stack) == t)

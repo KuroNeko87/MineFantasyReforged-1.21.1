@@ -1,5 +1,5 @@
 /*=============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -19,10 +19,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -87,10 +87,10 @@ public class FindingTests {
 		{
 			int bars = 0;
 			boolean coal = false, flint = false;
-			ResourceLocation barId = new ResourceLocation(MineFantasyReforged.MOD_ID, "bar");
+			ResourceLocation barId = ResourceLocation.fromNamespaceAndPath(MineFantasyReforged.MOD_ID, "bar");
 			for (SalvageRecipe.Output out : found.getOutputs())
 			{
-				ResourceLocation id = ForgeRegistries.ITEMS.getKey(out.stack().getItem());
+				ResourceLocation id = BuiltInRegistries.ITEM.getKey(out.stack().getItem());
 				if (barId.equals(id))
 					bars += out.stack().getCount();
 				coal |= out.stack().is(Items.COAL);
@@ -132,7 +132,7 @@ public class FindingTests {
 		{
 			raw.release();
 		}
-		if (Gt.indexOf(new ArmourWeights.SyncPacket(java.util.Map.of()), net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT) < 0)
+		if (Gt.indexOf(new ArmourWeights.SyncPacket(java.util.Map.of()), net.neoforged.neoforge.network.NetworkDirection.PLAY_TO_CLIENT) < 0)
 			problems.add("ArmourWeights.SyncPacket is not registered as a server-to-client message");
 		Gt.check(helper, "armourWeightsSynced", problems, "handler, registration and round trip");
 	}

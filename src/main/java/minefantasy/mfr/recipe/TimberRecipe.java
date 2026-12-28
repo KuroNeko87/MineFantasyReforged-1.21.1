@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -12,10 +12,10 @@ import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.CustomMaterialType;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -30,23 +30,23 @@ public class TimberRecipe extends CustomRecipe {
 
 	public static final String SCRAP_WOOD = "scrap_wood";
 
-	public TimberRecipe(ResourceLocation id, CraftingBookCategory category)
+	public TimberRecipe(CraftingBookCategory category)
 	{
-		super(id, category);
+		super(category);
 	}
 
 	@Override
-	public boolean matches(CraftingContainer grid, Level level)
+	public boolean matches(CraftingInput grid, Level level)
 	{
 		return findPlank(grid) != null;
 	}
 
 	/** @return the plank stack when the grid holds exactly two identical planks, one above the other */
-	private static ItemStack findPlank(CraftingContainer grid)
+	private static ItemStack findPlank(CraftingInput grid)
 	{
 		int first = -1;
 		int second = -1;
-		for (int i = 0; i < grid.getContainerSize(); i++)
+		for (int i = 0; i < grid.size(); i++)
 		{
 			ItemStack stack = grid.getItem(i);
 			if (stack.isEmpty())
@@ -60,14 +60,14 @@ public class TimberRecipe extends CustomRecipe {
 			else
 				return null;
 		}
-		if (second < 0 || second - first != grid.getWidth())
+		if (second < 0 || second - first != grid.width())
 			return null;
 		ItemStack top = grid.getItem(first);
-		return ItemStack.isSameItemSameTags(top, grid.getItem(second)) ? top : null;
+		return ItemStack.isSameItemSameComponents(top, grid.getItem(second)) ? top : null;
 	}
 
 	@Override
-	public ItemStack assemble(CraftingContainer grid, RegistryAccess access)
+	public ItemStack assemble(CraftingInput grid, HolderLookup.Provider access)
 	{
 		ItemStack plank = findPlank(grid);
 		if (plank == null)

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -20,9 +20,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,7 +54,7 @@ public final class CombatTests {
 		net.minecraft.server.level.ServerPlayer wearer = Gt.serverPlayer(helper);
 		net.minecraft.server.level.ServerPlayer attacker = Gt.serverPlayer(helper);
 		minefantasy.mfr.armour.MFRArmourItem plate = null;
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 			if (item instanceof minefantasy.mfr.armour.MFRArmourItem armour && "fieldplate".equals(armour.getDesign().getName())
 					&& armour.getType() == net.minecraft.world.item.ArmorItem.Type.CHESTPLATE)
 			{
@@ -68,7 +68,7 @@ public final class CombatTests {
 			for (WeaponType type : new WeaponType[] {WeaponType.SWORD, WeaponType.MACE, WeaponType.SPEAR})
 			{
 				ItemStack weapon = ItemStack.EMPTY;
-				for (Item item : ForgeRegistries.ITEMS)
+				for (Item item : BuiltInRegistries.ITEM)
 					if (item instanceof WeaponItem w && w.getType() == type)
 					{
 						weapon = MaterialHelper.construct(item, "steel");
@@ -135,14 +135,14 @@ public final class CombatTests {
 		List<String> problems = new ArrayList<>();
 		Map<WeaponType, Integer> checked = new EnumMap<>(WeaponType.class);
 		boolean hammer = false, saw = false;
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 		{
 			ItemStack stack = item instanceof IMaterialItem ? MaterialHelper.construct(item, "steel") : new ItemStack(item);
 			if (item instanceof WeaponItem weapon && upstream.containsKey(weapon.getType()))
 			{
 				float[] ratio = ArmourCalculator.getRatioForWeapon(null, stack);
 				if (!Arrays.equals(ratio, upstream.get(weapon.getType())))
-					problems.add(ForgeRegistries.ITEMS.getKey(item) + " (" + weapon.getType() + "): " + Arrays.toString(ratio)
+					problems.add(BuiltInRegistries.ITEM.getKey(item) + " (" + weapon.getType() + "): " + Arrays.toString(ratio)
 							+ ", 1.12.2 " + Arrays.toString(upstream.get(weapon.getType())));
 				checked.merge(weapon.getType(), 1, Integer::sum);
 			}
@@ -157,7 +157,7 @@ public final class CombatTests {
 				saw |= expected[0] == 1F;
 				float[] ratio = ArmourCalculator.getRatioForWeapon(null, stack);
 				if (!Arrays.equals(ratio, expected))
-					problems.add(ForgeRegistries.ITEMS.getKey(item) + " (" + type + "): " + Arrays.toString(ratio) + ", 1.12.2 " + Arrays.toString(expected));
+					problems.add(BuiltInRegistries.ITEM.getKey(item) + " (" + type + "): " + Arrays.toString(ratio) + ", 1.12.2 " + Arrays.toString(expected));
 			}
 		}
 		for (WeaponType type : upstream.keySet())

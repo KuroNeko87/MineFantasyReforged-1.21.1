@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -17,32 +17,33 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ComputeFovModifierEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * Bow and scope zoom, and the scope overlay (1.12.2 HudHandler onBowFOV, MineFantasyHUD renderScope). Vanilla only
  * zooms for its own bow.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public final class ArcheryClientEvents implements IGuiOverlay {
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+public final class ArcheryClientEvents implements LayeredDraw.Layer {
 
 	private static final ResourceLocation SCOPE = MineFantasyReforged.id("textures/gui/scopes/scope_basic.png");
 
 	private ArcheryClientEvents() {}
 
 	@SubscribeEvent
-	public static void register(RegisterGuiOverlaysEvent event)
+	public static void register(RegisterGuiLayersEvent event)
 	{
-		event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "crossbow_scope", new ArcheryClientEvents());
-		MinecraftForge.EVENT_BUS.addListener(ArcheryClientEvents::onFov);
+		event.registerBelow(VanillaGuiLayers.HOTBAR, minefantasy.mfr.MineFantasyReforged.id("crossbow_scope"), new ArcheryClientEvents());
+		NeoForge.EVENT_BUS.addListener(ArcheryClientEvents::onFov);
 	}
 
 	private static void onFov(ComputeFovModifierEvent event)
@@ -71,8 +72,11 @@ public final class ArcheryClientEvents implements IGuiOverlay {
 
 	/** The scope's crosshairs */
 	@Override
-	public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height)
+	public void render(GuiGraphics graphics, DeltaTracker delta)
 	{
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		float partialTick = delta.getGameTimeDeltaPartialTick(false);
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.options.hideGui || !minecraft.options.getCameraType().isFirstPerson() || scopeZoom(player) <= 0.1F)

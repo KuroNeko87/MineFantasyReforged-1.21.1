@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "tag": "minecraft:gold_ores"
+  },
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "gold"
+      }
+    }
+  },
+  "experience": 0.7,
+  "cookingtime": 100,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "minefantasyreforged:config",
+        "option": "hardcore_ingots"
+      }
+    }
+  ]
+}

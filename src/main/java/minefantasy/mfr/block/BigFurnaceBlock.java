@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,11 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.BigFurnaceBlockEntity;
 import minefantasy.mfr.init.MFRBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -33,13 +38,20 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 
 /** Big furnace heater and stone furnace (1.12.2 BlockBigFurnace), drawn by BigFurnaceRenderer with its door */
 public class BigFurnaceBlock extends BaseEntityBlock {
+
+	public static final MapCodec<BigFurnaceBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.BOOL.fieldOf("heater").forGetter(block -> block.heater), Codec.INT.fieldOf("tier").forGetter(block -> block.tier)).apply(instance, BigFurnaceBlock::new));
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	public static final BooleanProperty BURNING = BooleanProperty.create("burning");
@@ -121,15 +133,20 @@ public class BigFurnaceBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (!(level.getBlockEntity(pos) instanceof BigFurnaceBlockEntity furnace))
 			return InteractionResult.PASS;
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;
 		furnace.setKnownResearch(BigFurnaceBlockEntity.researchOf(player));
-		NetworkHooks.openScreen((ServerPlayer) player, furnace, pos);
+		((ServerPlayer) player).openMenu(furnace, pos);
 		return InteractionResult.CONSUME;
 	}
 
@@ -146,7 +163,7 @@ public class BigFurnaceBlock extends BaseEntityBlock {
 	{
 		if (!(level.getBlockEntity(pos) instanceof BigFurnaceBlockEntity furnace))
 			return 0;
-		return net.minecraftforge.items.ItemHandlerHelper.calcRedstoneFromInventory(furnace.getInventory());
+		return net.neoforged.neoforge.items.ItemHandlerHelper.calcRedstoneFromInventory(furnace.getInventory());
 	}
 
 	@Override

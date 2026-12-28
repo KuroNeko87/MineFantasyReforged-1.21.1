@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,7 @@
 
 package minefantasy.mfr.world.structure;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,9 +69,9 @@ public class WorldGenMarkerBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putString("piece", piece);
 		tag.putString("sub_type", subtype);
 		tag.putInt("length_position", length);
@@ -81,9 +82,9 @@ public class WorldGenMarkerBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		piece = tag.getString("piece");
 		subtype = tag.getString("sub_type");
 		length = tag.getInt("length_position");

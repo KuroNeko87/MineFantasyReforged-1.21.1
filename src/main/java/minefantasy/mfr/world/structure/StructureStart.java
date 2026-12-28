@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -94,8 +94,8 @@ public enum StructureStart {
 	{
 		if (!state.isSolid())
 			return false;
-		return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(net.minecraftforge.common.Tags.Blocks.STONE)
-				|| state.is(net.minecraftforge.common.Tags.Blocks.COBBLESTONE) || state.is(Blocks.GRAVEL) || state.is(BlockTags.TERRACOTTA);
+		return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(net.neoforged.neoforge.common.Tags.Blocks.STONES)
+				|| state.is(net.neoforged.neoforge.common.Tags.Blocks.COBBLESTONES) || state.is(Blocks.GRAVEL) || state.is(BlockTags.TERRACOTTA);
 	}
 
 	private boolean fits(LevelAccessor level, BlockPos origin, Direction facing)
@@ -157,6 +157,6 @@ public enum StructureStart {
 		// left a pending DUMMY tag behind which warned once the marker had built over it (audit MFR-014)
 		WorldGenMarkerBlockEntity marker = new WorldGenMarkerBlockEntity(plan.pos(), state);
 		marker.set(plan.piece(), "normal", 0, 0, previous, plan.facing(), 0);
-		level.getChunk(plan.pos()).setBlockEntityNbt(marker.saveWithFullMetadata());
+		level.getChunk(plan.pos()).setBlockEntityNbt(marker.saveWithFullMetadata(level.registryAccess()));
 	}
 }

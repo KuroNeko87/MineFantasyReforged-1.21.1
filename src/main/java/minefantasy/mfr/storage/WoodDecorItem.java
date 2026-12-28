@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -45,7 +45,7 @@ public class WoodDecorItem extends MFRBlockItem implements IMaterialItem {
 	public Component getName(ItemStack stack)
 	{
 		CustomMaterial wood = MaterialHelper.getMain(stack);
-		return Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(
-				wood != CustomMaterialRegistry.NONE ? wood : CustomMaterialRegistry.getMaterial(WoodDecorBlockEntity.SCRAP_WOOD)));
+		return MFRRarity.styleName(stack, Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(
+				wood != CustomMaterialRegistry.NONE ? wood : CustomMaterialRegistry.getMaterial(WoodDecorBlockEntity.SCRAP_WOOD))));
 	}
 }

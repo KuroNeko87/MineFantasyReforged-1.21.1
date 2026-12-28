@@ -1,5 +1,5 @@
 /*=============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -28,11 +28,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +175,7 @@ public class SkillTests {
 		ServerPlayer player = Gt.serverPlayer(helper);
 		try
 		{
-			Item book = ForgeRegistries.ITEMS.getValue(new ResourceLocation(MineFantasyReforged.MOD_ID, "skillbook_artisanry"));
+			Item book = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(MineFantasyReforged.MOD_ID, "skillbook_artisanry"));
 			Skills.setLevel(player, SKILL, 5);
 			Skills.addXP(player, SKILL, UpstreamSkill.getLvlXP(5) - 1); // one point below the bar
 			for (int use = 0; use < 40; use++)
@@ -288,7 +288,7 @@ public class SkillTests {
 				original.getPersistentData().put(Stamina.TAG, marker());
 				clone.getPersistentData().remove(FoodData.TAG);
 				clone.getPersistentData().remove(Stamina.TAG);
-				MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone(clone, original, death));
+				NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(clone, original, death));
 				String when = death ? "after death" : "after a dimension change";
 				if (!PlayerData.get(clone).hasResearch("gt_research"))
 					problems.add("research lost " + when);

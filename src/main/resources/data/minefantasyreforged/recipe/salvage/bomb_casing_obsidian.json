@@ -1,0 +1,22 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bomb_casing_obsidian"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "obsidian"
+        }
+      }
+    },
+    {
+      "id": "minecraft:obsidian"
+    }
+  ]
+}

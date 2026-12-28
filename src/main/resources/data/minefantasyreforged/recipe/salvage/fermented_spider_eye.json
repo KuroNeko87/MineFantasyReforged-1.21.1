@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:fermented_spider_eye"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:spider_eye"
+    },
+    {
+      "id": "minecraft:brown_mushroom"
+    },
+    {
+      "id": "minecraft:sugar"
+    }
+  ]
+}

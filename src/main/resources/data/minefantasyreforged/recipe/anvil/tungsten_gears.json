@@ -1,0 +1,38 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " E ",
+    " T ",
+    "TBT",
+    " T "
+  ],
+  "key": {
+    "B": {
+      "item": "minefantasyreforged:bronze_gears"
+    },
+    "E": {
+      "item": "minefantasyreforged:engin_anvil_tools"
+    },
+    "T": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "tungsten"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:tungsten_gears"
+  },
+  "tool": "hammer",
+  "tool_tier": 3,
+  "anvil_tier": 3,
+  "time": 96,
+  "hot_output": true,
+  "research": "tungsten",
+  "skill": "engineering",
+  "skill_xp": 1,
+  "vanilla_xp": 0.5
+}

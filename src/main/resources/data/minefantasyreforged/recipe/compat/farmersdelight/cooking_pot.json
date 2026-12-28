@@ -1,0 +1,50 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    },
+    {
+      "type": "minefantasyreforged:config",
+      "option": "fd_progression"
+    }
+  ],
+  "pattern": [
+    "bSb",
+    "iWi",
+    "iii"
+  ],
+  "key": {
+    "b": {
+      "item": "minecraft:brick"
+    },
+    "S": {
+      "item": "minecraft:wooden_shovel"
+    },
+    "W": {
+      "tag": "c:buckets/water"
+    },
+    "i": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "farmersdelight:cooking_pot"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "anvil_tier": -1,
+  "time": 60,
+  "hot_output": false,
+  "research": "smelt_iron",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.2
+}

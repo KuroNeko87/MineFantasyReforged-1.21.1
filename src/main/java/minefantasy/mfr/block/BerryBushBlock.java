@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.init.MFRItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -29,13 +33,21 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 
 /**
  * Berry bushes (1.12.2 BlockBerryBush): grow through five stages; right-click a ripe one for berries (1 in 10 juicy
  * berries) and it starts over. Bone meal speeds them up; shears take the whole bush.
  */
 public class BerryBushBlock extends BushBlock implements BonemealableBlock {
+
+	public static final MapCodec<BerryBushBlock> CODEC = simpleCodec(BerryBushBlock::new);
+
+	@Override
+	protected MapCodec<? extends BushBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 4);
 	public static final int MAX_AGE = 4;
@@ -71,17 +83,22 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
 	{
 		int age = state.getValue(AGE);
-		if (age < MAX_AGE && ForgeHooks.onCropsGrowPre(level, pos, state, random.nextInt(8) == 0))
+		if (age < MAX_AGE && CommonHooks.canCropGrow(level, pos, state, random.nextInt(8) == 0))
 		{
 			BlockState grown = state.setValue(AGE, age + 1);
 			level.setBlock(pos, grown, Block.UPDATE_CLIENTS);
-			ForgeHooks.onCropsGrowPost(level, pos, state);
+			CommonHooks.fireCropGrowPost(level, pos, state);
 		}
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (state.getValue(AGE) < MAX_AGE)
 			return InteractionResult.PASS;
@@ -96,7 +113,7 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient)
+	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state)
 	{
 		return state.getValue(AGE) < MAX_AGE;
 	}

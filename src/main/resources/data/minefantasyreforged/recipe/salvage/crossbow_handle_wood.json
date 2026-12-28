@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_handle_wood"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      },
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 2
+    }
+  ]
+}

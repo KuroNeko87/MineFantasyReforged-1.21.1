@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,21 +8,23 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import minefantasy.mfr.init.MFRRecipes;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 /**
  * An ornate or dragonforged anvil design (1.12.2 SpecialRecipe): when the anvil makes something matching the
@@ -33,21 +35,19 @@ import net.minecraftforge.common.crafting.CraftingHelper;
  *  "result": {...}, "research": "craft_ornate"}
  * </pre>
  */
-public class SpecialRecipe implements Recipe<Container> {
+public class SpecialRecipe implements Recipe<net.minecraft.world.item.crafting.RecipeInput> {
 
 	public static final String ORNATE = "ornate";
 	public static final String DRAGONFORGED = "dragonforged";
 
-	private final ResourceLocation id;
 	private final String design;
 	private final Ingredient ingredient;
 	private final Ingredient catalyst;
 	private final ItemStack result;
 	private final String research;
 
-	public SpecialRecipe(ResourceLocation id, String design, Ingredient ingredient, Ingredient catalyst, ItemStack result, String research)
+	public SpecialRecipe(String design, Ingredient ingredient, Ingredient catalyst, ItemStack result, String research)
 	{
-		this.id = id;
 		this.design = design;
 		this.ingredient = ingredient;
 		this.catalyst = catalyst;
@@ -62,7 +62,7 @@ public class SpecialRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(net.minecraft.world.item.crafting.RecipeInput container, Level level)
 	{
 		return matches(container.getItem(0), container.getItem(1));
 	}
@@ -70,10 +70,7 @@ public class SpecialRecipe implements Recipe<Container> {
 	/** The design item, with the crafted item's count and NBT (materials, quality, maker) */
 	public ItemStack apply(ItemStack crafted)
 	{
-		ItemStack out = new ItemStack(result.getItem(), crafted.getCount());
-		if (crafted.getTag() != null)
-			out.setTag(crafted.getTag().copy());
-		return out;
+		return crafted.transmuteCopy(result.getItem(), crafted.getCount());
 	}
 
 	public String getDesign()
@@ -107,7 +104,7 @@ public class SpecialRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(net.minecraft.world.item.crafting.RecipeInput container, HolderLookup.Provider access)
 	{
 		return apply(container.getItem(0));
 	}
@@ -119,7 +116,7 @@ public class SpecialRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
 	}
@@ -128,12 +125,6 @@ public class SpecialRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, ingredient, catalyst);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -156,29 +147,40 @@ public class SpecialRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<SpecialRecipe> {
 
+		private static final MapCodec<SpecialRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.STRING.optionalFieldOf("design", ORNATE).forGetter(recipe -> recipe.design),
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
+				Ingredient.CODEC_NONEMPTY.fieldOf("catalyst").forGetter(recipe -> recipe.catalyst),
+				ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(recipe -> recipe.research)
+		).apply(instance, SpecialRecipe::new));
+		private static final StreamCodec<RegistryFriendlyByteBuf, SpecialRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public SpecialRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<SpecialRecipe> codec()
 		{
-			return new SpecialRecipe(id, GsonHelper.getAsString(json, "design", ORNATE), Ingredient.fromJson(json.get("ingredient")),
-					Ingredient.fromJson(json.get("catalyst")), CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true),
-					GsonHelper.getAsString(json, "research", ""));
+			return CODEC;
 		}
 
 		@Override
-		public SpecialRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, SpecialRecipe> streamCodec()
 		{
-			return new SpecialRecipe(id, buffer.readUtf(), Ingredient.fromNetwork(buffer), Ingredient.fromNetwork(buffer), buffer.readItem(),
-					buffer.readUtf());
+			return STREAM_CODEC;
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, SpecialRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, SpecialRecipe recipe)
 		{
 			buffer.writeUtf(recipe.design);
-			recipe.ingredient.toNetwork(buffer);
-			recipe.catalyst.toNetwork(buffer);
-			buffer.writeItem(recipe.result);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.catalyst);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
 			buffer.writeUtf(recipe.research);
+		}
+
+		private static SpecialRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			return new SpecialRecipe(buffer.readUtf(), Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer),
+					buffer.readUtf());
 		}
 	}
 }

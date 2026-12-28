@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -67,7 +67,7 @@ public final class Blast {
 			if (hit <= 0F)
 				continue;
 			if (target.hurt(source(level, fire, bomb, owner), hit) && fire)
-				target.setSecondsOnFire(5);
+				target.igniteForSeconds(5);
 		}
 		if (filling != Explosive.Filling.BASIC && level instanceof ServerLevel server)
 		{

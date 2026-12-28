@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minefantasyreforged:mithium_ingot"
+    }
+  ],
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "mithium"
+      }
+    }
+  }
+}

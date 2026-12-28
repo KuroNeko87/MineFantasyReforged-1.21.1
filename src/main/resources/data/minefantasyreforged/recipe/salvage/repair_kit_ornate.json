@@ -1,0 +1,22 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:repair_kit_ornate"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 4
+    },
+    {
+      "id": "minecraft:diamond"
+    },
+    {
+      "id": "minecraft:lapis_lazuli",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:repair_kit_advanced"
+    }
+  ]
+}

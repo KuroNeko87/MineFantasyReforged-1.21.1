@@ -1,0 +1,29 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:flint_and_steel"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:bar",
+      "count": 2,
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      }
+    },
+    {
+      "id": "minecraft:flint"
+    },
+    {
+      "id": "minecraft:coal"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "minefantasyreforged:config",
+      "option": "remove_craft_flint_and_steel"
+    }
+  ]
+}

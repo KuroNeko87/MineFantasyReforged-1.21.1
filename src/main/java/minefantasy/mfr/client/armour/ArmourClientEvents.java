@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,13 +22,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.gui.Gui;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import java.util.List;
 
@@ -37,22 +39,24 @@ import java.util.List;
  * show the weight class and, holding shift, the ratings against cutting, piercing and blunt blows compared with what
  * you wear; weapon tooltips show what their blows are made of (1.12.2 getArmorDisplay, MFREventHandler tooltips).
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
 public final class ArmourClientEvents {
 
-	private static final ResourceLocation ICONS = new ResourceLocation("textures/gui/icons.png");
+	private static final ResourceLocation ARMOR_FULL = ResourceLocation.withDefaultNamespace("hud/armor_full");
+	private static final ResourceLocation ARMOR_HALF = ResourceLocation.withDefaultNamespace("hud/armor_half");
+	private static final ResourceLocation ARMOR_EMPTY = ResourceLocation.withDefaultNamespace("hud/armor_empty");
 
 	private ArmourClientEvents() {}
 
 	/** Vanilla's armour bar, with MFR pieces' points added */
 	@SubscribeEvent
-	public static void onRenderOverlay(RenderGuiOverlayEvent.Pre event)
+	public static void onRenderOverlay(RenderGuiLayerEvent.Pre event)
 	{
-		if (!event.getOverlay().id().equals(VanillaGuiOverlay.ARMOR_LEVEL.id()))
+		if (!event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL))
 			return;
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (player == null || !(minecraft.gui instanceof ForgeGui gui))
+		if (player == null)
 			return;
 		int extra = 0;
 		for (ItemStack stack : player.getArmorSlots())
@@ -60,25 +64,20 @@ public final class ArmourClientEvents {
 		if (extra <= 0)
 			return;
 		event.setCanceled(true);
-		if (minecraft.options.hideGui || !gui.shouldDrawSurvivalElements())
+		if (minecraft.options.hideGui || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer())
 			return;
-		gui.setupOverlayRenderState(true, false);
+		Gui gui = minecraft.gui;
 		GuiGraphics graphics = event.getGuiGraphics();
-		int width = event.getWindow().getGuiScaledWidth();
-		int height = event.getWindow().getGuiScaledHeight();
-		int left = width / 2 - 91;
-		int top = height - gui.leftHeight;
+		int left = graphics.guiWidth() / 2 - 91;
+		int top = graphics.guiHeight() - gui.leftHeight;
 		int level = player.getArmorValue() + extra;
+		RenderSystem.enableBlend();
 		for (int i = 1; i < 20; i += 2)
 		{
-			if (i < level)
-				graphics.blit(ICONS, left, top, 34, 9, 9, 9);
-			else if (i == level)
-				graphics.blit(ICONS, left, top, 25, 9, 9, 9);
-			else
-				graphics.blit(ICONS, left, top, 16, 9, 9, 9);
+			graphics.blitSprite(i < level ? ARMOR_FULL : i == level ? ARMOR_HALF : ARMOR_EMPTY, left, top, 9, 9);
 			left += 8;
 		}
+		RenderSystem.disableBlend();
 		gui.leftHeight += 10;
 	}
 

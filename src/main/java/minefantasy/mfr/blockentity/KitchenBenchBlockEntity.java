@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRRecipes;
@@ -47,7 +48,7 @@ public class KitchenBenchBlockEntity extends CarpenterBlockEntity {
 	@Override
 	protected List<? extends CarpenterRecipe> getRecipes()
 	{
-		return level.getRecipeManager().getAllRecipesFor(MFRRecipes.KITCHEN_BENCH.get());
+		return MFRRecipes.all(level.getRecipeManager(), MFRRecipes.KITCHEN_BENCH.get());
 	}
 
 	@Override
@@ -113,7 +114,7 @@ public class KitchenBenchBlockEntity extends CarpenterBlockEntity {
 		if (!WashClothItem.canWash(held))
 			return false;
 		clean(held);
-		held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		return true;
 	}
 
@@ -125,16 +126,16 @@ public class KitchenBenchBlockEntity extends CarpenterBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putFloat("dirt", dirt);
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		dirt = tag.getFloat("dirt");
 	}
 }

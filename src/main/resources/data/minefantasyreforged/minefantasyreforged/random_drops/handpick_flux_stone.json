@@ -1,8 +1,8 @@
 {
   "tool": "handpick",
-  "block": "#forge:stone",
+  "block": "#c:stones",
   "drop": {
-    "item": "minefantasyreforged:flux"
+    "id": "minefantasyreforged:flux"
   },
   "chance": 2.0,
   "harvest_level": -1,

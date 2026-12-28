@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,11 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.BlastFurnaceBlockEntity;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.recipe.GridRecipe;
@@ -32,13 +37,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 
 /** Blast furnace chamber and heater (1.12.2 BlockBlastChamber/BlockBlastHeater); needs the blast furnace research */
 public class BlastFurnaceBlock extends BaseEntityBlock {
+
+	public static final MapCodec<BlastFurnaceBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.BOOL.fieldOf("heater").forGetter(block -> block.heater)).apply(instance, BlastFurnaceBlock::new));
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final BooleanProperty BURNING = BooleanProperty.create("burning");
 	public static final String RESEARCH = "blast_furnace";
@@ -100,8 +112,13 @@ public class BlastFurnaceBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (!(level.getBlockEntity(pos) instanceof BlastFurnaceBlockEntity furnace))
 			return InteractionResult.PASS;
@@ -114,7 +131,7 @@ public class BlastFurnaceBlock extends BaseEntityBlock {
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;
 		furnace.setKnownResearch(BlastFurnaceBlockEntity.researchOf(player));
-		NetworkHooks.openScreen((ServerPlayer) player, furnace, pos);
+		((ServerPlayer) player).openMenu(furnace, pos);
 		return InteractionResult.CONSUME;
 	}
 

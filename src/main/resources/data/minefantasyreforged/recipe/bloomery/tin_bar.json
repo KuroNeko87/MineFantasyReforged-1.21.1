@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:bloomery",
+  "ingredient": [
+    {
+      "tag": "c:ores/tin"
+    },
+    {
+      "tag": "c:raw_materials/tin"
+    },
+    {
+      "item": "minefantasyreforged:raw_tin"
+    }
+  ],
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "tin"
+      }
+    }
+  },
+  "research": "smelt_copper",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.1
+}

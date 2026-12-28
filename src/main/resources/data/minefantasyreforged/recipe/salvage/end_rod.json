@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:end_rod"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:blaze_rod"
+    },
+    {
+      "id": "minecraft:popped_chorus_fruit"
+    }
+  ]
+}

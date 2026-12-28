@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.stamina;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.network.MFRNetwork;
 import minefantasy.mfr.network.StaminaSyncPacket;
@@ -19,21 +20,21 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.player.ArrowLooseEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /** Server-side stamina hooks (1.12.2 StaminaMechanics, PlayerTickHandler, CombatMechanics.jump) */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class StaminaEvents {
 
 	/** What each player's client was last told, so the bar only syncs when it changes */
@@ -42,9 +43,9 @@ public final class StaminaEvents {
 	private StaminaEvents() {}
 
 	@SubscribeEvent
-	public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+	public static void onPlayerTick(PlayerTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player))
+		if (!(event.getEntity() instanceof ServerPlayer player))
 			return;
 		if (Stamina.affects(player))
 			Stamina.tick(player);
@@ -153,7 +154,7 @@ public final class StaminaEvents {
 	{
 		float bulk = minefantasy.mfr.armour.ArmourCalculator.getTotalBulk(player);
 		int cost = (int) ((direction == 0 ? 15 : 10) * (bulk + 1));
-		if (player.getOffhandItem().canPerformAction(net.minecraftforge.common.ToolActions.SHIELD_BLOCK))
+		if (player.getOffhandItem().canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK))
 			cost += (int) minefantasy.mfr.config.MFRConfig.getF(minefantasy.mfr.config.MFRConfig.STAMINA_DODGE_SHIELD_COST);
 		cost *= minefantasy.mfr.config.MFRConfig.getF(minefantasy.mfr.config.MFRConfig.STAMINA_DODGE_COST);
 		return cost;

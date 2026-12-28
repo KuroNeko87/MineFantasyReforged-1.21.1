@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:purple_shulker_box"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:shulker_shell",
+      "count": 2
+    },
+    {
+      "id": "minecraft:chest"
+    }
+  ]
+}

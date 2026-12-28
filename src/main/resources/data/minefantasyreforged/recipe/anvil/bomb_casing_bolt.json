@@ -1,0 +1,40 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    "  MR",
+    "FMEM",
+    "  MR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "item": "minefantasyreforged:engin_anvil_tools"
+    },
+    "F": {
+      "item": "minefantasyreforged:fletching"
+    },
+    "M": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:bomb_casing_bolt"
+  },
+  "tool": "hammer",
+  "tool_tier": 2,
+  "anvil_tier": 2,
+  "time": 30,
+  "hot_output": true,
+  "research": "bomb_arrow",
+  "skill": "engineering",
+  "skill_xp": 1,
+  "vanilla_xp": 0.3
+}

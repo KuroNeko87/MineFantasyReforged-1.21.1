@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,12 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.RoastBlock;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.food.BurntFoodItem;
@@ -31,10 +37,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -43,7 +47,7 @@ import java.util.Optional;
  * Stove and oven (1.12.2 TileEntityRoast). One item sits on (or in) it and cooks from the heat of the forge or
  * firepit underneath; the oven bakes, the stove fries, and also cooks anything a furnace cooks as food.
  */
-public class RoastBlockEntity extends SyncedBlockEntity {
+public class RoastBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost {
 
 	private final ItemStackHandler inventory = new ItemStackHandler(1) {
 		@Override
@@ -68,7 +72,7 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 			}
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	/** The recipe of the item put in; kept once it's cooked, for burning it */
 	@Nullable
@@ -106,21 +110,32 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 	@Nullable
 	public RoastRecipe findRecipe(ItemStack stack, @Nullable Player player)
 	{
+		RecipeHolder<RoastRecipe> holder = findHolder(stack, player);
+		return holder != null ? holder.value() : null;
+	}
+
+	/** The recipe with its id; furnace foods get one made up (minefantasyreforged:basic/<output>) as in 1.20.1 */
+	@Nullable
+	public RecipeHolder<RoastRecipe> findHolder(ItemStack stack, @Nullable Player player)
+	{
 		if (stack.isEmpty() || stack.getItem() instanceof BurntFoodItem || level == null)
 			return null;
 		boolean oven = isOven();
-		for (RoastRecipe candidate : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ROAST.get()))
-			if (candidate.matches(stack, oven) && (player == null || GridRecipe.knowsResearch(player, candidate.getResearch())))
+		for (RecipeHolder<RoastRecipe> candidate : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ROAST.get()))
+			if (candidate.value().matches(stack, oven) && (player == null || GridRecipe.knowsResearch(player, candidate.value().getResearch())))
 				return candidate;
-		if (!oven && MFRConfig.get(MFRConfig.FOOD_COOK_BASICS) && stack.isEdible())
+		if (!oven && MFRConfig.get(MFRConfig.FOOD_COOK_BASICS) && stack.has(DataComponents.FOOD))
 		{
-			Optional<net.minecraft.world.item.crafting.SmeltingRecipe> smelting = level.getRecipeManager()
-					.getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), level);
+			Optional<RecipeHolder<net.minecraft.world.item.crafting.SmeltingRecipe>> smelting = level.getRecipeManager()
+					.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level);
 			if (smelting.isPresent())
 			{
-				ItemStack output = smelting.get().getResultItem(level.registryAccess());
-				if (output.isEdible())
-					return RoastRecipe.basic(stack, output);
+				ItemStack output = smelting.get().value().getResultItem(level.registryAccess());
+				if (output.has(DataComponents.FOOD))
+				{
+					ResourceLocation name = BuiltInRegistries.ITEM.getKey(output.getItem());
+					return new RecipeHolder<>(minefantasy.mfr.MineFantasyReforged.id("basic/" + name.getPath()), RoastRecipe.basic(stack, output));
+				}
 			}
 		}
 		return null;
@@ -131,8 +146,9 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 		ItemStack stack = inventory.getStackInSlot(0);
 		if (cooked && recipe != null && ItemStack.isSameItem(stack, recipe.getResult()))
 			return;
-		recipe = findRecipe(stack, null);
-		recipeId = recipe != null ? recipe.getId() : null;
+		RecipeHolder<RoastRecipe> found = findHolder(stack, null);
+		recipe = found != null ? found.value() : null;
+		recipeId = found != null ? found.id() : null;
 		cooked = false;
 		progress = 0;
 	}
@@ -147,7 +163,7 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 		if (++ticks % 20 != 0)
 			return;
 		if (recipe == null && recipeId != null)
-			recipe = level.getRecipeManager().byKey(recipeId).filter(r -> r instanceof RoastRecipe).map(r -> (RoastRecipe) r)
+			recipe = level.getRecipeManager().byKey(recipeId).filter(r -> r.value() instanceof RoastRecipe).map(r -> (RoastRecipe) r.value())
 					.orElseGet(() -> findRecipe(inventory.getStackInSlot(0), null));
 		if (recipe == null || inventory.getStackInSlot(0).isEmpty())
 			return;
@@ -216,10 +232,10 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putBoolean("cooked", cooked);
 		if (recipeId != null)
@@ -227,10 +243,10 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		cooked = tag.getBoolean("cooked");
 		recipeId = tag.contains("recipe") ? ResourceLocation.tryParse(tag.getString("recipe")) : null;
@@ -238,17 +254,9 @@ public class RoastBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

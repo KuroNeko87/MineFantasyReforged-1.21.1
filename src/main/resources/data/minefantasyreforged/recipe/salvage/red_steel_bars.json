@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:red_steel_bars"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "red_steel"
+        }
+      },
+      "count": 4
+    }
+  ]
+}

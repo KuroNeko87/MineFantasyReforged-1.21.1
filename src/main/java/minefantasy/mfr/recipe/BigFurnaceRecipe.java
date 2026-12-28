@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -20,10 +20,10 @@ import javax.annotation.Nullable;
 /** Big furnace recipe (1.12.2 BigFurnaceRecipe): smelts one item, needs a furnace of at least its tier */
 public class BigFurnaceRecipe extends SmeltRecipe {
 
-	public BigFurnaceRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, String research, @Nullable Skill skill, int skillXp,
+	public BigFurnaceRecipe(Ingredient ingredient, ItemStack result, String research, @Nullable Skill skill, int skillXp,
 			float vanillaXp, int tier)
 	{
-		super(id, ingredient, result, research, skill, skillXp, vanillaXp, tier);
+		super(ingredient, result, research, skill, skillXp, vanillaXp, tier);
 	}
 
 	@Override

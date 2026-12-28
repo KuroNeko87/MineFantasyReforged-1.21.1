@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.cogwork;
 
+import minefantasy.mfr.block.Interactions;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.init.MFRBlocks;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.tool.Tool;
@@ -141,8 +143,13 @@ public class FrameBlock extends Block {
 
 	/** A spanner and a pulley turn a station frame into a frame holder (1.12.2 tryBuild) */
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (ToolHelper.getToolType(player.getItemInHand(hand)) != Tool.SPANNER)
 			return InteractionResult.PASS;

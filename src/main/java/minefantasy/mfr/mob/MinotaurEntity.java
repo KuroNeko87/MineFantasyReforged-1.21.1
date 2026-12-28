@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -93,7 +93,7 @@ public class MinotaurEntity extends Monster {
 	public MinotaurEntity(EntityType<? extends MinotaurEntity> type, Level level)
 	{
 		super(type, level);
-		setMaxUpStep(1F);
+		getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1F);
 		xpReward = 10;
 	}
 
@@ -120,13 +120,13 @@ public class MinotaurEntity extends Monster {
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		super.defineSynchedData();
-		entityData.define(ATTACK, ATTACK_BASIC);
-		entityData.define(SPECIES, 0);
-		entityData.define(TIER, 0);
-		entityData.define(RAGE, 0);
+		super.defineSynchedData(builder);
+		builder.define(ATTACK, ATTACK_BASIC);
+		builder.define(SPECIES, 0);
+		builder.define(TIER, 0);
+		builder.define(RAGE, 0);
 	}
 
 	// ------------------------------------------------------------------ kind and rank
@@ -186,10 +186,9 @@ public class MinotaurEntity extends Monster {
 
 	@Nullable
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data,
-			@Nullable CompoundTag tag)
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data)
 	{
-		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
 		setMob(MinotaurBreed.getSpecies(level.getLevel(), blockPosition()), 0);
 		setLoadout();
 		setCanBreakDoors(random.nextFloat() < difficulty.getSpecialMultiplier() * 0.1F);
@@ -501,24 +500,26 @@ public class MinotaurEntity extends Monster {
 		if (getAttack() == ATTACK_POWER && fallDistance > 0F && target instanceof Player player && isBlocking(player)
 				&& random.nextInt(100) < MinotaurBreed.getDisarmChance(tier))
 			disarm(player);
-		if (target instanceof LivingEntity living)
-			damage += net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageBonus(getMainHandItem(), living.getMobType());
-		boolean hit = target.hurt(MobDamage.source(level(), getAttackType(), this, this), damage);
+		net.minecraft.world.damagesource.DamageSource source = MobDamage.source(level(), getAttackType(), this, this);
+		net.minecraft.server.level.ServerLevel server = level() instanceof net.minecraft.server.level.ServerLevel s ? s : null;
+		if (target instanceof LivingEntity && server != null)
+			damage = net.minecraft.world.item.enchantment.EnchantmentHelper.modifyDamage(server, getMainHandItem(), target, source, damage);
+		boolean hit = target.hurt(source, damage);
 		if (hit)
 		{
 			swing(InteractionHand.MAIN_HAND);
 			int knockback = getAttack() == ATTACK_GORE ? (getSpecies() == MinotaurBreed.NETHER ? 4 : 2) : 0;
-			knockback += net.minecraft.world.item.enchantment.EnchantmentHelper.getKnockbackBonus(this);
+			if (server != null)
+				knockback += (int) net.minecraft.world.item.enchantment.EnchantmentHelper.modifyKnockback(server, getMainHandItem(), target, source, 0F);
 			if (knockback > 0)
 			{
 				float yaw = getYRot() * Mth.DEG_TO_RAD;
 				target.push(-Mth.sin(yaw) * knockback * 0.5F, 0.1D, Mth.cos(yaw) * knockback * 0.5F);
 				setDeltaMovement(getDeltaMovement().multiply(0.6D, 1D, 0.6D));
 			}
-			int fire = net.minecraft.world.item.enchantment.EnchantmentHelper.getFireAspect(this);
-			if (fire > 0)
-				target.setSecondsOnFire(fire * 4);
-			doEnchantDamageEffects(this, target);
+			// Fire Aspect and the other post-attack enchantments (1.21 enchantment effects)
+			if (server != null)
+				net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(server, target, source);
 			setLastHurtMob(target);
 		}
 		return hit;
@@ -561,9 +562,10 @@ public class MinotaurEntity extends Monster {
 	// ------------------------------------------------------------------ drops and sounds
 
 	@Override
-	protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)
+	protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, boolean recentlyHit)
 	{
-		super.dropCustomDeathLoot(source, looting, recentlyHit);
+		super.dropCustomDeathLoot(serverLevel, source, recentlyHit);
+		int looting = minefantasy.mfr.util.Enchants.looting(source);
 		int tier = getTier();
 		int sacks = tier > 2 ? 1 : 2 + tier;
 		int count = sacks == 1 ? 1 : random.nextInt(looting + sacks + 1);

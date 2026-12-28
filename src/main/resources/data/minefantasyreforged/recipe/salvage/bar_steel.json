@@ -1,0 +1,25 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "steel"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:coal_dust"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "pig_iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -26,9 +26,10 @@ import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * MineFantasy gear for vanilla monsters (1.12.2 MonsterUpgrader, audit MFR-011): forged iron weapons for zombies,
@@ -38,7 +39,7 @@ import net.minecraftforge.fml.common.Mod;
  * Runs when a mob first joins the world (not when it's loaded back from disk), after vanilla has equipped it, so a
  * zombie's iron sword can be swapped for a forged one as in 1.12.2.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class MobUpgrader {
 
 	/** Knights and brutes drop a loot sack: 0 common, 1 valuable, 2 exquisite (1.12.2 MF_LootDrop) */
@@ -164,7 +165,7 @@ public final class MobUpgrader {
 			mob.setItemSlot(slot, stack);
 	}
 
-	private static void setBase(Mob mob, net.minecraft.world.entity.ai.attributes.Attribute attribute, double value)
+	private static void setBase(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value)
 	{
 		AttributeInstance instance = mob.getAttribute(attribute);
 		if (instance != null)

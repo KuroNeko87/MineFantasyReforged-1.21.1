@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -16,7 +16,6 @@ import minefantasy.mfr.tool.ToolHelper;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
@@ -34,10 +33,11 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -49,7 +49,7 @@ import java.util.List;
  * sacks from zombie knights and brutes, no arrows from sword skeletons, and the optional hunting rules (knife kills
  * only, one meat each).
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class MobDrops {
 
 	/** Set on an animal whose killing blow came from a knife (1.12.2 hunterKill) */
@@ -74,7 +74,7 @@ public final class MobDrops {
 		LivingEntity dropper = event.getEntity();
 		if (dropper.level().isClientSide)
 			return;
-		int looting = event.getLootingLevel();
+		int looting = minefantasy.mfr.util.Enchants.looting(event.getSource());
 		var random = dropper.getRandom();
 		dropBook(event, dropper);
 		if (dropper instanceof Chicken)
@@ -85,7 +85,7 @@ public final class MobDrops {
 			Item sack = id == 0 ? MFRItems.LOOT_SACK_COMMON.get() : id == 1 ? MFRItems.LOOT_SACK_VALUABLE.get() : MFRItems.LOOT_SACK_EXQUISITE.get();
 			drop(event, new ItemStack(sack));
 		}
-		if (dropper instanceof AgeableMob && dropper.getMobType() != MobType.UNDEAD && random.nextFloat() * (1 + looting) < 0.05F)
+		if (dropper instanceof AgeableMob && !dropper.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD) && random.nextFloat() * (1 + looting) < 0.05F)
 			drop(event, new ItemStack(MFRItems.GUTS.get()));
 		boolean hunted = dropper.getPersistentData().contains(HUNTER_KILL_TAG);
 		if (isGame(dropper))
@@ -116,7 +116,7 @@ public final class MobDrops {
 
 	private static void meat(LivingDropsEvent event, LivingEntity dropper, Item meat)
 	{
-		int looting = event.getLootingLevel();
+		int looting = minefantasy.mfr.util.Enchants.looting(event.getSource());
 		int count = MFRConfig.LESS_HUNT.get() ? 1 + dropper.getRandom().nextInt(looting + 1) : dropper.getRandom().nextInt(3 + looting);
 		if (count > 0)
 			drop(event, new ItemStack(meat, count));
@@ -130,13 +130,13 @@ public final class MobDrops {
 		for (Iterator<ItemEntity> it = event.getDrops().iterator(); it.hasNext(); )
 		{
 			ItemStack drop = it.next().getItem();
-			if (!drop.isEdible())
+			if (drop.getFoodProperties(null) == null)
 				continue;
 			it.remove();
 			if (seen.contains(drop.getItem()))
 				continue;
 			seen.add(drop.getItem());
-			int count = event.getLootingLevel() > 0 ? dropper.getRandom().nextInt(event.getLootingLevel() + 1) : 1;
+			int count = minefantasy.mfr.util.Enchants.looting(event.getSource()) > 0 ? dropper.getRandom().nextInt(minefantasy.mfr.util.Enchants.looting(event.getSource()) + 1) : 1;
 			if (count > 0)
 				meats.add(drop.copyWithCount(count));
 		}

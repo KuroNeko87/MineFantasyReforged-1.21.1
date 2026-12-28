@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - verification harness (development only, never released)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - verification harness (development only, never released)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -112,7 +112,7 @@ final class HarnessPonder {
 	private static List<String> checkSchematic(ResourceLocation id)
 	{
 		List<String> problems = new ArrayList<>();
-		ResourceLocation file = new ResourceLocation(id.getNamespace(), "ponder/" + id.getPath() + ".nbt");
+		ResourceLocation file = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "ponder/" + id.getPath() + ".nbt");
 		Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
 		if (resource.isEmpty())
 			return List.of(id + ": schematic " + file + " missing");

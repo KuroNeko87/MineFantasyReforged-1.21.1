@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -15,37 +15,23 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /** Attaches, keeps and syncs {@link PlayerData} (1.12.2 PlayerData event handlers + PlayerTickHandler.onPlayerEnterWorld) */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class PlayerDataEvents {
 
 	private PlayerDataEvents() {}
-
-	@SubscribeEvent
-	public static void attach(AttachCapabilitiesEvent<Entity> event)
-	{
-		if (event.getObject() instanceof Player)
-		{
-			PlayerData.Provider provider = new PlayerData.Provider();
-			event.addCapability(PlayerData.ID, provider);
-			event.addListener(provider::invalidate);
-		}
-	}
 
 	/** Everything persists through death and dimension changes (1.12.2 Persistence.ALWAYS) */
 	@SubscribeEvent
 	public static void clone(PlayerEvent.Clone event)
 	{
 		Player original = event.getOriginal();
-		original.reviveCaps();
-		PlayerData.get(event.getEntity()).copyFrom(PlayerData.get(original));
-		original.invalidateCaps();
+		// PlayerData: an attachment, copied by NeoForge (copyOnDeath; every clone that isn't a death)
 		// fat, eat delay and repeated foods persist always; stamina only through dimension changes (1.12.2
 		// IStoredVariable persistence; audit MFR-009)
 		copyTag(original, event.getEntity(), minefantasy.mfr.food.FoodData.TAG);
@@ -87,11 +73,5 @@ public final class PlayerDataEvents {
 	{
 		if (event.getEntity() instanceof ServerPlayer player)
 			MFRNetwork.syncPlayerData(player);
-	}
-
-	/** Mod bus */
-	public static void registerCapabilities(RegisterCapabilitiesEvent event)
-	{
-		event.register(PlayerData.class);
 	}
 }

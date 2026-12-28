@@ -1,0 +1,38 @@
+{
+  "type": "minefantasyreforged:alloy",
+  "ratio": [
+    {
+      "ingredient": {
+        "item": "minefantasyreforged:mythic_ore"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "minefantasyreforged:bar",
+        "components": {
+          "minefantasyreforged:materials": {
+            "main_material": "gold"
+          }
+        }
+      },
+      "count": 2
+    }
+  ],
+  "repeat": 3,
+  "crucible_tier": 2,
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "count": 2,
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "adamantium"
+      }
+    }
+  },
+  "research": "smelt_adamantium",
+  "skill": "artisanry",
+  "skill_xp": 4,
+  "vanilla_xp": 0.9
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,16 +7,22 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.material.MaterialHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -39,11 +45,16 @@ public class CarpenterRecipe extends GridRecipe {
 	private final ResourceLocation sound;
 	private final boolean timber;
 
-	public CarpenterRecipe(ResourceLocation id, Common common, ResourceLocation sound, boolean timber)
+	public CarpenterRecipe(Common common, ResourceLocation sound, boolean timber)
 	{
-		super(id, common);
+		super(common);
 		this.sound = sound;
 		this.timber = timber;
+	}
+
+	public boolean isTimber()
+	{
+		return timber;
 	}
 
 	public ResourceLocation getSoundId()
@@ -98,27 +109,27 @@ public class CarpenterRecipe extends GridRecipe {
 
 	public static class Serializer implements RecipeSerializer<CarpenterRecipe> {
 
+		private static final MapCodec<CarpenterRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Common.mapCodec("carpenter_tier").forGetter(GridRecipe::common),
+				ResourceLocation.CODEC.optionalFieldOf("sound", ResourceLocation.withDefaultNamespace("block.wood.hit")).forGetter(CarpenterRecipe::getSoundId),
+				Codec.STRING.optionalFieldOf("dynamic", "").forGetter(recipe -> recipe.timber ? "timber" : "")
+		).apply(instance, (common, sound, dynamic) -> new CarpenterRecipe(common, sound, "timber".equals(dynamic))));
+		private static final StreamCodec<RegistryFriendlyByteBuf, CarpenterRecipe> STREAM_CODEC = StreamCodec.composite(
+				Common.STREAM_CODEC, GridRecipe::common,
+				ResourceLocation.STREAM_CODEC, CarpenterRecipe::getSoundId,
+				ByteBufCodecs.BOOL, CarpenterRecipe::isTimber,
+				CarpenterRecipe::new);
+
 		@Override
-		public CarpenterRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<CarpenterRecipe> codec()
 		{
-			return new CarpenterRecipe(id, Common.fromJson(id, json, "carpenter_tier"),
-					new ResourceLocation(GsonHelper.getAsString(json, "sound", "minecraft:block.wood.hit")),
-					"timber".equals(GsonHelper.getAsString(json, "dynamic", "")));
+			return CODEC;
 		}
 
 		@Override
-		public CarpenterRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, CarpenterRecipe> streamCodec()
 		{
-			Common common = Common.fromNetwork(buffer);
-			return new CarpenterRecipe(id, common, buffer.readResourceLocation(), buffer.readBoolean());
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, CarpenterRecipe recipe)
-		{
-			recipe.writeCommon(buffer);
-			buffer.writeResourceLocation(recipe.sound);
-			buffer.writeBoolean(recipe.timber);
+			return STREAM_CODEC;
 		}
 	}
 }

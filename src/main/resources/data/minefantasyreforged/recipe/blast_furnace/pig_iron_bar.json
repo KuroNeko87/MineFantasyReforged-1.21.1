@@ -1,0 +1,18 @@
+{
+  "type": "minefantasyreforged:blast_furnace",
+  "ingredient": {
+    "item": "minefantasyreforged:prepared_iron"
+  },
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "pig_iron"
+      }
+    }
+  },
+  "research": "smelt_pig_iron",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.4
+}

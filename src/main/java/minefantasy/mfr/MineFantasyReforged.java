@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,9 +22,8 @@ import minefantasy.mfr.knowledge.PlayerDataEvents;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.network.MFRNetwork;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,15 +33,15 @@ public class MineFantasyReforged {
 	public static final String MOD_ID = "minefantasyreforged";
 	public static final Logger LOG = LoggerFactory.getLogger("MineFantasyReforged");
 
-	public MineFantasyReforged()
+	public MineFantasyReforged(IEventBus modBus, net.neoforged.fml.ModContainer container)
 	{
-		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-
-		MFRConfig.register();
+		MFRConfig.register(container);
 		// Custom materials are data (JSON) but have to be known before items exist: same as 1.12.2 preInit
 		CustomMaterialRegistry.load();
 		KnowledgeRegistry.load();
 
+		minefantasy.mfr.init.MFRComponents.COMPONENTS.register(modBus);
+		minefantasy.mfr.armour.MFRArmourMaterials.ARMOR_MATERIALS.register(modBus);
 		MFRBlocks.BLOCKS.register(modBus);
 		MFRItems.ITEMS.register(modBus);
 		MFRTabs.TABS.register(modBus);
@@ -52,21 +51,24 @@ public class MineFantasyReforged {
 		MFRBlockEntities.BLOCK_ENTITIES.register(modBus);
 		MFRMenus.MENUS.register(modBus);
 		MFREntities.ENTITIES.register(modBus);
-		modBus.addListener(PlayerDataEvents::registerCapabilities);
-		modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+		minefantasy.mfr.knowledge.PlayerData.ATTACHMENTS.register(modBus);
+		minefantasy.mfr.advancement.MFRTriggers.TRIGGERS.register(modBus);
+		modBus.addListener(MFRBlockEntities::registerCapabilities);
+		modBus.addListener(MFRNetwork::register);
+		modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
 				event.enqueueWork(() -> {
 					minefantasy.mfr.archery.ArcheryDispensers.register();
 					minefantasy.mfr.bomb.BombDispensers.register();
-					minefantasy.mfr.advancement.MFRTriggers.register();
-					if (minefantasy.mfr.config.MFRConfig.get(minefantasy.mfr.config.MFRConfig.WEAK_VANILLA_ITEMS))
-						minefantasy.mfr.item.WeakVanillaItems.apply();
 				}));
-		MFRNetwork.register();
+		modBus.addListener((net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) -> {
+			if (minefantasy.mfr.config.MFRConfig.get(minefantasy.mfr.config.MFRConfig.WEAK_VANILLA_ITEMS))
+				minefantasy.mfr.item.WeakVanillaItems.apply(event);
+		});
 
 	}
 
 	public static ResourceLocation id(String path)
 	{
-		return new ResourceLocation(MOD_ID, path);
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 }

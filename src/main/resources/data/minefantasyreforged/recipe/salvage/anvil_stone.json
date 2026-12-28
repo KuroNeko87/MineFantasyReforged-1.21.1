@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:anvil_stone"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stone",
+      "count": 6
+    }
+  ]
+}

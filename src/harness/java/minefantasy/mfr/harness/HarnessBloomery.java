@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - verification harness (development only, never released)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - verification harness (development only, never released)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -15,8 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,7 +75,7 @@ final class HarnessBloomery {
 			bloomery.getInventory().setStackInSlot(BloomeryBlockEntity.CARBON, new ItemStack(Items.COAL));
 		}
 		level.setBlockAndUpdate(covered.above(), Blocks.STONE.defaultBlockState());
-		MinecraftForge.EVENT_BUS.addListener(HarnessBloomery::tick);
+		NeoForge.EVENT_BUS.addListener(HarnessBloomery::tick);
 		HarnessLog.info("server bloomery probe at " + base.toShortString() + " (open, covered, covered while burning)");
 	}
 

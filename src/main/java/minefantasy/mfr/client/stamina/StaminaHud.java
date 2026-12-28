@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -17,20 +17,21 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * The stamina bar, by default in the bottom-right corner; it flashes when something needs more than you have, and
  * shows the numbers while the inventory is open (1.12.2 MineFantasyHUD.renderStaminaBar)
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public final class StaminaHud implements IGuiOverlay {
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+public final class StaminaHud implements LayeredDraw.Layer {
 
 	private static final ResourceLocation TEXTURE = MineFantasyReforged.id("textures/gui/hud_overlay.png");
 	private static final int WIDTH = 81;
@@ -38,14 +39,17 @@ public final class StaminaHud implements IGuiOverlay {
 	private StaminaHud() {}
 
 	@SubscribeEvent
-	public static void register(RegisterGuiOverlaysEvent event)
+	public static void register(RegisterGuiLayersEvent event)
 	{
-		event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "stamina_bar", new StaminaHud());
+		event.registerAbove(VanillaGuiLayers.HOTBAR, minefantasy.mfr.MineFantasyReforged.id("stamina_bar"), new StaminaHud());
 	}
 
 	@Override
-	public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height)
+	public void render(GuiGraphics graphics, DeltaTracker delta)
 	{
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		float partialTick = delta.getGameTimeDeltaPartialTick(false);
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.options.hideGui || !Stamina.affects(player) || minefantasy.mfr.cogwork.PowerArmour.isWearing(player))

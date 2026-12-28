@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.item;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.CustomMaterialType;
@@ -50,15 +51,16 @@ public class TroughItem extends MFRBlockItem implements IMaterialItem {
 	public Component getName(ItemStack stack)
 	{
 		CustomMaterial wood = MaterialHelper.getMain(stack);
-		return Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(
-				wood != CustomMaterialRegistry.NONE ? wood : CustomMaterialRegistry.getMaterial("scrap_wood")));
+		return MFRRarity.styleName(stack, Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(
+				wood != CustomMaterialRegistry.NONE ? wood : CustomMaterialRegistry.getMaterial("scrap_wood"))));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
-		CompoundTag blockEntity = BlockItem.getBlockEntityData(stack);
+		super.appendHoverText(stack, context, tooltip, flag);
+		net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
+		CompoundTag blockEntity = data != null ? data.copyTag() : null;
 		if (blockEntity != null && blockEntity.getInt("fill") > 0)
 			tooltip.add(Component.translatable("block.minecraft.water").append(": " + blockEntity.getInt("fill"))
 					.withStyle(ChatFormatting.AQUA));

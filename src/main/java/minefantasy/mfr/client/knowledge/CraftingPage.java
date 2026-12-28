@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraftforge.common.crafting.IShapedRecipe;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -42,7 +41,7 @@ public class CraftingPage implements EntryPage {
 		if (Minecraft.getInstance().level == null)
 			return null;
 		for (ResourceLocation id : ids)
-			Minecraft.getInstance().level.getRecipeManager().byKey(id).ifPresent(recipes::add);
+			Minecraft.getInstance().level.getRecipeManager().byKey(id).ifPresent(holder -> recipes.add(holder.value()));
 		return recipes.isEmpty() ? null : new CraftingPage(recipes);
 	}
 
@@ -54,7 +53,7 @@ public class CraftingPage implements EntryPage {
 		graphics.drawString(screen.font(), method, x + WIDTH / 2 - screen.font().width(method) / 2, y + 175, 0, false);
 		Recipe<?> recipe = screen.cycle(recipes);
 		NonNullList<Ingredient> ingredients = recipe.getIngredients();
-		int gridWidth = recipe instanceof IShapedRecipe<?> shaped ? shaped.getRecipeWidth() : 3;
+		int gridWidth = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
 		for (int i = 0; i < ingredients.size() && i < 9; i++)
 		{
 			ItemStack[] options = ingredients.get(i).getItems();

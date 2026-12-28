@@ -1,0 +1,25 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:mine_casing_obsidian"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet"
+    },
+    {
+      "id": "minecraft:heavy_weighted_pressure_plate"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "obsidian"
+        }
+      }
+    },
+    {
+      "id": "minecraft:obsidian"
+    }
+  ]
+}

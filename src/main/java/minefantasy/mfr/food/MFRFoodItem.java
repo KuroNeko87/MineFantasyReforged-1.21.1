@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -24,7 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -71,7 +71,7 @@ public class MFRFoodItem extends MFRItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return useTime;
 	}
@@ -120,12 +120,12 @@ public class MFRFoodItem extends MFRItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
-		FoodProperties food = getFoodProperties();
+		super.appendHoverText(stack, context, tooltip, flag);
+		FoodProperties food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
 		if (food != null)
-			tooltip.add(Component.translatable("food.stat.hunger.name", food.getNutrition()).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("food.stat.hunger.name", food.nutrition()).withStyle(ChatFormatting.GRAY));
 		FoodStats stats = getStats();
 		if (stats.hasEffect() && FMLEnvironment.dist.isClient())
 		{

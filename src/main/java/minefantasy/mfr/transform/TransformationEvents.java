@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -28,11 +28,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -44,7 +45,7 @@ import java.util.UUID;
  * runs the first matching {@link TransformationRecipe}. Recipes with several steps count uses on the same block;
  * the progress shows above the hotbar.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class TransformationEvents {
 
 	private record Progress(BlockPos pos, BlockState state, int count) {}
@@ -75,7 +76,7 @@ public final class TransformationEvents {
 			return;
 		}
 		event.setCancellationResult(InteractionResult.CONSUME);
-		SoundEvent sound = recipe.getSound() != null ? ForgeRegistries.SOUND_EVENTS.getValue(recipe.getSound()) : null;
+		SoundEvent sound = recipe.getSound() != null ? BuiltInRegistries.SOUND_EVENT.get(recipe.getSound()) : null;
 		if (sound != null)
 			level.playSound(null, pos, sound, SoundSource.BLOCKS, 1F, 1F);
 		if (recipe.isProgressive())
@@ -109,7 +110,7 @@ public final class TransformationEvents {
 	private static TransformationRecipe find(Level level, Player player, Tool tool, BlockState state, BlockPos pos,
 			PlayerInteractEvent.RightClickBlock event)
 	{
-		for (TransformationRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.TRANSFORMATION.get()))
+		for (TransformationRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.TRANSFORMATION.get()))
 		{
 			if (!recipe.matches(tool, state) || !player.mayUseItemAt(pos, event.getFace() != null ? event.getFace() : Direction.UP, event.getItemStack()))
 				continue;
@@ -162,7 +163,7 @@ public final class TransformationEvents {
 			}
 		}
 		RecipeRewards.give(player, recipe.getSkill(), recipe.getSkillXp(), recipe.getVanillaXp(), 1);
-		held.hurtAndBreak(recipe.getMaxProgress(), player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		held.hurtAndBreak(recipe.getMaxProgress(), player, EquipmentSlot.MAINHAND);
 		if (!recipe.dropsOnProgress() && !recipe.isProgressive())
 			drop(level, pos, recipe.getDrop());
 		level.levelEvent(2001, pos, Block.getId(level.getBlockState(pos)));

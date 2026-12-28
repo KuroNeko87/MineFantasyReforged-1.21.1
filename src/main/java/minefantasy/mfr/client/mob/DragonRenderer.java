@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -53,7 +53,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonModel> {
 	@Override
 	protected void scale(DragonEntity dragon, PoseStack poseStack, float partialTick)
 	{
-		float scale = dragon.getScale();
+		float scale = dragon.getDragonScale();
 		poseStack.scale(scale, scale, scale);
 	}
 

@@ -7,7 +7,7 @@
     {
       "name": "amordrine",
       "materialIngredient": {
-        "tag": "forge:ingots/amordrine"
+        "tag": "c:ingots/amordrine"
       },
       "properties": {
         "tier": 5,
@@ -38,7 +38,7 @@
     {
       "name": "haderoth",
       "materialIngredient": {
-        "tag": "forge:ingots/haderoth"
+        "tag": "c:ingots/haderoth"
       },
       "properties": {
         "tier": 5,
@@ -69,7 +69,7 @@
     {
       "name": "platinum",
       "materialIngredient": {
-        "tag": "forge:ingots/platinum"
+        "tag": "c:ingots/platinum"
       },
       "properties": {
         "tier": 3,
@@ -100,7 +100,7 @@
     {
       "name": "vulcanite",
       "materialIngredient": {
-        "tag": "forge:ingots/vulcanite"
+        "tag": "c:ingots/vulcanite"
       },
       "properties": {
         "tier": 6,
@@ -131,7 +131,7 @@
     {
       "name": "ignatius",
       "materialIngredient": {
-        "tag": "forge:ingots/ignatius"
+        "tag": "c:ingots/ignatius"
       },
       "properties": {
         "tier": 2,
@@ -162,7 +162,7 @@
     {
       "name": "etherium",
       "materialIngredient": {
-        "tag": "forge:ingots/etherium"
+        "tag": "c:ingots/etherium"
       },
       "properties": {
         "tier": 8,
@@ -193,7 +193,7 @@
     {
       "name": "quicksilver",
       "materialIngredient": {
-        "tag": "forge:ingots/quicksilver"
+        "tag": "c:ingots/quicksilver"
       },
       "properties": {
         "tier": 5,
@@ -224,7 +224,7 @@
     {
       "name": "brass",
       "materialIngredient": {
-        "tag": "forge:ingots/brass"
+        "tag": "c:ingots/brass"
       },
       "properties": {
         "tier": 1,
@@ -255,7 +255,7 @@
     {
       "name": "astral_silver",
       "materialIngredient": {
-        "tag": "forge:ingots/astral_silver"
+        "tag": "c:ingots/astral_silver"
       },
       "properties": {
         "tier": 5,
@@ -286,7 +286,7 @@
     {
       "name": "hepatizon",
       "materialIngredient": {
-        "tag": "forge:ingots/hepatizon"
+        "tag": "c:ingots/hepatizon"
       },
       "properties": {
         "tier": 3,
@@ -317,7 +317,7 @@
     {
       "name": "sanguinite",
       "materialIngredient": {
-        "tag": "forge:ingots/sanguinite"
+        "tag": "c:ingots/sanguinite"
       },
       "properties": {
         "tier": 7,
@@ -348,7 +348,7 @@
     {
       "name": "eximite",
       "materialIngredient": {
-        "tag": "forge:ingots/eximite"
+        "tag": "c:ingots/eximite"
       },
       "properties": {
         "tier": 7,
@@ -379,7 +379,7 @@
     {
       "name": "desichalkos",
       "materialIngredient": {
-        "tag": "forge:ingots/desichalkos"
+        "tag": "c:ingots/desichalkos"
       },
       "properties": {
         "tier": 4,
@@ -410,7 +410,7 @@
     {
       "name": "celenegil",
       "materialIngredient": {
-        "tag": "forge:ingots/celenegil"
+        "tag": "c:ingots/celenegil"
       },
       "properties": {
         "tier": 6,
@@ -441,7 +441,7 @@
     {
       "name": "shadow_iron",
       "materialIngredient": {
-        "tag": "forge:ingots/shadow_iron"
+        "tag": "c:ingots/shadow_iron"
       },
       "properties": {
         "tier": 2,
@@ -472,7 +472,7 @@
     {
       "name": "carmot",
       "materialIngredient": {
-        "tag": "forge:ingots/carmot"
+        "tag": "c:ingots/carmot"
       },
       "properties": {
         "tier": 5,
@@ -503,7 +503,7 @@
     {
       "name": "ceruclase",
       "materialIngredient": {
-        "tag": "forge:ingots/ceruclase"
+        "tag": "c:ingots/ceruclase"
       },
       "properties": {
         "tier": 4,
@@ -534,7 +534,7 @@
     {
       "name": "deep_iron",
       "materialIngredient": {
-        "tag": "forge:ingots/deep_iron"
+        "tag": "c:ingots/deep_iron"
       },
       "properties": {
         "tier": 3,
@@ -565,7 +565,7 @@
     {
       "name": "angmallen",
       "materialIngredient": {
-        "tag": "forge:ingots/angmallen"
+        "tag": "c:ingots/angmallen"
       },
       "properties": {
         "tier": 3,
@@ -596,7 +596,7 @@
     {
       "name": "damascus_steel",
       "materialIngredient": {
-        "tag": "forge:ingots/damascus_steel"
+        "tag": "c:ingots/damascus_steel"
       },
       "properties": {
         "tier": 4,
@@ -627,7 +627,7 @@
     {
       "name": "prometheum",
       "materialIngredient": {
-        "tag": "forge:ingots/prometheum"
+        "tag": "c:ingots/prometheum"
       },
       "properties": {
         "tier": 2,
@@ -658,7 +658,7 @@
     {
       "name": "adamantine",
       "materialIngredient": {
-        "tag": "forge:ingots/adamantine"
+        "tag": "c:ingots/adamantine"
       },
       "properties": {
         "tier": 7,
@@ -689,7 +689,7 @@
     {
       "name": "tartarite",
       "materialIngredient": {
-        "tag": "forge:ingots/tartarite"
+        "tag": "c:ingots/tartarite"
       },
       "properties": {
         "tier": 8,
@@ -720,7 +720,7 @@
     {
       "name": "electrum",
       "materialIngredient": {
-        "tag": "forge:ingots/electrum"
+        "tag": "c:ingots/electrum"
       },
       "properties": {
         "tier": 2,
@@ -751,7 +751,7 @@
     {
       "name": "atlarus",
       "materialIngredient": {
-        "tag": "forge:ingots/atlarus"
+        "tag": "c:ingots/atlarus"
       },
       "properties": {
         "tier": 7,
@@ -782,7 +782,7 @@
     {
       "name": "vyroxeres",
       "materialIngredient": {
-        "tag": "forge:ingots/vyroxeres"
+        "tag": "c:ingots/vyroxeres"
       },
       "properties": {
         "tier": 4,
@@ -813,7 +813,7 @@
     {
       "name": "oureclase",
       "materialIngredient": {
-        "tag": "forge:ingots/oureclase"
+        "tag": "c:ingots/oureclase"
       },
       "properties": {
         "tier": 3,
@@ -844,7 +844,7 @@
     {
       "name": "inolashite",
       "materialIngredient": {
-        "tag": "forge:ingots/inolashite"
+        "tag": "c:ingots/inolashite"
       },
       "properties": {
         "tier": 5,
@@ -875,7 +875,7 @@
     {
       "name": "orichalcum",
       "materialIngredient": {
-        "tag": "forge:ingots/orichalcum"
+        "tag": "c:ingots/orichalcum"
       },
       "properties": {
         "tier": 6,
@@ -906,7 +906,7 @@
     {
       "name": "midasium",
       "materialIngredient": {
-        "tag": "forge:ingots/midasium"
+        "tag": "c:ingots/midasium"
       },
       "properties": {
         "tier": 4,
@@ -937,7 +937,7 @@
     {
       "name": "shadow_steel",
       "materialIngredient": {
-        "tag": "forge:ingots/shadow_steel"
+        "tag": "c:ingots/shadow_steel"
       },
       "properties": {
         "tier": 3,
@@ -968,7 +968,7 @@
     {
       "name": "krik",
       "materialIngredient": {
-        "tag": "forge:ingots/krik"
+        "tag": "c:ingots/krik"
       },
       "properties": {
         "tier": 4,
@@ -999,7 +999,7 @@
     {
       "name": "kalendrite",
       "materialIngredient": {
-        "tag": "forge:ingots/kalendrite"
+        "tag": "c:ingots/kalendrite"
       },
       "properties": {
         "tier": 5,

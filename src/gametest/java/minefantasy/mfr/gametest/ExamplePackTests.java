@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -26,12 +26,12 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -59,7 +59,7 @@ public final class ExamplePackTests {
 
 		ResourceLocation id(String folder)
 		{
-			return new ResourceLocation(namespace, path.substring(folder.length() + 1, path.length() - ".json".length()));
+			return ResourceLocation.fromNamespaceAndPath(namespace, path.substring(folder.length() + 1, path.length() - ".json".length()));
 		}
 
 		boolean conditionsOnly()
@@ -127,7 +127,7 @@ public final class ExamplePackTests {
 			}
 			try
 			{
-				RecipeSerializer<?> serializer = ForgeRegistries.RECIPE_SERIALIZERS.getValue(new ResourceLocation(file.json().get("type").getAsString()));
+				RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(ResourceLocation.parse(file.json().get("type").getAsString()));
 				if (serializer == null)
 				{
 					problems.add(id + ": unknown recipe type " + file.json().get("type"));
@@ -180,7 +180,7 @@ public final class ExamplePackTests {
 				for (JsonElement v : file.json().getAsJsonArray("values"))
 				{
 					String value = v.getAsString();
-					if (!value.startsWith("#") && !ForgeRegistries.ITEMS.containsKey(new ResourceLocation(value)))
+					if (!value.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(value)))
 						problems.add(file.namespace() + ":" + file.path() + ": tag value " + value + " is not an item");
 				}
 				continue;
@@ -190,7 +190,7 @@ public final class ExamplePackTests {
 			String kind = file.path().substring(prefix.length(), file.path().indexOf('/', prefix.length()));
 			ResourceLocation id = file.id(prefix + kind);
 			if (file.namespace().equals(MineFantasyReforged.MOD_ID)
-					&& resources.getResource(new ResourceLocation(file.namespace(), file.path())).isEmpty())
+					&& resources.getResource(ResourceLocation.fromNamespaceAndPath(file.namespace(), file.path())).isEmpty())
 				problems.add(file.namespace() + ":" + file.path() + ": overrides or disables a built-in file that doesn't exist");
 			files++;
 			if (!conditionsMet(file.json()))

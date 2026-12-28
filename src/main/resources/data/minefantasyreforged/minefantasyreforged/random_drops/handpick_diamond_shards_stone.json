@@ -1,8 +1,8 @@
 {
   "tool": "handpick",
-  "block": "#forge:stone",
+  "block": "#c:stones",
   "drop": {
-    "item": "minefantasyreforged:diamond_shards"
+    "id": "minefantasyreforged:diamond_shards"
   },
   "chance": 0.2,
   "harvest_level": 2,

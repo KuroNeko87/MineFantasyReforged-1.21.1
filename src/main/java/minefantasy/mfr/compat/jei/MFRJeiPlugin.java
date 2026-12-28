@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -28,7 +28,8 @@ import minefantasy.mfr.recipe.GridRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -47,7 +48,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -95,12 +96,20 @@ public class MFRJeiPlugin implements IModPlugin {
 	{
 		if (!active())
 			return;
-		IIngredientSubtypeInterpreter<ItemStack> byMaterial = (stack, context) -> {
-			String main = MaterialHelper.getMain(stack).getName();
-			String haft = MaterialHelper.getHaft(stack).getName();
-			return main + "/" + haft;
+		ISubtypeInterpreter<ItemStack> byMaterial = new ISubtypeInterpreter<>() {
+			@Override
+			public Object getSubtypeData(ItemStack stack, UidContext context)
+			{
+				return getLegacyStringSubtypeInfo(stack, context);
+			}
+
+			@Override
+			public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context)
+			{
+				return MaterialHelper.getMain(stack).getName() + "/" + MaterialHelper.getHaft(stack).getName();
+			}
 		};
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 			if (item instanceof IMaterialItem && new ItemStack(item).isStackable() && !(item instanceof net.minecraft.world.item.BlockItem))
 				registration.registerSubtypeInterpreter(item, byMaterial);
 	}
@@ -139,19 +148,19 @@ public class MFRJeiPlugin implements IModPlugin {
 		if (!active() || Minecraft.getInstance().level == null)
 			return;
 		RecipeManager recipes = Minecraft.getInstance().level.getRecipeManager();
-		registration.addRecipes(MFRJeiTypes.ANVIL, recipes.getAllRecipesFor(MFRRecipes.ANVIL.get()));
-		registration.addRecipes(MFRJeiTypes.SPECIAL, recipes.getAllRecipesFor(MFRRecipes.SPECIAL.get()));
-		registration.addRecipes(MFRJeiTypes.CARPENTER, recipes.getAllRecipesFor(MFRRecipes.CARPENTER.get()));
-		registration.addRecipes(MFRJeiTypes.KITCHEN_BENCH, recipes.getAllRecipesFor(MFRRecipes.KITCHEN_BENCH.get()));
-		registration.addRecipes(MFRJeiTypes.BLOOMERY, recipes.getAllRecipesFor(MFRRecipes.BLOOMERY.get()));
-		registration.addRecipes(MFRJeiTypes.ALLOY, recipes.getAllRecipesFor(MFRRecipes.ALLOY.get()));
-		registration.addRecipes(MFRJeiTypes.BIG_FURNACE, recipes.getAllRecipesFor(MFRRecipes.BIG_FURNACE.get()));
-		registration.addRecipes(MFRJeiTypes.BLAST_FURNACE, recipes.getAllRecipesFor(MFRRecipes.BLAST_FURNACE.get()));
-		registration.addRecipes(MFRJeiTypes.ROAST, recipes.getAllRecipesFor(MFRRecipes.ROAST.get()));
-		registration.addRecipes(MFRJeiTypes.QUERN, recipes.getAllRecipesFor(MFRRecipes.QUERN.get()));
-		registration.addRecipes(MFRJeiTypes.TANNER, recipes.getAllRecipesFor(MFRRecipes.TANNER.get()));
-		registration.addRecipes(MFRJeiTypes.SALVAGE, recipes.getAllRecipesFor(MFRRecipes.SALVAGE.get()));
-		registration.addRecipes(MFRJeiTypes.TRANSFORMATION, recipes.getAllRecipesFor(MFRRecipes.TRANSFORMATION.get()));
+		registration.addRecipes(MFRJeiTypes.ANVIL, MFRRecipes.all(recipes, MFRRecipes.ANVIL.get()));
+		registration.addRecipes(MFRJeiTypes.SPECIAL, MFRRecipes.all(recipes, MFRRecipes.SPECIAL.get()));
+		registration.addRecipes(MFRJeiTypes.CARPENTER, MFRRecipes.all(recipes, MFRRecipes.CARPENTER.get()));
+		registration.addRecipes(MFRJeiTypes.KITCHEN_BENCH, MFRRecipes.all(recipes, MFRRecipes.KITCHEN_BENCH.get()));
+		registration.addRecipes(MFRJeiTypes.BLOOMERY, MFRRecipes.all(recipes, MFRRecipes.BLOOMERY.get()));
+		registration.addRecipes(MFRJeiTypes.ALLOY, MFRRecipes.all(recipes, MFRRecipes.ALLOY.get()));
+		registration.addRecipes(MFRJeiTypes.BIG_FURNACE, MFRRecipes.all(recipes, MFRRecipes.BIG_FURNACE.get()));
+		registration.addRecipes(MFRJeiTypes.BLAST_FURNACE, MFRRecipes.all(recipes, MFRRecipes.BLAST_FURNACE.get()));
+		registration.addRecipes(MFRJeiTypes.ROAST, MFRRecipes.all(recipes, MFRRecipes.ROAST.get()));
+		registration.addRecipes(MFRJeiTypes.QUERN, MFRRecipes.all(recipes, MFRRecipes.QUERN.get()));
+		registration.addRecipes(MFRJeiTypes.TANNER, MFRRecipes.all(recipes, MFRRecipes.TANNER.get()));
+		registration.addRecipes(MFRJeiTypes.SALVAGE, MFRRecipes.all(recipes, MFRRecipes.SALVAGE.get()));
+		registration.addRecipes(MFRJeiTypes.TRANSFORMATION, MFRRecipes.all(recipes, MFRRecipes.TRANSFORMATION.get()));
 		// smithing data may arrive after JEI starts; whatever is here now goes in, the rest in onSmithingData
 		SHOWN_HEATABLES.clear();
 		SHOWN_HEATABLES.addAll(SmithingData.getHeatables());
@@ -274,19 +283,19 @@ public class MFRJeiPlugin implements IModPlugin {
 		boolean hide = CompatConfig.JEI_HIDE_LOCKED.get();
 		RecipeManager recipes = Minecraft.getInstance().level.getRecipeManager();
 		IRecipeManager manager = runtime.getRecipeManager();
-		update(manager, hide, MFRJeiTypes.ANVIL, recipes.getAllRecipesFor(MFRRecipes.ANVIL.get()), GridRecipe::getResearch);
-		update(manager, hide, MFRJeiTypes.CARPENTER, recipes.getAllRecipesFor(MFRRecipes.CARPENTER.get()), GridRecipe::getResearch);
-		update(manager, hide, MFRJeiTypes.KITCHEN_BENCH, recipes.getAllRecipesFor(MFRRecipes.KITCHEN_BENCH.get()), GridRecipe::getResearch);
-		update(manager, hide, MFRJeiTypes.SPECIAL, recipes.getAllRecipesFor(MFRRecipes.SPECIAL.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.BLOOMERY, recipes.getAllRecipesFor(MFRRecipes.BLOOMERY.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.ALLOY, recipes.getAllRecipesFor(MFRRecipes.ALLOY.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.BIG_FURNACE, recipes.getAllRecipesFor(MFRRecipes.BIG_FURNACE.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.BLAST_FURNACE, recipes.getAllRecipesFor(MFRRecipes.BLAST_FURNACE.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.ROAST, recipes.getAllRecipesFor(MFRRecipes.ROAST.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.QUERN, recipes.getAllRecipesFor(MFRRecipes.QUERN.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.TANNER, recipes.getAllRecipesFor(MFRRecipes.TANNER.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.SALVAGE, recipes.getAllRecipesFor(MFRRecipes.SALVAGE.get()), r -> r.getResearch());
-		update(manager, hide, MFRJeiTypes.TRANSFORMATION, recipes.getAllRecipesFor(MFRRecipes.TRANSFORMATION.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.ANVIL, MFRRecipes.all(recipes, MFRRecipes.ANVIL.get()), GridRecipe::getResearch);
+		update(manager, hide, MFRJeiTypes.CARPENTER, MFRRecipes.all(recipes, MFRRecipes.CARPENTER.get()), GridRecipe::getResearch);
+		update(manager, hide, MFRJeiTypes.KITCHEN_BENCH, MFRRecipes.all(recipes, MFRRecipes.KITCHEN_BENCH.get()), GridRecipe::getResearch);
+		update(manager, hide, MFRJeiTypes.SPECIAL, MFRRecipes.all(recipes, MFRRecipes.SPECIAL.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.BLOOMERY, MFRRecipes.all(recipes, MFRRecipes.BLOOMERY.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.ALLOY, MFRRecipes.all(recipes, MFRRecipes.ALLOY.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.BIG_FURNACE, MFRRecipes.all(recipes, MFRRecipes.BIG_FURNACE.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.BLAST_FURNACE, MFRRecipes.all(recipes, MFRRecipes.BLAST_FURNACE.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.ROAST, MFRRecipes.all(recipes, MFRRecipes.ROAST.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.QUERN, MFRRecipes.all(recipes, MFRRecipes.QUERN.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.TANNER, MFRRecipes.all(recipes, MFRRecipes.TANNER.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.SALVAGE, MFRRecipes.all(recipes, MFRRecipes.SALVAGE.get()), r -> r.getResearch());
+		update(manager, hide, MFRJeiTypes.TRANSFORMATION, MFRRecipes.all(recipes, MFRRecipes.TRANSFORMATION.get()), r -> r.getResearch());
 	}
 
 	private static <R extends Recipe<?>> void update(IRecipeManager manager, boolean hide, RecipeType<R> type, List<R> all,

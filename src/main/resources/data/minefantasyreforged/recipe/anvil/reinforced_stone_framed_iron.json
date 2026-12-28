@@ -1,0 +1,33 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " M ",
+    "MRM",
+    " M "
+  ],
+  "key": {
+    "R": {
+      "item": "minefantasyreforged:reinforced_stone"
+    },
+    "M": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:reinforced_stone_framed_iron"
+  },
+  "tool": "hammer",
+  "tool_tier": 1,
+  "anvil_tier": 1,
+  "time": 12,
+  "hot_output": false,
+  "research": "decorated_stone",
+  "skill": "construction",
+  "vanilla_xp": 0.2
+}

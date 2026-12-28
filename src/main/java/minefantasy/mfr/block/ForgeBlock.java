@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.ForgeBlockEntity;
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.heating.HeatingEvents;
@@ -45,7 +49,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -59,6 +62,14 @@ import java.util.Map;
  * forge, unless something sits on it. A lit forge burns players without blacksmith attire.
  */
 public class ForgeBlock extends BaseEntityBlock {
+
+	public static final MapCodec<ForgeBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.INT.fieldOf("tier").forGetter(block -> block.tier)).apply(instance, ForgeBlock::new));
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final BooleanProperty UNDER = BooleanProperty.create("under");
@@ -152,8 +163,13 @@ public class ForgeBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof ForgeBlockEntity forge))
 			return InteractionResult.PASS;
@@ -162,7 +178,7 @@ public class ForgeBlock extends BaseEntityBlock {
 		ItemStack held = player.getMainHandItem();
 		if (forge.isLit() && !HeatingEvents.isProtected(player) && !player.isCreative())
 		{
-			player.setSecondsOnFire(5);
+			player.igniteForSeconds(5);
 			player.hurt(player.damageSources().onFire(), player.isInWaterOrRain() ? 3 : 1);
 			player.displayClientMessage(Component.translatable("info.noHeatProtection.message"), true);
 		}
@@ -203,7 +219,7 @@ public class ForgeBlock extends BaseEntityBlock {
 			}
 		}
 		if (!forge.hasBlockAbove() && player instanceof ServerPlayer serverPlayer)
-			NetworkHooks.openScreen(serverPlayer, forge, pos);
+			serverPlayer.openMenu(forge, pos);
 		return InteractionResult.CONSUME;
 	}
 

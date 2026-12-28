@@ -1,0 +1,43 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " G ",
+    "SLS",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "gold"
+        }
+      }
+    },
+    "S": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "silver"
+        }
+      }
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:ornate_items"
+  },
+  "tool": "hammer",
+  "tool_tier": 2,
+  "anvil_tier": 2,
+  "time": 60,
+  "hot_output": true,
+  "research": "craft_ornate",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.7
+}

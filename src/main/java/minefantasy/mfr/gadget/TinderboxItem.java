@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -76,7 +76,7 @@ public class TinderboxItem extends MFRItem {
 			if (charge)
 				held.shrink(1);
 			else
-				held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+				held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
 		}
 		return Result.LIT;
 	}

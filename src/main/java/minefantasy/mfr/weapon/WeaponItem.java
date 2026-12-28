@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,10 @@
 
 package minefantasy.mfr.weapon;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MFRRarity;
@@ -33,22 +35,22 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 import javax.annotation.Nullable;
 import java.text.DecimalFormat;
 import java.util.List;
-import java.util.UUID;
+import net.minecraft.resources.ResourceLocation;
 import java.util.function.Consumer;
 
 /**
  * An MFR melee weapon (1.12.2 ItemWeaponMFR): damage from its type, design and material, held right-click to parry,
  * longer reach for polearms and heavy weapons. Combat effects live in {@link CombatEvents}.
  */
-public class WeaponItem extends SwordItem implements IMaterialItem {
+public class WeaponItem extends SwordItem implements IMaterialItem, RarityItem {
 
-	private static final UUID REACH_UUID = UUID.fromString("a3e5fd8b-5f7b-4bf3-9c1e-5b8c5f0d6a11");
+	private static final ResourceLocation REACH_ID = minefantasy.mfr.MineFantasyReforged.id("weapon_reach");
 	private static final DecimalFormat FORMAT = new DecimalFormat("#.#");
 
 	private final WeaponType type;
@@ -62,7 +64,7 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	 */
 	public WeaponItem(Properties properties, WeaponType type, WeaponDesign design, float weight, MFRRarity rarity)
 	{
-		super(tier(design), 0, type.stats().speed, properties.durability((int) (tier(design).getUses() * type.stats().durability)));
+		super(tier(design), properties.durability((int) (tier(design).getUses() * type.stats().durability)));
 		this.type = type;
 		this.design = design;
 		this.weight = weight;
@@ -178,24 +180,17 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		if (slot != EquipmentSlot.MAINHAND)
-			return super.getAttributeModifiers(slot, stack);
-		ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getMeleeDamage(stack),
-				AttributeModifier.Operation.ADDITION));
-		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", type.stats().speed,
-				AttributeModifier.Operation.ADDITION));
+		ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getMeleeDamage(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, type.stats().speed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
 		// 1.12.2 ExtendedReach reached 4 blocks plus the weapon's bonus; the vanilla attack reach is 3
 		if (type.stats().reach > 0)
-			builder.put(ForgeMod.ENTITY_REACH.get(), new AttributeModifier(REACH_UUID, "Weapon reach", type.stats().reach + 1F,
-					AttributeModifier.Operation.ADDITION));
+			builder.add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(REACH_ID, type.stats().reach + 1F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
 		return builder.build();
 	}
 
-	@Override
 	public float getDamage()
 	{
 		return baseDamage;
@@ -214,7 +209,7 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, rarity);
 	}
@@ -238,10 +233,10 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, net.minecraftforge.common.ToolAction action)
+	public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility action)
 	{
 		// sweep and cobweb cutting as vanilla swords, but never shield blocking: parrying is MFR's own
-		return action == ToolActions.SWORD_SWEEP || action == ToolActions.SWORD_DIG;
+		return action == ItemAbilities.SWORD_SWEEP || action == ItemAbilities.SWORD_DIG;
 	}
 
 	// ------------------------------------------------------------------ parrying
@@ -251,7 +246,7 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (!type.stats().canParry || hand != InteractionHand.MAIN_HAND || player.getOffhandItem().canPerformAction(ToolActions.SHIELD_BLOCK))
+		if (!type.stats().canParry || hand != InteractionHand.MAIN_HAND || player.getOffhandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK))
 			return InteractionResultHolder.pass(stack);
 		player.startUsingItem(hand);
 		return InteractionResultHolder.consume(stack);
@@ -264,7 +259,7 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return type.stats().canParry ? 72000 : 0;
 	}
@@ -277,7 +272,7 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 		if (type.stats().twoHanded)
 			return false;
 		if (type.stats().shieldOffhand)
-			return offhand.canPerformAction(ToolActions.SHIELD_BLOCK);
+			return offhand.canPerformAction(ItemAbilities.SHIELD_BLOCK);
 		return true;
 	}
 
@@ -301,13 +296,13 @@ public class WeaponItem extends SwordItem implements IMaterialItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return design.isForged() ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack);
+		return MFRRarity.styleName(stack, design.isForged() ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		MaterialTools.addTooltip(stack, tooltip);
 		if (type.stats().reach > 0)
 			tooltip.add(Component.translatable("attribute.modifier.plus.0", FORMAT.format(type.stats().reach),

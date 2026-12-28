@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,12 @@
 
 package minefantasy.mfr.cogwork;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import minefantasy.mfr.block.Interactions;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.init.MFRBlocks;
 import minefantasy.mfr.tool.Tool;
 import minefantasy.mfr.tool.ToolHelper;
@@ -28,6 +34,14 @@ import net.minecraft.world.phys.BlockHitResult;
  * holder (the holder one block above the helmet) and hit the chest with a spanner to build the suit.
  */
 public class CogworkBlock extends HorizontalDirectionalBlock {
+
+	public static final MapCodec<CogworkBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.BOOL.fieldOf("chest").forGetter(block -> block.chest)).apply(instance, CogworkBlock::new));
+
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec()
+	{
+		return CODEC;
+	}
 
 	private final boolean chest;
 
@@ -51,8 +65,13 @@ public class CogworkBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (ToolHelper.getToolType(player.getItemInHand(hand)) != Tool.SPANNER)
 			return InteractionResult.PASS;

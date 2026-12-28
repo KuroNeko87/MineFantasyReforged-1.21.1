@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.item;
 
+import minefantasy.mfr.material.MFRRarity;
 import minefantasy.mfr.heating.Quenching;
 import minefantasy.mfr.init.MFRItems;
 import net.minecraft.ChatFormatting;
@@ -46,25 +47,25 @@ public class FilledMouldItem extends Item {
 	public static ItemStack create(ItemStack fill)
 	{
 		ItemStack mould = new ItemStack(MFRItems.INGOT_MOULD_FILLED.get());
-		mould.getOrCreateTag().put(HELD_TAG, fill.save(new net.minecraft.nbt.CompoundTag()));
+		mould.set(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), fill.copy());
 		return mould;
 	}
 
 	public static ItemStack getContents(ItemStack mould)
 	{
-		return mould.hasTag() && mould.getTag().contains(HELD_TAG) ? ItemStack.of(mould.getTag().getCompound(HELD_TAG)) : ItemStack.EMPTY;
+		return mould.getOrDefault(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), ItemStack.EMPTY).copy();
 	}
 
 	@Override
 	public Component getName(ItemStack stack)
 	{
 		ItemStack contents = getContents(stack);
-		return contents.isEmpty() ? super.getName(stack) : Component.translatable(getDescriptionId(stack)).append(" (")
-				.append(contents.getHoverName()).append(")");
+		return MFRRarity.styleName(stack, contents.isEmpty() ? super.getName(stack) : Component.translatable(getDescriptionId(stack)).append(" (")
+				.append(contents.getHoverName()).append(")"));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		ItemStack contents = getContents(stack);
 		if (!contents.isEmpty())

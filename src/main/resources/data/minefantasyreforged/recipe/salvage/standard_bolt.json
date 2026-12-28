@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:standard_bolt"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:fletching"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "material_type": "metal_material"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:jack_o_lantern"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:torch"
+    },
+    {
+      "id": "minecraft:pumpkin"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - verification harness (development only, never released)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - verification harness (development only, never released)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -65,19 +65,19 @@ public final class HarnessProbes {
 	{
 		List<String> problems = new ArrayList<>();
 		for (String id : EXAMPLE_RECIPES)
-			if (recipes.byKey(new ResourceLocation(id)).isEmpty())
+			if (recipes.byKey(ResourceLocation.parse(id)).isEmpty())
 				problems.add("recipe " + id + " missing");
-		if (server && recipes.byKey(new ResourceLocation("mfr_example:carpenter/farmersdelight_cutting_board")).isPresent()
-				!= net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight"))
+		if (server && recipes.byKey(ResourceLocation.parse("mfr_example:carpenter/farmersdelight_cutting_board")).isPresent()
+				!= net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))
 			problems.add("the Farmer's Delight recipe must load exactly when Farmer's Delight is installed");
-		var bench = recipes.byKey(new ResourceLocation("minefantasyreforged:carpenter/research_bench"));
+		var bench = recipes.byKey(ResourceLocation.parse("minefantasyreforged:carpenter/research_bench"));
 		if (bench.isEmpty() || !(bench.get() instanceof minefantasy.mfr.recipe.CarpenterRecipe carpenter) || carpenter.getTime() != 5)
 			problems.add("same-id override of carpenter/research_bench (time 5) not in effect");
-		var ornate = recipes.byKey(new ResourceLocation("minefantasyreforged:special/ornate_knife"));
+		var ornate = recipes.byKey(ResourceLocation.parse("minefantasyreforged:special/ornate_knife"));
 		if (ornate.isEmpty() || !(ornate.get() instanceof minefantasy.mfr.recipe.SpecialRecipe special)
 				|| !special.getCatalyst().test(new ItemStack(Items.AMETHYST_SHARD)))
 			problems.add("same-id override of special/ornate_knife (catalyst tag with amethyst) not in effect");
-		if (recipes.byKey(new ResourceLocation("minefantasyreforged:salvage/acacia_fence")).isPresent())
+		if (recipes.byKey(ResourceLocation.parse("minefantasyreforged:salvage/acacia_fence")).isPresent())
 			problems.add("removed recipe salvage/acacia_fence still present");
 		// data maps
 		ArmourWeights.Entry turtle = ArmourWeights.get(new ItemStack(Items.TURTLE_HELMET));
@@ -112,7 +112,7 @@ public final class HarnessProbes {
 			var drops = minefantasy.mfr.tool.RandomDrops.getEntries();
 			if (drops.stream().noneMatch(e -> e.drop().is(Items.GOLD_NUGGET) && e.tool() == minefantasy.mfr.tool.RandomDrops.Tool.TROW))
 				problems.add("new random drop (gold nugget from sand) missing");
-			if (drops.stream().anyMatch(e -> String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(e.drop().getItem())).equals("minefantasyreforged:diamond_shards")
+			if (drops.stream().anyMatch(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.drop().getItem())).equals("minefantasyreforged:diamond_shards")
 					&& e.tool() == minefantasy.mfr.tool.RandomDrops.Tool.HANDPICK && e.matches(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())))
 				problems.add("disabled random drop (diamond shards from stone) still active");
 		}
@@ -126,7 +126,7 @@ public final class HarnessProbes {
 		for (Recipe<?> recipe : recipes.getRecipes())
 			if (recipe.getId().getNamespace().equals("mfr_example") || recipe.getId().getNamespace().equals("minefantasyreforged")
 					&& (recipe.getId().getPath().equals("carpenter/research_bench") || recipe.getId().getPath().equals("special/ornate_knife")))
-				ids.add(recipe.getId() + "=" + net.minecraftforge.registries.ForgeRegistries.RECIPE_TYPES.getKey(recipe.getType()));
+				ids.add(recipe.getId() + "=" + net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()));
 		ids.sort(null);
 		return Integer.toHexString(String.join(",", ids).hashCode()) + "-" + ids.size();
 	}

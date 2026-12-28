@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -51,8 +51,9 @@ public class DragonBreathRenderer extends EntityRenderer<DragonBreathEntity> {
 
 	private static void vertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal, int light, float x, float y, float u, float v)
 	{
-		consumer.vertex(matrix, x, y, 0F).color(255, 255, 255, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-				.normal(normal, 0F, 1F, 0F).endVertex();
+		org.joml.Vector3f up = normal.transform(new org.joml.Vector3f(0F, 1F, 0F));
+		consumer.addVertex(matrix, x, y, 0F).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+				.setNormal(up.x(), up.y(), up.z());
 	}
 
 	@Override

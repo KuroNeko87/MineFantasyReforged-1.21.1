@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.heating;
 
+import minefantasy.mfr.material.MFRRarity;
+import minefantasy.mfr.item.RarityItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,7 +35,7 @@ import java.util.List;
  * through, and the client draws its model tinted by the heat. It cools a degree every 4 seconds in an inventory,
  * faster on the ground, and at once in water. Right-click water to quench it by hand (damages tools).
  */
-public class HotItem extends Item {
+public class HotItem extends Item implements RarityItem {
 
 	public HotItem(Properties properties)
 	{
@@ -44,22 +46,22 @@ public class HotItem extends Item {
 	public Component getName(ItemStack stack)
 	{
 		ItemStack contents = Heatable.getContents(stack);
-		return Component.translatable("prefix.hotitem.name", contents.isEmpty() ? super.getName(stack) : contents.getHoverName());
+		return MFRRarity.styleName(stack, Component.translatable("prefix.hotitem.name", contents.isEmpty() ? super.getName(stack) : contents.getHoverName()));
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		ItemStack contents = Heatable.getContents(stack);
-		return contents.isEmpty() ? Rarity.COMMON : contents.getRarity();
+		return contents.isEmpty() ? MFRRarity.COMMON : MFRRarity.of(contents);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		ItemStack contents = Heatable.getContents(stack);
 		if (!contents.isEmpty())
-			contents.getItem().appendHoverText(contents, level, tooltip, flag);
+			contents.getItem().appendHoverText(contents, context, tooltip, flag);
 		if (Heatable.showsTemperature(stack))
 		{
 			tooltip.add(Component.literal(Heatable.getTemperature(stack) + "°C"));
@@ -104,7 +106,7 @@ public class HotItem extends Item {
 	public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity)
 	{
 		Level level = entity.level();
-		if (level.isClientSide || (stack.getTag() != null && stack.getTag().getBoolean("bloomery")))
+		if (level.isClientSide || (stack.has(minefantasy.mfr.init.MFRComponents.HEAT.get()) && stack.get(minefantasy.mfr.init.MFRComponents.HEAT.get()).bloomery()))
 			return false;
 		Heatable.setTemperature(stack, Heatable.getTemperature(stack) - 1);
 		if (entity.isInWater())

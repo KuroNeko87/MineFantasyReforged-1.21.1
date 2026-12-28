@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.bomb;
 
+import minefantasy.mfr.material.MFRRarity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -66,13 +67,13 @@ public class BombItem extends ExplosiveItem {
 		@Override
 		public Component getName(ItemStack stack)
 		{
-			return Component.translatable(getDescriptionId(stack));
+			return MFRRarity.styleName(stack, Component.translatable(getDescriptionId(stack)));
 		}
 
 		@Override
-		public Rarity getRarity(ItemStack stack)
+		public MFRRarity getMfrRarity(ItemStack stack)
 		{
-			return Rarity.COMMON;
+			return MFRRarity.COMMON;
 		}
 
 		@Override

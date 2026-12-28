@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -17,22 +17,23 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * Client side of cogwork suits (1.12.2 MineFantasyHUD): the jump key, the fuel gauge (while worn or looked at), the
  * helmet's view slit when the suit is plated, and hiding the wearer, whom the suit's model covers.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public final class CogworkClient implements IGuiOverlay {
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+public final class CogworkClient implements LayeredDraw.Layer {
 
 	private static final ResourceLocation HUD = MineFantasyReforged.id("textures/gui/hud_overlay.png");
 	private static final ResourceLocation HELMET = MineFantasyReforged.id("textures/gui/scopes/cogwork_helm.png");
@@ -45,10 +46,10 @@ public final class CogworkClient implements IGuiOverlay {
 	}
 
 	@SubscribeEvent
-	public static void register(RegisterGuiOverlaysEvent event)
+	public static void register(RegisterGuiLayersEvent event)
 	{
-		event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "cogwork", new CogworkClient());
-		MinecraftForge.EVENT_BUS.addListener(CogworkClient::hideWearer);
+		event.registerAbove(VanillaGuiLayers.HOTBAR, minefantasy.mfr.MineFantasyReforged.id("cogwork"), new CogworkClient());
+		NeoForge.EVENT_BUS.addListener(CogworkClient::hideWearer);
 	}
 
 	private static void hideWearer(RenderPlayerEvent.Pre event)
@@ -58,8 +59,11 @@ public final class CogworkClient implements IGuiOverlay {
 	}
 
 	@Override
-	public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height)
+	public void render(GuiGraphics graphics, DeltaTracker delta)
 	{
+		int width = graphics.guiWidth();
+		int height = graphics.guiHeight();
+		float partialTick = delta.getGameTimeDeltaPartialTick(false);
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.options.hideGui)

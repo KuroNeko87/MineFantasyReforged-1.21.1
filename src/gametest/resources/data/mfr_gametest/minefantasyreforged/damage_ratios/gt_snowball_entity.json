@@ -1,1 +1,8 @@
-{"entities": ["minecraft:snowball"], "cutting": 0.0, "blunt": 1.0, "piercing": 0.0}
+{
+  "entities": [
+    "minecraft:snowball"
+  ],
+  "cutting": 0.0,
+  "blunt": 1.0,
+  "piercing": 0.0
+}

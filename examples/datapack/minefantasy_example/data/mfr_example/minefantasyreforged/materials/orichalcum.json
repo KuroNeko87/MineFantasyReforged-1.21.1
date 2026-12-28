@@ -3,7 +3,7 @@
     {
       "name": "orichalcum",
       "materialIngredient": {
-        "tag": "forge:ingots/orichalcum"
+        "tag": "c:ingots/orichalcum"
       },
       "properties": {
         "tier": 2,

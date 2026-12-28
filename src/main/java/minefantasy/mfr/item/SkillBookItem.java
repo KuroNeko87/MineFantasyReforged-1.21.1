@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.item;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.init.MFRSounds;
 import minefantasy.mfr.knowledge.Skill;
 import minefantasy.mfr.knowledge.Skills;
@@ -40,7 +41,7 @@ public class SkillBookItem extends MFRItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(max ? Component.translatable("item.skillbook_" + skill.getName() + "_max.desc")
 				: Component.translatable("item.skillbook_" + skill.getName() + ".desc", 1));

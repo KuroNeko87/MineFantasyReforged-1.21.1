@@ -1,0 +1,44 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    },
+    {
+      "type": "minefantasyreforged:config",
+      "option": "fd_progression"
+    }
+  ],
+  "pattern": [
+    " ##",
+    " ##",
+    "/  "
+  ],
+  "key": {
+    "#": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    },
+    "/": {
+      "item": "minecraft:brick"
+    }
+  },
+  "result": {
+    "id": "farmersdelight:skillet"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "anvil_tier": -1,
+  "time": 40,
+  "hot_output": false,
+  "research": "smelt_iron",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.2
+}

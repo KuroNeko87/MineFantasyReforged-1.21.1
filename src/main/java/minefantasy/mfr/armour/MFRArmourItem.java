@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,9 @@
 
 package minefantasy.mfr.armour;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import minefantasy.mfr.material.MFRRarity;
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.material.CustomMaterial;
@@ -21,18 +22,18 @@ import minefantasy.mfr.weapon.CombatEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
@@ -46,58 +47,7 @@ import java.util.function.Consumer;
  * metal, which sets its rating (hardness), durability, weight (density) and colour; leather armour has fixed stats.
  * Everything can be dyed.
  */
-public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMaterialItem {
-
-	/** Shared material: no vanilla defence, durability comes from {@link #getMaxDamage(ItemStack)} */
-	public static final ArmorMaterial NO_ARMOUR = new ArmorMaterial() {
-		@Override
-		public int getDurabilityForType(Type type)
-		{
-			return 100;
-		}
-
-		@Override
-		public int getDefenseForType(Type type)
-		{
-			return 0;
-		}
-
-		@Override
-		public int getEnchantmentValue()
-		{
-			return 0;
-		}
-
-		@Override
-		public SoundEvent getEquipSound()
-		{
-			return SoundEvents.ARMOR_EQUIP_GENERIC;
-		}
-
-		@Override
-		public Ingredient getRepairIngredient()
-		{
-			return Ingredient.EMPTY;
-		}
-
-		@Override
-		public String getName()
-		{
-			return MineFantasyReforged.MOD_ID + ":mfr_armour";
-		}
-
-		@Override
-		public float getToughness()
-		{
-			return 0F;
-		}
-
-		@Override
-		public float getKnockbackResistance()
-		{
-			return 0F;
-		}
-	};
+public class MFRArmourItem extends ArmorItem implements IMaterialItem, RarityItem {
 
 	/** 1.12.2 iron's armour rating, for metal armour that has no material */
 	private static final float DEFAULT_METAL_RATING = 2.5F;
@@ -115,7 +65,7 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 	/** Metal armour; texture e.g. "chain_layer_1" */
 	public MFRArmourItem(Properties properties, Type type, ArmourDesign design, String craftDesign, String texture, float ratingModifier)
 	{
-		super(NO_ARMOUR, type, properties);
+		super(MFRArmourMaterials.NO_ARMOUR, type, properties.durability(100));
 		this.design = design;
 		this.craftDesign = craftDesign;
 		this.leather = null;
@@ -126,7 +76,7 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 	/** Leather armour and clothing */
 	public MFRArmourItem(Properties properties, Type type, LeatherArmour leather)
 	{
-		super(NO_ARMOUR, type, properties);
+		super(MFRArmourMaterials.NO_ARMOUR, type, properties.durability(100));
 		this.design = leather.getDesign();
 		this.craftDesign = null;
 		this.leather = leather;
@@ -251,7 +201,7 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 
 	/** Only MFR's own wear counts; vanilla's flat wear per hit is replaced by {@link ArmourEvents} */
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken)
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken)
 	{
 		return ArmourCalculator.isApplyingWear() ? amount : 0;
 	}
@@ -275,14 +225,14 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return leather != null ? MaterialHelper.getRarity(stack, leather.getRarity())
-				: MaterialHelper.getRarity(stack, minefantasy.mfr.material.MFRRarity.COMMON);
+				: MaterialHelper.getRarity(stack, MFRRarity.COMMON);
 	}
 
 	@Override
-	public SoundEvent getEquipSound()
+	public Holder<SoundEvent> getEquipSound()
 	{
 		if (leather != null)
 			return SoundEvents.ARMOR_EQUIP_LEATHER;
@@ -291,24 +241,27 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 
 	/** No vanilla armour points or toughness (the protection is MFR's own) */
 	@Override
-	@SuppressWarnings("deprecation")
-	public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot)
+	public ItemAttributeModifiers getDefaultAttributeModifiers()
 	{
-		return ImmutableMultimap.of();
+		return ItemAttributeModifiers.EMPTY;
 	}
 
 	// ------------------------------------------------------------------ colour
 
 	/** Dye if dyed, else the metal's colour (leather: the vanilla leather brown) */
-	@Override
 	public int getColor(ItemStack stack)
 	{
 		if (hasCustomColor(stack))
-			return DyeableLeatherItem.super.getColor(stack);
+			return stack.get(DataComponents.DYED_COLOR).rgb();
 		if (leather != null)
 			return LEATHER_COLOUR;
 		CustomMaterial material = MaterialHelper.getMain(stack);
 		return material != CustomMaterialRegistry.NONE ? material.getColour() : 0xFFFFFF;
+	}
+
+	public static boolean hasCustomColor(ItemStack stack)
+	{
+		return stack.has(DataComponents.DYED_COLOR);
 	}
 
 	/** Item icon: metal armour's base layer takes the metal (or dye), leather's only a dye */
@@ -326,7 +279,12 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 	 * cloth; the overlay is drawn as is: metal armour's detail, leather's leather (1.12.2 getArmourTextureName)
 	 */
 	@Override
-	public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type)
+	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel)
+	{
+		return ResourceLocation.parse(getArmorTexture(layer.dyeable() ? null : "overlay"));
+	}
+
+	private String getArmorTexture(@Nullable String type)
 	{
 		String base;
 		if (leather == null)
@@ -359,13 +317,13 @@ public class MFRArmourItem extends ArmorItem implements DyeableLeatherItem, IMat
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return leather == null ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack);
+		return MFRRarity.styleName(stack, leather == null ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		MaterialTools.addTooltip(stack, tooltip);
 		float mass = getPieceWeight(stack);
 		if (mass > 0 && minefantasy.mfr.config.MFRConfig.showWeight())

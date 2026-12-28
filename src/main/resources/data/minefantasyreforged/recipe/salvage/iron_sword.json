@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:iron_sword"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick"
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

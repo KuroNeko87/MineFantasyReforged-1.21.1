@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -41,9 +41,9 @@ public abstract class ExplosiveEntity extends Projectile implements ItemSupplier
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		entityData.define(ITEM, ItemStack.EMPTY);
+		builder.define(ITEM, ItemStack.EMPTY);
 	}
 
 	public void setItem(ItemStack stack)
@@ -83,7 +83,7 @@ public abstract class ExplosiveEntity extends Projectile implements ItemSupplier
 	protected void addAdditionalSaveData(CompoundTag tag)
 	{
 		super.addAdditionalSaveData(tag);
-		tag.put("Item", getItem().save(new CompoundTag()));
+		tag.put("Item", getItem().saveOptional(registryAccess()));
 		tag.putInt("Fuse", fuse);
 	}
 
@@ -91,7 +91,7 @@ public abstract class ExplosiveEntity extends Projectile implements ItemSupplier
 	protected void readAdditionalSaveData(CompoundTag tag)
 	{
 		super.readAdditionalSaveData(tag);
-		setItem(ItemStack.of(tag.getCompound("Item")));
+		setItem(ItemStack.parseOptional(registryAccess(), tag.getCompound("Item")));
 		fuse = tag.getInt("Fuse");
 	}
 }

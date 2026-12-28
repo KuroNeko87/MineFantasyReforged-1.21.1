@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:hinge"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:leather_strip"
+    },
+    {
+      "id": "minefantasyreforged:rivet"
+    }
+  ]
+}

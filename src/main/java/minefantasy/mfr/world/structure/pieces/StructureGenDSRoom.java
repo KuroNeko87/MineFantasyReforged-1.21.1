@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StructureGenDSRoom extends StructureModule {
 	private static final String[] possible_types = new String[]{"living", "forge", "study", "armoury"};
-	protected ResourceLocation lootType = BuiltInLootTables.SIMPLE_DUNGEON;
+	protected ResourceKey<LootTable> lootType = BuiltInLootTables.SIMPLE_DUNGEON;
 	protected BlockState FLOOR = MFRBlocks.COBBLE_BRICK.get().defaultBlockState();
 	private String type = "basic";
 
@@ -244,7 +246,7 @@ public class StructureGenDSRoom extends StructureModule {
 		return Blocks.AIR.defaultBlockState();
 	}
 
-	public StructureModule setLoot(ResourceLocation loot) {
+	public StructureModule setLoot(ResourceKey<LootTable> loot) {
 		this.lootType = loot;
 		return this;
 	}
@@ -435,11 +437,11 @@ public class StructureGenDSRoom extends StructureModule {
 
 	}
 
-	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceLocation loot) {
+	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceKey<LootTable> loot) {
 		placeChest(x, y, z, facing, loot);
 	}
 
-	private void placeAmmoBox(Level world, int x, int y, int z, Direction facing, ResourceLocation loot) {
+	private void placeAmmoBox(Level world, int x, int y, int z, Direction facing, ResourceKey<LootTable> loot) {
 		placeAmmoBox(x, y, z, facing, loot);
 	}
 

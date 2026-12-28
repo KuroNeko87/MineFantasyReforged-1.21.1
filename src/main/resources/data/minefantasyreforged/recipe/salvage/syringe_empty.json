@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:syringe_empty"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:glass_bottle"
+    },
+    {
+      "id": "minefantasyreforged:steel_tube"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:hide_boots"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:white_wool"
+    },
+    {
+      "id": "minefantasyreforged:hide_small"
+    }
+  ]
+}

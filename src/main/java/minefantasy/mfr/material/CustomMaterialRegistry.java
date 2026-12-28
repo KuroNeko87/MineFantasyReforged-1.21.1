@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.material;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -15,13 +16,12 @@ import com.google.gson.JsonObject;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.event.TagsUpdatedEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.forgespi.language.IModFileInfo;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforgespi.language.IModFileInfo;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -29,11 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -146,9 +144,9 @@ public final class CustomMaterialRegistry {
 				getList(CustomMaterialType.LEATHER_MATERIAL).size());
 
 		// Tag based ingredients cache their items: refresh them whenever tags change
-		MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> active.byName().values().forEach(CustomMaterial::invalidateIngredient));
-		MinecraftForge.EVENT_BUS.addListener(CustomMaterialRegistry::addReloadListener);
-		MinecraftForge.EVENT_BUS.addListener(CustomMaterialRegistry::onDatapackSync);
+		NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> active.byName().values().forEach(CustomMaterial::invalidateIngredient));
+		NeoForge.EVENT_BUS.addListener(CustomMaterialRegistry::addReloadListener);
+		NeoForge.EVENT_BUS.addListener(CustomMaterialRegistry::onDatapackSync);
 	}
 
 	private static void install(Table table)
@@ -260,7 +258,7 @@ public final class CustomMaterialRegistry {
 			try
 			{
 				JsonObject entry = GsonHelper.convertToJsonObject(element, type.getName() + " entry");
-				if (!CraftingHelper.processConditions(entry, "conditions", context))
+				if (!MFRJson.conditionsMatch(entry, context))
 					continue;
 				builder.add(parse(entry, type));
 			}
@@ -333,7 +331,7 @@ public final class CustomMaterialRegistry {
 					try
 					{
 						JsonObject entry = GsonHelper.convertToJsonObject(element, type.getName() + " entry");
-						if (!CraftingHelper.processConditions(entry, "conditions", context))
+						if (!MFRJson.conditionsMatch(entry, context))
 							continue;
 						CustomMaterial material = parse(entry, type);
 						keyed.put(material.getName(), material, file.source());
@@ -367,7 +365,16 @@ public final class CustomMaterialRegistry {
 	}
 
 	/** The server's complete material table (registered with consumerMainThread) */
-	public record SyncPacket(List<CustomMaterial> materials) {
+	public record SyncPacket(List<CustomMaterial> materials) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<SyncPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("materials"));
+
+	@Override
+	public Type<SyncPacket> type()
+	{
+		return TYPE;
+	}
+
 
 		public void encode(FriendlyByteBuf buf)
 		{
@@ -425,10 +432,10 @@ public final class CustomMaterialRegistry {
 			return new SyncPacket(materials);
 		}
 
-		public void handle(Supplier<NetworkEvent.Context> context)
+		public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 		{
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> minefantasy.mfr.client.ClientMaterials.received(this));
-			context.get().setPacketHandled(true);
+			if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+				minefantasy.mfr.client.ClientMaterials.received(this);
 		}
 
 		/** Makes the received set the table in use (client side; the config's disabled list was applied by the server) */

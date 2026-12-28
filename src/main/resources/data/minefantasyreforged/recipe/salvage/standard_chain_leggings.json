@@ -1,0 +1,28 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_chain_leggings"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_chain_leggings"
+    },
+    {
+      "item": "minefantasyreforged:ornate_chain_leggings"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:strong_leather_leggings"
+    },
+    {
+      "id": "minefantasyreforged:chain_mesh",
+      "count": 4,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 4
+    }
+  ]
+}

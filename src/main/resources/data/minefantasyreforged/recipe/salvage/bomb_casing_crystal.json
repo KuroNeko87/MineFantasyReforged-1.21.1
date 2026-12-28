@@ -1,0 +1,18 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bomb_casing_crystal"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:glass_bottle"
+    },
+    {
+      "id": "minecraft:redstone",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:diamond_shards"
+    }
+  ]
+}

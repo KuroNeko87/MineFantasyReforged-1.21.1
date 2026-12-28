@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.material;
 
+import minefantasy.mfr.init.MFRComponents;
+import java.util.Optional;
 import minefantasy.mfr.config.MFRConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -34,21 +36,14 @@ public final class MaterialHelper {
 
 	// ------------------------------------------------------------------ NBT
 
-	@Nullable
-	private static CompoundTag getTag(ItemStack stack, boolean create)
-	{
-		if (stack.isEmpty())
-			return null;
-		if (create)
-			return stack.getOrCreateTagElement(NBT_BASE);
-		CompoundTag root = stack.getTag();
-		return root != null && root.contains(NBT_BASE, 10) ? root.getCompound(NBT_BASE) : null;
-	}
-
 	public static ItemStack setMaterial(ItemStack stack, String slot, @Nullable String material)
 	{
-		if (material != null && !material.isEmpty())
-			getTag(stack, true).putString(slot, material.toLowerCase());
+		if (stack.isEmpty() || material == null || material.isEmpty())
+			return stack;
+		MFRComponents.Materials m = stack.getOrDefault(MFRComponents.MATERIALS.get(), MFRComponents.Materials.NONE);
+		Optional<String> value = Optional.of(material.toLowerCase());
+		stack.set(MFRComponents.MATERIALS.get(), SLOT_HAFT.equals(slot) ? new MFRComponents.Materials(m.main(), value)
+				: new MFRComponents.Materials(value, m.haft()));
 		return stack;
 	}
 
@@ -59,8 +54,11 @@ public final class MaterialHelper {
 
 	public static CustomMaterial getMaterial(ItemStack stack, String slot)
 	{
-		CompoundTag tag = getTag(stack, false);
-		return tag != null && tag.contains(slot, 8) ? CustomMaterialRegistry.getMaterial(tag.getString(slot)) : CustomMaterialRegistry.NONE;
+		MFRComponents.Materials m = stack.get(MFRComponents.MATERIALS.get());
+		if (m == null)
+			return CustomMaterialRegistry.NONE;
+		Optional<String> name = SLOT_HAFT.equals(slot) ? m.haft() : m.main();
+		return name.map(CustomMaterialRegistry::getMaterial).orElse(CustomMaterialRegistry.NONE);
 	}
 
 	public static CustomMaterial getMain(ItemStack stack)
@@ -126,7 +124,7 @@ public final class MaterialHelper {
 	}
 
 	/** Item rarity from the main material, one step higher when enchanted (1.12.2 getRarity) */
-	public static Rarity getRarity(ItemStack stack, MFRRarity base)
+	public static MFRRarity getRarity(ItemStack stack, MFRRarity base)
 	{
 		CustomMaterial material = getMain(stack);
 		MFRRarity rarity = material != CustomMaterialRegistry.NONE ? material.getRarity() : base;
@@ -136,7 +134,7 @@ public final class MaterialHelper {
 				rarity = MFRRarity.COMMON;
 			rarity = rarity.next();
 		}
-		return rarity.toVanilla();
+		return rarity;
 	}
 
 	public static float getWeightModifier(ItemStack stack, float base)

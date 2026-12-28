@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:powered_rail"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:gold_ingot"
+    },
+    {
+      "id": "minecraft:stick"
+    },
+    {
+      "id": "minecraft:redstone"
+    }
+  ]
+}

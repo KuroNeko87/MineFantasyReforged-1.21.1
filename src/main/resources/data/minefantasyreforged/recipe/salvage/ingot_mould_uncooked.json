@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:ingot_mould_uncooked"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:clay_ball",
+      "count": 4
+    }
+  ]
+}

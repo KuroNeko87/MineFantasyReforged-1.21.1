@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:mine_casing_crystal"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:heavy_weighted_pressure_plate"
+    },
+    {
+      "id": "minefantasyreforged:diamond_shards"
+    },
+    {
+      "id": "minecraft:glass_bottle"
+    },
+    {
+      "id": "minecraft:redstone",
+      "count": 2
+    }
+  ]
+}

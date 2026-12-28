@@ -1,0 +1,39 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    " E ",
+    " M ",
+    "MRM",
+    " M "
+  ],
+  "key": {
+    "R": {
+      "item": "minefantasyreforged:rivet"
+    },
+    "E": {
+      "item": "minefantasyreforged:engin_anvil_tools"
+    },
+    "M": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:bomb_casing_iron",
+    "count": 2
+  },
+  "tool": "hammer",
+  "tool_tier": 2,
+  "anvil_tier": 2,
+  "time": 30,
+  "hot_output": true,
+  "research": "bomb_iron",
+  "skill": "engineering",
+  "skill_xp": 1,
+  "vanilla_xp": 0.3
+}

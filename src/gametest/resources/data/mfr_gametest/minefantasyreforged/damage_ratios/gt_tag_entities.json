@@ -1,1 +1,8 @@
-{"entities": ["#minecraft:arrows"], "cutting": 0.0, "blunt": 1.0, "piercing": 4.0}
+{
+  "entities": [
+    "#minecraft:arrows"
+  ],
+  "cutting": 0.0,
+  "blunt": 1.0,
+  "piercing": 4.0
+}

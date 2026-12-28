@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:iron_boots"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 4
+    }
+  ]
+}

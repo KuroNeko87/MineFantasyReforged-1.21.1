@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:chiseled_red_sandstone"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:red_sandstone_slab",
+      "count": 2
+    }
+  ]
+}

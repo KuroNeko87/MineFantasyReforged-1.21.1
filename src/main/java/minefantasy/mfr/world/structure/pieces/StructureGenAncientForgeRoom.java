@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StructureGenAncientForgeRoom extends StructureModule {
 
-	private ResourceLocation lootType = BuiltInLootTables.SIMPLE_DUNGEON;
+	private ResourceKey<LootTable> lootType = BuiltInLootTables.SIMPLE_DUNGEON;
 	private boolean hasTrinket = false;
 
 	public StructureGenAncientForgeRoom(Level world, BlockPos pos, Direction facing, RandomSource random) {
@@ -90,7 +92,7 @@ public class StructureGenAncientForgeRoom extends StructureModule {
 
 	}
 
-	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceLocation loot) {
+	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceKey<LootTable> loot) {
 		net.minecraft.world.level.block.entity.ChestBlockEntity chest = placeChest(x, y, z, facing, loot);
 		if (chest != null && hasTrinket) {
 			// the jewel goes in among the loot (1.12.2: adamantium facing north or west, mithril south or east)
@@ -101,7 +103,7 @@ public class StructureGenAncientForgeRoom extends StructureModule {
 		}
 	}
 
-	public void setLoot(ResourceLocation loot) {
+	public void setLoot(ResourceKey<LootTable> loot) {
 		this.lootType = loot;
 	}
 

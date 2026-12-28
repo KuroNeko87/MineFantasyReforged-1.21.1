@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:golden_leggings"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 7
+    }
+  ]
+}

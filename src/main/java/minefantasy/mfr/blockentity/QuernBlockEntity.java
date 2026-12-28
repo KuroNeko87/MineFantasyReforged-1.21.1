@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.init.MFRSounds;
@@ -27,11 +28,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -42,7 +40,7 @@ import java.util.Set;
  * Quern (1.12.2 TileEntityQuern). Right-click the top to turn the stone; every quarter turn grinds one input (with a
  * pot when the recipe needs one) into the output. Right-click a side for the slots.
  */
-public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider {
+public class QuernBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	public static final int INPUT = 0;
 	public static final int POT = 1;
@@ -71,7 +69,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		}
 	};
 	/** Hoppers fill the input and pots and take the output */
-	private final LazyOptional<IItemHandler> automation = LazyOptional.of(() -> new IItemHandler() {
+	private final com.google.common.base.Supplier<IItemHandler> automation = com.google.common.base.Suppliers.memoize(() -> new IItemHandler() {
 		@Override
 		public int getSlots()
 		{
@@ -135,7 +133,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (QuernRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.QUERN.get()))
+		for (QuernRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.QUERN.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -148,7 +146,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 
 	private boolean isInput(ItemStack stack)
 	{
-		for (QuernRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.QUERN.get()))
+		for (QuernRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.QUERN.get()))
 			if (known(recipe) && recipe.getIngredient().test(stack))
 				return true;
 		return false;
@@ -156,7 +154,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 
 	private boolean isPot(ItemStack stack)
 	{
-		for (QuernRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.QUERN.get()))
+		for (QuernRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.QUERN.get()))
 			if (known(recipe) && !recipe.getPot().isEmpty() && recipe.getPot().test(stack))
 				return true;
 		return false;
@@ -168,7 +166,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		ItemStack input = inventory.getStackInSlot(INPUT);
 		if (input.isEmpty())
 			return null;
-		for (QuernRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.QUERN.get()))
+		for (QuernRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.QUERN.get()))
 			if (known(recipe) && recipe.matches(input, inventory.getStackInSlot(POT)))
 				return recipe;
 		return null;
@@ -218,7 +216,7 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 			return;
 		ItemStack result = recipe.getResult();
 		ItemStack output = inventory.getStackInSlot(OUTPUT);
-		if (!output.isEmpty() && (!ItemStack.isSameItemSameTags(output, result) || output.getCount() + result.getCount() > output.getMaxStackSize()))
+		if (!output.isEmpty() && (!ItemStack.isSameItemSameComponents(output, result) || output.getCount() + result.getCount() > output.getMaxStackSize()))
 			return;
 		inventory.extractItem(INPUT, 1, false);
 		if (needsPot)
@@ -231,8 +229,8 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	{
 		if (level.isClientSide)
 			return;
-		for (QuernRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.QUERN.get()))
-			if (ItemStack.isSameItemSameTags(recipe.getResult(), taken))
+		for (QuernRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.QUERN.get()))
+			if (ItemStack.isSameItemSameComponents(recipe.getResult(), taken))
 			{
 				RecipeRewards.give(player, recipe.getSkill(), recipe.getSkillXp(), recipe.getVanillaXp(), taken.getCount());
 				return;
@@ -253,18 +251,18 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putString("known_research", String.join(",", knownResearch));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		knownResearch = new HashSet<>();
 		for (String name : tag.getString("known_research").split(","))
 			if (!name.isEmpty())
@@ -272,17 +270,9 @@ public class QuernBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return automation.cast();
-		return super.getCapability(capability, side);
+		return automation.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		automation.invalidate();
-	}
 }

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -35,7 +37,7 @@ public class StructureGenDSStairs extends StructureModule {
 	 * The minimal height for a stairway to be created
 	 */
 	public static final int minLevel = 20;
-	protected ResourceLocation lootType = BuiltInLootTables.SIMPLE_DUNGEON;
+	protected ResourceKey<LootTable> lootType = BuiltInLootTables.SIMPLE_DUNGEON;
 
 	public StructureGenDSStairs(Level world, BlockPos pos, Direction facing, RandomSource random) {
 		super(world, pos, facing, random);
@@ -246,7 +248,7 @@ public class StructureGenDSStairs extends StructureModule {
 		return Blocks.AIR.defaultBlockState();
 	}
 
-	public StructureModule setLoot(ResourceLocation loot) {
+	public StructureModule setLoot(ResourceKey<LootTable> loot) {
 		this.lootType = loot;
 		return this;
 	}

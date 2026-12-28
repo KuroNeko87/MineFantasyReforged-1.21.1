@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minefantasyreforged:rawhide_small"
+    },
+    {
+      "item": "minefantasyreforged:flux"
+    }
+  ],
+  "result": {
+    "id": "minefantasyreforged:hide_small"
+  }
+}

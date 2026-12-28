@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,15 @@
 
 package minefantasy.mfr.recipe;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import minefantasy.mfr.material.CustomMaterial;
@@ -16,18 +23,13 @@ import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MaterialHelper;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -41,11 +43,20 @@ import java.util.List;
  * </pre>
  * An output with a "material_type" takes the salvaged item's material of that type (its main one first, else its haft).
  */
-public class SalvageRecipe implements Recipe<Container> {
+public class SalvageRecipe implements Recipe<SingleRecipeInput> {
 
-	public record Output(ItemStack stack, CustomMaterialType materialType) {}
+	public record Output(ItemStack stack, CustomMaterialType materialType) {
 
-	private final ResourceLocation id;
+		/** An item stack with an optional "material_type" next to its fields */
+		public static final Codec<Output> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ItemStack.ITEM_NON_AIR_CODEC.fieldOf("id").forGetter(output -> output.stack().getItemHolder()),
+				com.mojang.serialization.Codec.intRange(1, 99).optionalFieldOf("count", 1).forGetter(output -> output.stack().getCount()),
+				net.minecraft.core.component.DataComponentPatch.CODEC.optionalFieldOf("components", net.minecraft.core.component.DataComponentPatch.EMPTY)
+						.forGetter(output -> output.stack().getComponentsPatch()),
+				Codec.STRING.optionalFieldOf("material_type", "").forGetter(output -> output.materialType().getName())
+		).apply(instance, (item, count, components, type) -> new Output(new ItemStack(item, count, components), CustomMaterialType.byName(type))));
+	}
+
 	private final Ingredient ingredient;
 	private final List<Output> outputs;
 	private final String research;
@@ -54,10 +65,9 @@ public class SalvageRecipe implements Recipe<Container> {
 	private final int skillXp;
 	private final float vanillaXp;
 
-	public SalvageRecipe(ResourceLocation id, Ingredient ingredient, List<Output> outputs, String research, @Nullable Skill skill, int skillXp,
+	public SalvageRecipe(Ingredient ingredient, List<Output> outputs, String research, @Nullable Skill skill, int skillXp,
 			float vanillaXp)
 	{
-		this.id = id;
 		this.ingredient = ingredient;
 		this.outputs = outputs;
 		this.research = research;
@@ -72,9 +82,9 @@ public class SalvageRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(SingleRecipeInput container, Level level)
 	{
-		return matches(container.getItem(0));
+		return matches(container.item());
 	}
 
 	public List<Output> getOutputs()
@@ -109,6 +119,11 @@ public class SalvageRecipe implements Recipe<Container> {
 		return skill;
 	}
 
+	public String getSkillName()
+	{
+		return skill != null ? skill.getName() : "none";
+	}
+
 	public int getSkillXp()
 	{
 		return skillXp;
@@ -120,7 +135,7 @@ public class SalvageRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(SingleRecipeInput container, HolderLookup.Provider access)
 	{
 		return outputs.isEmpty() ? ItemStack.EMPTY : outputs.get(0).stack().copy();
 	}
@@ -132,7 +147,7 @@ public class SalvageRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return outputs.isEmpty() ? ItemStack.EMPTY : outputs.get(0).stack();
 	}
@@ -141,12 +156,6 @@ public class SalvageRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, ingredient);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -169,47 +178,53 @@ public class SalvageRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<SalvageRecipe> {
 
+		private static final MapCodec<SalvageRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
+				Output.CODEC.listOf().fieldOf("outputs").forGetter(SalvageRecipe::getOutputs),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(recipe -> recipe.research),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(SalvageRecipe::getSkillName),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(recipe -> recipe.skillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(recipe -> recipe.vanillaXp)
+		).apply(instance, (ingredient, outputs, research, skill, skillXp, vanillaXp) ->
+				new SalvageRecipe(ingredient, outputs, research, Skill.byName(skill), skillXp, vanillaXp)));
+		private static final StreamCodec<RegistryFriendlyByteBuf, SalvageRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public SalvageRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<SalvageRecipe> codec()
 		{
-			List<Output> outputs = new ArrayList<>();
-			for (JsonElement element : GsonHelper.getAsJsonArray(json, "outputs"))
-			{
-				JsonObject output = element.getAsJsonObject();
-				outputs.add(new Output(CraftingHelper.getItemStack(output, true),
-						CustomMaterialType.byName(GsonHelper.getAsString(output, "material_type", ""))));
-			}
-			return new SalvageRecipe(id, Ingredient.fromJson(json.get("ingredient")), outputs, GsonHelper.getAsString(json, "research", ""),
-					Skill.byName(GsonHelper.getAsString(json, "skill", "none")), GsonHelper.getAsInt(json, "skill_xp", 0),
-					GsonHelper.getAsFloat(json, "vanilla_xp", 0F));
+			return CODEC;
 		}
 
 		@Override
-		public SalvageRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, SalvageRecipe> streamCodec()
 		{
-			Ingredient ingredient = Ingredient.fromNetwork(buffer);
-			int count = buffer.readVarInt();
-			List<Output> outputs = new ArrayList<>();
-			for (int i = 0; i < count; i++)
-				outputs.add(new Output(buffer.readItem(), CustomMaterialType.byName(buffer.readUtf())));
-			return new SalvageRecipe(id, ingredient, outputs, buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(),
-					buffer.readFloat());
+			return STREAM_CODEC;
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, SalvageRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, SalvageRecipe recipe)
 		{
-			recipe.ingredient.toNetwork(buffer);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient);
 			buffer.writeVarInt(recipe.outputs.size());
 			for (Output output : recipe.outputs)
 			{
-				buffer.writeItem(output.stack());
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, output.stack());
 				buffer.writeUtf(output.materialType().getName());
 			}
 			buffer.writeUtf(recipe.research);
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
+		}
+
+		private static SalvageRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+			int count = buffer.readVarInt();
+			List<Output> outputs = new ArrayList<>();
+			for (int i = 0; i < count; i++)
+				outputs.add(new Output(ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer), CustomMaterialType.byName(buffer.readUtf())));
+			return new SalvageRecipe(ingredient, outputs, buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(),
+					buffer.readFloat());
 		}
 	}
 }

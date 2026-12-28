@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -121,22 +121,16 @@ public record Explosive(Casing casing, Filling filling, Fuse fuse, Powder powder
 
 	public static Explosive of(ItemStack stack)
 	{
-		CompoundTag tag = stack.getTag();
-		if (tag == null)
+		minefantasy.mfr.init.MFRComponents.ExplosiveParts parts = stack.get(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get());
+		if (parts == null)
 			return new Explosive(Casing.CERAMIC, Filling.BASIC, Fuse.BASIC, Powder.BLACK, false);
-		return new Explosive(Casing.of(tag.getString(CASING)), Filling.of(tag.getString(FILLING)), Fuse.of(tag.getString(FUSE)),
-				Powder.of(tag.getString(POWDER)), tag.getBoolean(STICKY));
+		return new Explosive(Casing.of(parts.casing()), Filling.of(parts.filling()), Fuse.of(parts.fuse()),
+				Powder.of(parts.powder()), parts.sticky());
 	}
 
 	public ItemStack write(ItemStack stack)
 	{
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putString(CASING, casing.name);
-		tag.putString(FILLING, filling.name);
-		tag.putString(FUSE, fuse.name);
-		tag.putString(POWDER, powder.name);
-		if (sticky)
-			tag.putBoolean(STICKY, true);
+		stack.set(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get(), new minefantasy.mfr.init.MFRComponents.ExplosiveParts(casing.name, filling.name, fuse.name, powder.name, sticky));
 		return stack;
 	}
 

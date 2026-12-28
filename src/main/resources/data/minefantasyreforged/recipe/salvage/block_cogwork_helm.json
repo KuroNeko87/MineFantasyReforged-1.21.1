@@ -1,0 +1,24 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:block_cogwork_helm"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:iron_frame",
+      "count": 2
+    },
+    {
+      "id": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:cogwork_shaft",
+      "count": 2
+    }
+  ]
+}

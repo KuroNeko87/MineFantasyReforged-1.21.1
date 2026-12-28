@@ -4,7 +4,7 @@
     {
       "name": "tin",
       "materialIngredient": {
-        "tag": "forge:ingots/tin"
+        "tag": "c:ingots/tin"
       },
       "properties": {
         "tier": 0,
@@ -66,7 +66,7 @@
     {
       "name": "bronze",
       "materialIngredient": {
-        "tag": "forge:ingots/bronze"
+        "tag": "c:ingots/bronze"
       },
       "properties": {
         "tier": 1,
@@ -128,7 +128,7 @@
     {
       "name": "pig_iron",
       "materialIngredient": {
-        "tag": "forge:ingots/pig_iron"
+        "tag": "c:ingots/pig_iron"
       },
       "properties": {
         "tier": 2,
@@ -159,7 +159,7 @@
     {
       "name": "steel",
       "materialIngredient": {
-        "tag": "forge:ingots/steel"
+        "tag": "c:ingots/steel"
       },
       "properties": {
         "tier": 3,
@@ -221,7 +221,7 @@
     {
       "name": "obsidian",
       "materialIngredient": {
-        "tag": "forge:ingots/obsidian"
+        "tag": "c:ingots/obsidian"
       },
       "properties": {
         "tier": 4,
@@ -252,7 +252,7 @@
     {
       "name": "tungsten",
       "materialIngredient": {
-        "tag": "forge:ingots/tungsten"
+        "tag": "c:ingots/tungsten"
       },
       "properties": {
         "tier": 4,
@@ -283,7 +283,7 @@
     {
       "name": "black_steel",
       "materialIngredient": {
-        "tag": "forge:ingots/black_steel"
+        "tag": "c:ingots/black_steel"
       },
       "properties": {
         "tier": 5,
@@ -314,7 +314,7 @@
     {
       "name": "blue_steel",
       "materialIngredient": {
-        "tag": "forge:ingots/blue_steel"
+        "tag": "c:ingots/blue_steel"
       },
       "properties": {
         "tier": 6,
@@ -345,7 +345,7 @@
     {
       "name": "red_steel",
       "materialIngredient": {
-        "tag": "forge:ingots/red_steel"
+        "tag": "c:ingots/red_steel"
       },
       "properties": {
         "tier": 6,
@@ -376,7 +376,7 @@
     {
       "name": "silver",
       "materialIngredient": {
-        "tag": "forge:ingots/silver"
+        "tag": "c:ingots/silver"
       },
       "properties": {
         "tier": 0,
@@ -438,7 +438,7 @@
     {
       "name": "mithril",
       "materialIngredient": {
-        "tag": "forge:ingots/mithril"
+        "tag": "c:ingots/mithril"
       },
       "properties": {
         "tier": 7,
@@ -469,7 +469,7 @@
     {
       "name": "adamantium",
       "materialIngredient": {
-        "tag": "forge:ingots/adamantium"
+        "tag": "c:ingots/adamantium"
       },
       "properties": {
         "tier": 7,
@@ -500,7 +500,7 @@
     {
       "name": "mithium",
       "materialIngredient": {
-        "tag": "forge:ingots/mithium"
+        "tag": "c:ingots/mithium"
       },
       "properties": {
         "tier": 8,
@@ -531,7 +531,7 @@
     {
       "name": "ignotumite",
       "materialIngredient": {
-        "tag": "forge:ingots/ignotumite"
+        "tag": "c:ingots/ignotumite"
       },
       "properties": {
         "tier": 8,
@@ -562,7 +562,7 @@
     {
       "name": "ender",
       "materialIngredient": {
-        "tag": "forge:ingots/ender"
+        "tag": "c:ingots/ender"
       },
       "properties": {
         "tier": 8,
@@ -593,7 +593,7 @@
     {
       "name": "composite_alloy",
       "materialIngredient": {
-        "tag": "forge:ingots/composite_alloy"
+        "tag": "c:ingots/composite_alloy"
       },
       "properties": {
         "tier": 4,

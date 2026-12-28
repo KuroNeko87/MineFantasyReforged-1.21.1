@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crate_basic"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:hinge",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:timber_pane",
+      "count": 6,
+      "material_type": "wood_material"
+    }
+  ]
+}

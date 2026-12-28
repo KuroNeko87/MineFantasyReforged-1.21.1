@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -13,7 +13,6 @@ import minefantasy.mfr.knowledge.KnowledgeRegistry;
 import minefantasy.mfr.knowledge.PlayerData;
 import minefantasy.mfr.knowledge.ResearchLogic;
 import minefantasy.mfr.knowledge.Skill;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -22,16 +21,21 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class MFRTriggers {
 
-	public static final ResearchTrigger RESEARCH = new ResearchTrigger();
-	public static final SkillLevelTrigger SKILL_LEVEL = new SkillLevelTrigger();
+	public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.advancements.CriterionTrigger<?>> TRIGGERS =
+			net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.TRIGGER_TYPE, minefantasy.mfr.MineFantasyReforged.MOD_ID);
+	private static final java.util.function.Supplier<ResearchTrigger> RESEARCH_HOLDER = TRIGGERS.register("research", ResearchTrigger::new);
+	private static final java.util.function.Supplier<SkillLevelTrigger> SKILL_LEVEL_HOLDER = TRIGGERS.register("skill_level", SkillLevelTrigger::new);
 
 	private MFRTriggers() {}
 
-	/** Common setup (main thread) */
-	public static void register()
+	public static ResearchTrigger research()
 	{
-		CriteriaTriggers.register(RESEARCH);
-		CriteriaTriggers.register(SKILL_LEVEL);
+		return RESEARCH_HOLDER.get();
+	}
+
+	public static SkillLevelTrigger skillLevel()
+	{
+		return SKILL_LEVEL_HOLDER.get();
 	}
 
 	/**
@@ -44,8 +48,8 @@ public final class MFRTriggers {
 		for (KnowledgeEntry entry : KnowledgeRegistry.getAll())
 			// entries everyone starts with (getting started...) aren't achievements
 			if (!entry.startsUnlocked() && ResearchLogic.hasUnlocked(player, entry))
-				RESEARCH.fire(player, entry.getName());
+				research().fire(player, entry.getName());
 		for (Skill skill : Skill.values())
-			SKILL_LEVEL.fire(player, skill, data.getSkill(skill).getLevel());
+			skillLevel().fire(player, skill, data.getSkill(skill).getLevel());
 	}
 }

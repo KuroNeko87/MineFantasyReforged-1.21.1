@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -131,11 +131,10 @@ public final class FoodBuilder {
 
 	public Item.Properties properties()
 	{
-		FoodProperties.Builder food = new FoodProperties.Builder().nutrition(hunger).saturationMod(saturation);
-		if (meat)
-			food.meat();
+		// Meat is the minecraft:meat item tag in 1.21 (what wolves eat)
+		FoodProperties.Builder food = new FoodProperties.Builder().nutrition(hunger).saturationModifier(saturation);
 		if (alwaysEat)
-			food.alwaysEat();
+			food.alwaysEdible();
 		if (effect != null)
 			food.effect(effect, effectChance);
 		Item.Properties properties = new Item.Properties().food(food.build()).stacksTo(stackSize);

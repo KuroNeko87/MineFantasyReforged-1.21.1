@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:gray_banner"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick"
+    },
+    {
+      "id": "minecraft:gray_wool",
+      "count": 6
+    }
+  ]
+}

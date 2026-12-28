@@ -1,0 +1,24 @@
+{
+  "type": "minefantasyreforged:carpenter",
+  "pattern": [
+    "S",
+    "T"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:stones"
+    },
+    "T": {
+      "item": "minefantasyreforged:stove"
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:oven"
+  },
+  "tool": "hammer",
+  "tool_tier": -1,
+  "carpenter_tier": -1,
+  "time": 10,
+  "sound": "minefantasyreforged:block.hammercarpenter",
+  "vanilla_xp": 0.3
+}

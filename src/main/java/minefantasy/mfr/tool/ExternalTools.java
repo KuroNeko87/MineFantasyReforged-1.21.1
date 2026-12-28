@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -27,14 +27,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.TagsUpdatedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -66,7 +66,7 @@ import java.util.function.Supplier;
  * level; ids that an installed mod doesn't have are warned about. Clients receive the definitions on join and after
  * every reload, and resolve them against their (synced) tags the same way.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class ExternalTools {
 
 	public record ToolEntry(Tool tool, int tier, float efficiency) {}
@@ -131,7 +131,7 @@ public final class ExternalTools {
 	@Nullable
 	private static Definition resolveItem(List<Definition> definitions, Item item, @Nullable String report)
 	{
-		ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+		ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
 		@SuppressWarnings("deprecation")
 		var holder = item.builtInRegistryHolder();
 		List<Definition> exact = new ArrayList<>();
@@ -154,7 +154,7 @@ public final class ExternalTools {
 	@Nullable
 	private static Definition resolveEntity(List<Definition> definitions, EntityType<?> type, @Nullable String report)
 	{
-		ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+		ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		List<Definition> exact = new ArrayList<>();
 		List<Definition> tagged = new ArrayList<>();
 		for (Definition definition : definitions)
@@ -205,13 +205,13 @@ public final class ExternalTools {
 	private static void reportConflicts()
 	{
 		if (!tools.isEmpty())
-			for (Item item : ForgeRegistries.ITEMS)
+			for (Item item : BuiltInRegistries.ITEM)
 				resolveItem(tools, item, "crafter_tools");
 		if (!ratios.isEmpty())
 		{
-			for (Item item : ForgeRegistries.ITEMS)
+			for (Item item : BuiltInRegistries.ITEM)
 				resolveItem(ratios, item, "damage_ratios");
-			for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES)
+			for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE)
 				resolveEntity(ratios, type, "damage_ratios");
 		}
 	}
@@ -255,7 +255,7 @@ public final class ExternalTools {
 		private final String kind;
 		private final boolean isTools;
 
-		Loader(String kind, boolean isTools, net.minecraftforge.common.crafting.conditions.ICondition.IContext context)
+		Loader(String kind, boolean isTools, net.neoforged.neoforge.common.conditions.ICondition.IContext context)
 		{
 			super(MineFantasyReforged.MOD_ID + "/" + kind, context);
 			this.kind = kind;
@@ -364,7 +364,7 @@ public final class ExternalTools {
 			}
 			if (tag)
 				tags.add(id);
-			else if (isItem ? ForgeRegistries.ITEMS.containsKey(id) : ForgeRegistries.ENTITY_TYPES.containsKey(id))
+			else if (isItem ? BuiltInRegistries.ITEM.containsKey(id) : BuiltInRegistries.ENTITY_TYPE.containsKey(id))
 				ids.add(id);
 			else
 				MineFantasyReforged.LOG.warn("{}: field \"{}\": {} {} does not exist", file, field, isItem ? "item" : "entity type", id);
@@ -391,7 +391,16 @@ public final class ExternalTools {
 	}
 
 	/** The server's definitions, replacing the client's (registered with consumerMainThread) */
-	public record SyncPacket(List<Definition> tools, List<Definition> ratios) {
+	public record SyncPacket(List<Definition> tools, List<Definition> ratios) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<SyncPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("external_tools"));
+
+	@Override
+	public Type<SyncPacket> type()
+	{
+		return TYPE;
+	}
+
 
 		public void encode(FriendlyByteBuf buf)
 		{
@@ -404,10 +413,9 @@ public final class ExternalTools {
 			return new SyncPacket(read(buf), read(buf));
 		}
 
-		public void handle(Supplier<NetworkEvent.Context> context)
+		public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 		{
 			install(tools, ratios);
-			context.get().setPacketHandled(true);
 		}
 
 		private static void write(FriendlyByteBuf buf, List<Definition> definitions)

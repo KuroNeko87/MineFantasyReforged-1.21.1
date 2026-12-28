@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:stone_pressure_plate"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stone",
+      "count": 2
+    }
+  ]
+}

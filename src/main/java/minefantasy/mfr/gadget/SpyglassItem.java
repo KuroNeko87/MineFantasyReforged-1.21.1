@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.gadget;
 
+import net.minecraft.world.entity.LivingEntity;
 import minefantasy.mfr.item.MFRItem;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,7 +34,7 @@ public class SpyglassItem extends MFRItem {
 	/** 0 short, 1 medium, 2 long */
 	public static int getMode(ItemStack stack)
 	{
-		return stack.getTag() != null ? Math.min(2, Math.max(0, stack.getTag().getInt(MODE))) : 0;
+		return Math.min(2, Math.max(0, stack.getOrDefault(minefantasy.mfr.init.MFRComponents.SPYGLASS_MODE.get(), 0)));
 	}
 
 	public float getZoom(ItemStack stack)
@@ -48,7 +49,7 @@ public class SpyglassItem extends MFRItem {
 		if (player.isShiftKeyDown())
 		{
 			level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 1F, 1F);
-			stack.getOrCreateTag().putInt(MODE, (getMode(stack) + 1) % 3);
+			stack.set(minefantasy.mfr.init.MFRComponents.SPYGLASS_MODE.get(), (getMode(stack) + 1) % 3);
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 		}
 		player.startUsingItem(hand);
@@ -56,7 +57,7 @@ public class SpyglassItem extends MFRItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return 72000;
 	}

@@ -1,0 +1,24 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_arms_basic"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:crossbow_arms_light"
+    },
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      },
+      "count": 2
+    }
+  ]
+}

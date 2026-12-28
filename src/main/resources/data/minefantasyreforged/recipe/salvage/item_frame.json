@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:item_frame"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick",
+      "count": 8
+    },
+    {
+      "id": "minecraft:leather"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "tag": "minecraft:signs"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:oak_planks",
+      "count": 3
+    }
+  ]
+}

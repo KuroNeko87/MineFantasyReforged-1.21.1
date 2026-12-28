@@ -1,1 +1,8 @@
-{"ingredient": {"item": "minecraft:dried_kelp"}, "duration": 10, "temperature": 20, "lights": false}
+{
+  "ingredient": {
+    "item": "minecraft:dried_kelp"
+  },
+  "duration": 10,
+  "temperature": 20,
+  "lights": false
+}

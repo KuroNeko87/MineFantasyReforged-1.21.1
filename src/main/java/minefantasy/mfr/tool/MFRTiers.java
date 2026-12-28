@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,9 @@
 
 package minefantasy.mfr.tool;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -55,10 +58,16 @@ public enum MFRTiers implements Tier {
 		return damage;
 	}
 
-	@Override
+	/** MFR's harvest level (1.21 tiers have none; forged tools compare it themselves) */
 	public int getLevel()
 	{
 		return level;
+	}
+
+	@Override
+	public TagKey<Block> getIncorrectBlocksForDrops()
+	{
+		return level >= 2 ? BlockTags.INCORRECT_FOR_IRON_TOOL : BlockTags.INCORRECT_FOR_WOODEN_TOOL;
 	}
 
 	@Override

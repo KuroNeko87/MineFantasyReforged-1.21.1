@@ -1,0 +1,18 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crucible_auto"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:tungsten_gears"
+    },
+    {
+      "id": "minefantasyreforged:bolt",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:crucible_fireclay"
+    }
+  ]
+}

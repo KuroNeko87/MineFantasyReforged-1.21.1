@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -52,6 +52,7 @@ public class MFRArrowEntity extends AbstractArrow {
 	/** The Power enchantment's bonus (1.12.2 power, only crossbows set it there) */
 	private float power = 1F;
 	private String design = WeaponDesign.STANDARD.getName();
+	private int knockback;
 	/** Bomb arrows and bolts: what goes off when they hit (M7b) */
 	@org.jetbrains.annotations.Nullable
 	private minefantasy.mfr.bomb.Explosive explosive;
@@ -61,23 +62,36 @@ public class MFRArrowEntity extends AbstractArrow {
 		super(type, level);
 	}
 
-	public MFRArrowEntity(Level level, LivingEntity shooter, ItemStack arrow)
+	public MFRArrowEntity(Level level, LivingEntity shooter, ItemStack arrow, @org.jetbrains.annotations.Nullable ItemStack weapon)
 	{
-		super(MFREntities.ARROW.get(), shooter, level);
+		super(MFREntities.ARROW.get(), shooter, level, arrow.copyWithCount(1), weapon);
 		setArrow(arrow);
 	}
 
 	public MFRArrowEntity(Level level, double x, double y, double z, ItemStack arrow)
 	{
-		super(MFREntities.ARROW.get(), x, y, z, level);
+		super(MFREntities.ARROW.get(), x, y, z, level, arrow.copyWithCount(1), null);
 		setArrow(arrow);
 	}
 
+	/** Set from the pickup stack once constructed: {@link #getPickupItem} uses the synced arrow */
 	@Override
-	protected void defineSynchedData()
+	protected ItemStack getDefaultPickupItem()
 	{
-		super.defineSynchedData();
-		entityData.define(ARROW, ItemStack.EMPTY);
+		return ItemStack.EMPTY;
+	}
+
+	/** Punch (1.21 arrows have no knockback field; MFR's hit code applies it) */
+	public void setKnockback(int knockback)
+	{
+		this.knockback = knockback;
+	}
+
+	@Override
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
+	{
+		super.defineSynchedData(builder);
+		builder.define(ARROW, ItemStack.EMPTY);
 	}
 
 	public void setArrow(ItemStack arrow)
@@ -194,7 +208,7 @@ public class MFRArrowEntity extends AbstractArrow {
 		boolean enderman = target.getType() == EntityType.ENDERMAN;
 		int fire = target.getRemainingFireTicks();
 		if (isOnFire() && !enderman)
-			target.setSecondsOnFire(5);
+			target.igniteForSeconds(5);
 
 		if (target.hurt(source, damage))
 		{
@@ -204,21 +218,18 @@ public class MFRArrowEntity extends AbstractArrow {
 			{
 				if (!level().isClientSide)
 					living.setArrowCount(living.getArrowCount() + 1);
-				if (getKnockback() > 0)
+				if (knockback > 0)
 				{
-					Vec3 push = getDeltaMovement().multiply(1D, 0D, 1D).normalize().scale(getKnockback() * 0.6D);
+					Vec3 push = getDeltaMovement().multiply(1D, 0D, 1D).normalize().scale(knockback * 0.6D);
 					if (push.lengthSqr() > 0D)
 						living.push(push.x, 0.1D, push.z);
 				}
-				if (!level().isClientSide && owner instanceof LivingEntity shooter)
-				{
-					EnchantmentHelper.doPostHurtEffects(living, shooter);
-					EnchantmentHelper.doPostDamageEffects(shooter, living);
-				}
+				if (level() instanceof net.minecraft.server.level.ServerLevel server)
+					EnchantmentHelper.doPostAttackEffectsWithItemSource(server, living, source, getWeaponItem());
 				doPostHurtEffects(living);
 				// Dragonforged bows: the target catches fire for as long as the hit was hard, twice that if burning
 				if (WeaponDesign.DRAGONFORGED.getName().equals(design))
-					living.setSecondsOnFire((int) (damage * (isOnFire() ? 2F : 1F)));
+					living.igniteForSeconds((int) (damage * (isOnFire() ? 2F : 1F)));
 				if (living != owner && living instanceof Player && owner instanceof ServerPlayer player && !isSilent())
 					player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0F));
 			}
@@ -274,7 +285,7 @@ public class MFRArrowEntity extends AbstractArrow {
 	public void addAdditionalSaveData(CompoundTag tag)
 	{
 		super.addAdditionalSaveData(tag);
-		tag.put("MF_ArrowItem", getArrow().save(new CompoundTag()));
+		tag.put("MF_ArrowItem", getArrow().saveOptional(registryAccess()));
 		tag.putFloat(BOW_DAMAGE, bowDamage);
 		tag.putFloat("firepower", firepower);
 		tag.putFloat("power", power);
@@ -290,7 +301,7 @@ public class MFRArrowEntity extends AbstractArrow {
 	public void readAdditionalSaveData(CompoundTag tag)
 	{
 		super.readAdditionalSaveData(tag);
-		setArrow(ItemStack.of(tag.getCompound("MF_ArrowItem")));
+		setArrow(ItemStack.parseOptional(registryAccess(), tag.getCompound("MF_ArrowItem")));
 		bowDamage = tag.contains(BOW_DAMAGE) ? tag.getFloat(BOW_DAMAGE) : 1F;
 		firepower = tag.contains("firepower") ? tag.getFloat("firepower") : 1F;
 		power = tag.contains("power") ? tag.getFloat("power") : 1F;

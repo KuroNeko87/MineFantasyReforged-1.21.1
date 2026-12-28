@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -12,7 +12,7 @@ import minefantasy.mfr.archery.MFRArrowEntity;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,9 +33,9 @@ public class MFRArrowRenderer extends ArrowRenderer<MFRArrowEntity> {
 	{
 		if (arrow.getArrow().isEmpty())
 			return FALLBACK;
-		ResourceLocation id = ForgeRegistries.ITEMS.getKey(arrow.getArrow().getItem());
+		ResourceLocation id = BuiltInRegistries.ITEM.getKey(arrow.getArrow().getItem());
 		if (id == null)
 			return FALLBACK;
-		return TEXTURES.computeIfAbsent(id, key -> new ResourceLocation(key.getNamespace(), "textures/projectile/" + key.getPath() + ".png"));
+		return TEXTURES.computeIfAbsent(id, key -> ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "textures/projectile/" + key.getPath() + ".png"));
 	}
 }

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,9 @@
 
 package minefantasy.mfr.storage;
 
+import minefantasy.mfr.init.MFRComponents;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.blockentity.SyncedBlockEntity;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
@@ -59,25 +62,33 @@ public abstract class WoodDecorBlockEntity extends SyncedBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putString("material", material);
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		if (tag.contains("material"))
 			material = tag.getString("material");
 	}
 
+	/** The block's item keeps the wood (its loot table copies this component) */
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder components)
+	{
+		super.collectImplicitComponents(components);
+		components.set(MFRComponents.MATERIALS.get(), new MFRComponents.Materials(java.util.Optional.of(material), java.util.Optional.empty()));
+	}
+
 	/** Tinted block models redraw when the wood arrives */
 	@Override
-	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet)
+	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries)
 	{
-		super.onDataPacket(connection, packet);
+		super.onDataPacket(connection, packet, registries);
 		if (level != null && level.isClientSide)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 	}

@@ -1,0 +1,38 @@
+{
+  "type": "minefantasyreforged:anvil",
+  "pattern": [
+    "W",
+    "B",
+    "T"
+  ],
+  "key": {
+    "B": {
+      "type": "minefantasyreforged:material",
+      "item": "minefantasyreforged:bar",
+      "material_type": "metal_material"
+    },
+    "T": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "refined_wood"
+        }
+      }
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:paint_brush"
+  },
+  "tool": "hammer",
+  "tool_tier": 0,
+  "anvil_tier": 0,
+  "time": 20,
+  "hot_output": true,
+  "research": "paint_brush",
+  "skill": "engineering",
+  "vanilla_xp": 0.25
+}

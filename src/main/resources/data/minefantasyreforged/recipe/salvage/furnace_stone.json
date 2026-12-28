@@ -1,0 +1,27 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:furnace_stone"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:plate",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 4
+    },
+    {
+      "id": "minecraft:furnace"
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:firebricks"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_spanner"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_spanner"
+    },
+    {
+      "item": "minefantasyreforged:ornate_spanner"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:leather_strip",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "count": 3,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "material_type": "wood_material"
+    }
+  ]
+}

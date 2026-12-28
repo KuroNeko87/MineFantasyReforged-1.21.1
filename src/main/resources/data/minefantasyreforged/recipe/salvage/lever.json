@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:lever"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:cobblestone"
+    },
+    {
+      "id": "minecraft:stick"
+    }
+  ]
+}

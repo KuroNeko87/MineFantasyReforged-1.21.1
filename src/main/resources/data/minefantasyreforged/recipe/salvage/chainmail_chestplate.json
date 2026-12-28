@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:chainmail_chestplate"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 4
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,7 +22,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 /** The water in a trough, in the biome's water colour (1.12.2 TileEntityTroughRenderer) */
 public class TroughRenderer implements BlockEntityRenderer<TroughBlockEntity> {
 
-	private static final ResourceLocation WATER = new ResourceLocation("block/water_still");
+	private static final ResourceLocation WATER = ResourceLocation.parse("block/water_still");
 
 	public TroughRenderer(BlockEntityRendererProvider.Context context)
 	{

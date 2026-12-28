@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,11 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.TanningRackBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +43,14 @@ import javax.annotation.Nullable;
  * BlockEngineerTanner), worked by its lever: sneak-right-click or a redstone signal.
  */
 public class TanningRackBlock extends BaseEntityBlock {
+
+	public static final MapCodec<TanningRackBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(), Codec.INT.fieldOf("tier").forGetter(block -> block.tier)).apply(instance, TanningRackBlock::new));
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	private static final VoxelShape NORTH_SOUTH = Block.box(0, 0, 5.5, 16, 19, 10.5);
@@ -134,8 +147,13 @@ public class TanningRackBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof TanningRackBlockEntity rack))
 			return InteractionResult.PASS;
@@ -159,7 +177,7 @@ public class TanningRackBlock extends BaseEntityBlock {
 	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
 	{
 		return level.getBlockEntity(pos) instanceof TanningRackBlockEntity rack
-				? net.minecraftforge.items.ItemHandlerHelper.calcRedstoneFromInventory(rack.getInventory()) : 0;
+				? net.neoforged.neoforge.items.ItemHandlerHelper.calcRedstoneFromInventory(rack.getInventory()) : 0;
 	}
 
 	@Override

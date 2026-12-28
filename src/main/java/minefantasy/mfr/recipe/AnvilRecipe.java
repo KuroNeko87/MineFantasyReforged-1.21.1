@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,15 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.init.MFRRecipes;
@@ -16,9 +23,7 @@ import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MaterialHelper;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -42,21 +47,20 @@ public class AnvilRecipe extends GridRecipe {
 	public enum Dynamic {
 		NONE, TO_BAR, TO_INGOT;
 
-		static Dynamic byName(String name)
-		{
+		static final Codec<Dynamic> CODEC = Codec.STRING.comapFlatMap(name -> {
 			for (Dynamic dynamic : values())
 				if (dynamic.name().equalsIgnoreCase(name))
-					return dynamic;
-			throw new JsonSyntaxException("Unknown anvil dynamic recipe '" + name + "'");
-		}
+					return DataResult.success(dynamic);
+			return DataResult.error(() -> "Unknown anvil dynamic recipe '" + name + "'");
+		}, dynamic -> dynamic.name().toLowerCase(java.util.Locale.ROOT));
 	}
 
 	private final boolean hotOutput;
 	private final Dynamic dynamic;
 
-	public AnvilRecipe(ResourceLocation id, Common common, boolean hotOutput, Dynamic dynamic)
+	public AnvilRecipe(Common common, boolean hotOutput, Dynamic dynamic)
 	{
-		super(id, common);
+		super(common);
 		this.hotOutput = hotOutput;
 		this.dynamic = dynamic;
 	}
@@ -136,26 +140,27 @@ public class AnvilRecipe extends GridRecipe {
 
 	public static class Serializer implements RecipeSerializer<AnvilRecipe> {
 
+		private static final MapCodec<AnvilRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Common.mapCodec("anvil_tier").forGetter(GridRecipe::common),
+				Codec.BOOL.optionalFieldOf("hot_output", false).forGetter(AnvilRecipe::isHotOutput),
+				Dynamic.CODEC.optionalFieldOf("dynamic", Dynamic.NONE).forGetter(recipe -> recipe.dynamic)
+		).apply(instance, AnvilRecipe::new));
+		private static final StreamCodec<RegistryFriendlyByteBuf, AnvilRecipe> STREAM_CODEC = StreamCodec.composite(
+				Common.STREAM_CODEC, GridRecipe::common,
+				ByteBufCodecs.BOOL, AnvilRecipe::isHotOutput,
+				NeoForgeStreamCodecs.enumCodec(Dynamic.class), recipe -> recipe.dynamic,
+				AnvilRecipe::new);
+
 		@Override
-		public AnvilRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<AnvilRecipe> codec()
 		{
-			return new AnvilRecipe(id, Common.fromJson(id, json, "anvil_tier"), GsonHelper.getAsBoolean(json, "hot_output", false),
-					Dynamic.byName(GsonHelper.getAsString(json, "dynamic", "none")));
+			return CODEC;
 		}
 
 		@Override
-		public AnvilRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, AnvilRecipe> streamCodec()
 		{
-			Common common = Common.fromNetwork(buffer);
-			return new AnvilRecipe(id, common, buffer.readBoolean(), buffer.readEnum(Dynamic.class));
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, AnvilRecipe recipe)
-		{
-			recipe.writeCommon(buffer);
-			buffer.writeBoolean(recipe.hotOutput);
-			buffer.writeEnum(recipe.dynamic);
+			return STREAM_CODEC;
 		}
 	}
 }

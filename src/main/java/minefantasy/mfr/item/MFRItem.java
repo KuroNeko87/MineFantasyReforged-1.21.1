@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.item;
 
+import net.minecraft.network.chat.Component;
 import minefantasy.mfr.material.MFRRarity;
 import minefantasy.mfr.material.MaterialHelper;
 import net.minecraft.world.item.Item;
@@ -14,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
 /** 1.12.2 ItemBaseMFR: a plain item with an MFR rarity (POOR and UNIQUE included) */
-public class MFRItem extends Item {
+public class MFRItem extends Item implements RarityItem {
 
 	protected final MFRRarity mfrRarity;
 
@@ -30,8 +31,14 @@ public class MFRItem extends Item {
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, mfrRarity);
+	}
+
+	@Override
+	public Component getName(ItemStack stack)
+	{
+		return MFRRarity.styleName(stack, super.getName(stack));
 	}
 }

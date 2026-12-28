@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,8 +7,9 @@
 
 package minefantasy.mfr.tool;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.item.MFRItem;
 import minefantasy.mfr.material.CustomMaterial;
@@ -133,20 +134,21 @@ public class CrafterToolItem extends MFRItem implements IToolMFR, IMaterialItem 
 	}
 
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		if (slot != EquipmentSlot.MAINHAND || attackDamage <= 0)
-			return super.getAttributeModifiers(slot, stack);
-		return ImmutableMultimap.of(
-				Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", getAttackDamage(stack), AttributeModifier.Operation.ADDITION),
-				Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", attackSpeed, AttributeModifier.Operation.ADDITION));
+		if (attackDamage <= 0)
+			return super.getDefaultAttributeModifiers(stack);
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getAttackDamage(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build();
 	}
 
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker)
 	{
 		if (attackDamage > 0)
-			stack.hurtAndBreak(1, attacker, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
 		return true;
 	}
 
@@ -175,7 +177,7 @@ public class CrafterToolItem extends MFRItem implements IToolMFR, IMaterialItem 
 
 	/** Knives answer Farmer's Delight's knife actions when it's installed (I3) */
 	@Override
-	public boolean canPerformAction(ItemStack stack, net.minecraftforge.common.ToolAction action)
+	public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility action)
 	{
 		if (tool == Tool.KNIFE && (action == minefantasy.mfr.compat.farmersdelight.FarmersDelightCompat.KNIFE_DIG
 				|| action == minefantasy.mfr.compat.farmersdelight.FarmersDelightCompat.KNIFE_HARVEST)
@@ -188,7 +190,7 @@ public class CrafterToolItem extends MFRItem implements IToolMFR, IMaterialItem 
 	public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner)
 	{
 		if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0F && (tool == Tool.SAW || cutsForFarmersDelight(state)))
-			stack.hurtAndBreak(1, miner, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+			stack.hurtAndBreak(1, miner, EquipmentSlot.MAINHAND);
 		return true;
 	}
 
@@ -233,13 +235,13 @@ public class CrafterToolItem extends MFRItem implements IToolMFR, IMaterialItem 
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return isCustom() ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack);
+		return MFRRarity.styleName(stack, isCustom() ? MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)) : super.getName(stack));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		CustomMaterial haft = MaterialHelper.getHaft(stack);
 		if (haft != CustomMaterialRegistry.NONE)
 			tooltip.add(Component.translatable("item.minefantasyreforged.mod_haft", MaterialHelper.getMaterialName(haft))

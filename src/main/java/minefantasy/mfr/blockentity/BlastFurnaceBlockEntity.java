@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.BlastFurnaceBlock;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.heating.SmithingData;
@@ -38,10 +39,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -56,7 +55,7 @@ import java.util.Set;
  * result, which falls into a crucible under the heater or onto the ground, and fire bursts out of the four sides.
  * Smoke builds up and has to leave through the top (a chimney); a chamber too full of smoke may explode.
  */
-public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuProvider, ISmokeCarrier {
+public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider, ISmokeCarrier {
 
 	public static final int CARBON = 0;
 	public static final int INPUT = 1;
@@ -101,7 +100,7 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 			setChanged();
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -146,7 +145,7 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (BlastFurnaceRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.BLAST_FURNACE.get()))
+		for (BlastFurnaceRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.BLAST_FURNACE.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -157,7 +156,7 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 	{
 		if (input.isEmpty())
 			return null;
-		for (BlastFurnaceRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BLAST_FURNACE.get()))
+		for (BlastFurnaceRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BLAST_FURNACE.get()))
 			if (recipe.matches(input) && (recipe.getResearch().isEmpty() || knownResearch.contains(recipe.getResearch())))
 				return recipe;
 		return null;
@@ -341,7 +340,7 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 			AABB area = new AABB(vent).expandTowards(side.getStepX(), 0, side.getStepZ());
 			for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area))
 			{
-				entity.setSecondsOnFire(5);
+				entity.igniteForSeconds(5);
 				entity.hurt(level.damageSources().inFire(), 8F);
 			}
 		}
@@ -422,10 +421,10 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putBoolean("built", built);
 		tag.putInt("fire_time", fireTime);
 		tag.putInt("carbon_uses", carbonUses);
@@ -437,10 +436,10 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		built = tag.getBoolean("built");
 		fireTime = tag.getInt("fire_time");
 		carbonUses = tag.getInt("carbon_uses");
@@ -455,17 +454,9 @@ public class BlastFurnaceBlockEntity extends SyncedBlockEntity implements MenuPr
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

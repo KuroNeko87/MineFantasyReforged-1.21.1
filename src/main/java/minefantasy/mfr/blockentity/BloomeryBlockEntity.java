@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.BloomeryBlock;
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.heating.SmithingData;
@@ -36,12 +37,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.RangedWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -53,7 +51,7 @@ import java.util.Set;
  * lit; under open sky it smelts 15 seconds per ore into a bloom, which is hammered apart one hot bar at a time.
  * The recipes known are those of the last player who used it (1.12.2 knownResearches).
  */
-public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvider {
+public class BloomeryBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	public static final int INPUT = 0;
 	public static final int CARBON = 1;
@@ -89,7 +87,7 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 		}
 	};
 	/** Hoppers reach the ore and carbon slots; the bloom has to be hammered */
-	private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> new RangedWrapper(inventory, INPUT, BLOOM));
+	private final com.google.common.base.Supplier<IItemHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> new RangedWrapper(inventory, INPUT, BLOOM));
 
 	public BloomeryBlockEntity(BlockPos pos, BlockState state)
 	{
@@ -121,7 +119,7 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	{
 		if (input.isEmpty())
 			return null;
-		for (BloomeryRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BLOOMERY.get()))
+		for (BloomeryRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BLOOMERY.get()))
 			if (recipe.matches(input) && (recipe.getResearch().isEmpty() || knownResearch.contains(recipe.getResearch())))
 				return recipe;
 		return null;
@@ -206,7 +204,7 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 		if (tool != Tool.HAMMER && tool != Tool.HEAVY_HAMMER)
 			return false;
 		float power = ToolHelper.getCrafterEfficiency(held);
-		held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		if (level.random.nextFloat() * 10F < power)
 		{
 			ItemStack bar = inventory.getStackInSlot(BLOOM).copyWithCount(1);
@@ -219,7 +217,7 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 					level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5, player.getZ(), 1));
 			}
 			ItemStack hot = Heatable.createHot(bar, 1200);
-			hot.getOrCreateTag().putBoolean("bloomery", true);
+			hot.update(minefantasy.mfr.init.MFRComponents.HEAT.get(), new minefantasy.mfr.init.MFRComponents.Heat(ItemStack.EMPTY, 0, 0, 0, false, false), heat -> heat.withBloomery(true));
 			ItemEntity drop = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.25, worldPosition.getZ() + 0.5, hot, 0, 0, 0);
 			drop.setPickUpDelay(10);
 			level.addFreshEntity(drop);
@@ -231,8 +229,8 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	@Nullable
 	private BloomeryRecipe findRecipeByResult(ItemStack bar)
 	{
-		for (BloomeryRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BLOOMERY.get()))
-			if (ItemStack.isSameItemSameTags(recipe.getResult().copyWithCount(1), bar))
+		for (BloomeryRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BLOOMERY.get()))
+			if (ItemStack.isSameItemSameComponents(recipe.getResult().copyWithCount(1), bar))
 				return recipe;
 		return null;
 	}
@@ -241,7 +239,7 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (BloomeryRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.BLOOMERY.get()))
+		for (BloomeryRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.BLOOMERY.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -266,10 +264,10 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putFloat("progress_max", progressMax);
 		tag.putBoolean("active", active);
@@ -277,10 +275,10 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		progressMax = tag.getFloat("progress_max");
 		active = tag.getBoolean("active");
@@ -291,17 +289,9 @@ public class BloomeryBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

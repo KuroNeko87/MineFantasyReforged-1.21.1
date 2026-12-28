@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:hide_chestplate"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:hide_large"
+    },
+    {
+      "id": "minecraft:white_wool"
+    }
+  ]
+}

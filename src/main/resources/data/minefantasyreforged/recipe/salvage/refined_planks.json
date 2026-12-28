@@ -1,0 +1,20 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:refined_planks"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:nail"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "refined_wood"
+        }
+      },
+      "count": 4
+    }
+  ]
+}

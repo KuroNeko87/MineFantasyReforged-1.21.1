@@ -1,0 +1,16 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:bookshelf"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:oak_planks",
+      "count": 6
+    },
+    {
+      "id": "minecraft:book",
+      "count": 3
+    }
+  ]
+}

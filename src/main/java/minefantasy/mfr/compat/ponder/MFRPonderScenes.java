@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -22,7 +22,7 @@ import minefantasy.mfr.init.MFRItems;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Which items open which scenes (integration/15_PONDER_COVERAGE_MATRIX.md). Each storyboard name is also its
@@ -39,7 +39,7 @@ public final class MFRPonderScenes {
 
 	static void register(PonderSceneRegistrationHelper<ResourceLocation> registration)
 	{
-		PonderSceneRegistrationHelper<Item> helper = registration.withKeyFunction(ForgeRegistries.ITEMS::getKey);
+		PonderSceneRegistrationHelper<Item> helper = registration.withKeyFunction(BuiltInRegistries.ITEM::getKey);
 
 		// P1: heating
 		helper.forComponents(MFRBlocks.FORGE_STONE.get().asItem())

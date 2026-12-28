@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.block;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.blockentity.TroughBlockEntity;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.material.MaterialHelper;
@@ -20,7 +24,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -46,6 +51,14 @@ import javax.annotation.Nullable;
  * and tongs quench in it without damage. It keeps its water when broken.
  */
 public class TroughBlock extends BaseEntityBlock {
+
+	public static final MapCodec<TroughBlock> CODEC = simpleCodec(TroughBlock::new);
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec()
+	{
+		return CODEC;
+	}
 
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	private static final VoxelShape SHAPE_NS = Block.box(0, 0, 2, 16, 7, 14);
@@ -106,8 +119,13 @@ public class TroughBlock extends BaseEntityBlock {
 
 	/** Buckets and water bottles in and out (1.12.2 TileEntityTrough.interact) */
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (!(level.getBlockEntity(pos) instanceof TroughBlockEntity trough))
 			return InteractionResult.PASS;
@@ -119,14 +137,14 @@ public class TroughBlock extends BaseEntityBlock {
 			result = new ItemStack(Items.BUCKET);
 			change = TroughBlockEntity.BUCKET;
 		}
-		else if (!trough.isFull() && stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER)
+		else if (!trough.isFull() && stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER))
 		{
 			result = new ItemStack(Items.GLASS_BOTTLE);
 			change = TroughBlockEntity.BOTTLE;
 		}
 		else if (trough.getFill() >= TroughBlockEntity.BOTTLE && stack.is(Items.GLASS_BOTTLE))
 		{
-			result = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+			result = PotionContents.createItemStack(Items.POTION, Potions.WATER);
 			change = -TroughBlockEntity.BOTTLE;
 		}
 		else if (trough.getFill() >= TroughBlockEntity.BUCKET && stack.is(Items.BUCKET))

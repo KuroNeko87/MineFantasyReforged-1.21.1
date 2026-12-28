@@ -1,0 +1,37 @@
+{
+  "type": "minefantasyreforged:alloy",
+  "pattern": [
+    "OOF",
+    "SOO"
+  ],
+  "key": {
+    "S": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      }
+    },
+    "O": {
+      "item": "minefantasyreforged:obsidian_rock"
+    },
+    "F": {
+      "item": "minefantasyreforged:flux_strong"
+    }
+  },
+  "crucible_tier": 1,
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "obsidian"
+      }
+    }
+  },
+  "research": "smelt_obsidian",
+  "skill": "artisanry",
+  "skill_xp": 2,
+  "vanilla_xp": 0.5
+}

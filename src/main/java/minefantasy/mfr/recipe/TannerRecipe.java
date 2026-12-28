@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,23 +7,25 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import minefantasy.mfr.tool.Tool;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 
@@ -35,9 +37,8 @@ import javax.annotation.Nullable;
  *  "time": 24, "research": "tanning", "skill": "artisanry", "skill_xp": 1, "vanilla_xp": 0.3}
  * </pre>
  */
-public class TannerRecipe implements Recipe<Container> {
+public class TannerRecipe implements Recipe<SingleRecipeInput> {
 
-	private final ResourceLocation id;
 	private final Ingredient ingredient;
 	private final ItemStack result;
 	private final Tool tool;
@@ -49,10 +50,9 @@ public class TannerRecipe implements Recipe<Container> {
 	private final int skillXp;
 	private final float vanillaXp;
 
-	public TannerRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, Tool tool, int toolTier, int time, String research,
+	public TannerRecipe(Ingredient ingredient, ItemStack result, Tool tool, int toolTier, int time, String research,
 			@Nullable Skill skill, int skillXp, float vanillaXp)
 	{
-		this.id = id;
 		this.ingredient = ingredient;
 		this.result = result;
 		this.tool = tool;
@@ -70,9 +70,9 @@ public class TannerRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(SingleRecipeInput container, Level level)
 	{
-		return matches(container.getItem(0));
+		return matches(container.item());
 	}
 
 	public ItemStack getResult()
@@ -106,6 +106,11 @@ public class TannerRecipe implements Recipe<Container> {
 		return skill;
 	}
 
+	public String getSkillName()
+	{
+		return skill != null ? skill.getName() : "none";
+	}
+
 	public int getSkillXp()
 	{
 		return skillXp;
@@ -117,7 +122,7 @@ public class TannerRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(SingleRecipeInput container, HolderLookup.Provider access)
 	{
 		return result.copy();
 	}
@@ -129,7 +134,7 @@ public class TannerRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result;
 	}
@@ -138,12 +143,6 @@ public class TannerRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, ingredient);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -166,29 +165,36 @@ public class TannerRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<TannerRecipe> {
 
+		private static final MapCodec<TannerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
+				ItemStack.STRICT_CODEC.fieldOf("result").forGetter(TannerRecipe::getResult),
+				RecipeCodecs.TOOL.optionalFieldOf("tool", minefantasy.mfr.tool.Tool.KNIFE).forGetter(TannerRecipe::getTool),
+				Codec.INT.optionalFieldOf("tool_tier", -1).forGetter(TannerRecipe::getToolTier),
+				Codec.INT.optionalFieldOf("time", 10).forGetter(TannerRecipe::getTime),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(TannerRecipe::getResearch),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(TannerRecipe::getSkillName),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(TannerRecipe::getSkillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(TannerRecipe::getVanillaXp)
+		).apply(instance, (ingredient, result, tool, toolTier, time, research, skill, skillXp, vanillaXp) ->
+				new TannerRecipe(ingredient, result, tool, toolTier, time, research, Skill.byName(skill), skillXp, vanillaXp)));
+		private static final StreamCodec<RegistryFriendlyByteBuf, TannerRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
+
 		@Override
-		public TannerRecipe fromJson(ResourceLocation id, JsonObject json)
+		public MapCodec<TannerRecipe> codec()
 		{
-			return new TannerRecipe(id, Ingredient.fromJson(json.get("ingredient")),
-					CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true),
-					Tool.byName(GsonHelper.getAsString(json, "tool", "knife")), GsonHelper.getAsInt(json, "tool_tier", -1),
-					GsonHelper.getAsInt(json, "time", 10), GsonHelper.getAsString(json, "research", ""),
-					Skill.byName(GsonHelper.getAsString(json, "skill", "none")), GsonHelper.getAsInt(json, "skill_xp", 0),
-					GsonHelper.getAsFloat(json, "vanilla_xp", 0F));
+			return CODEC;
 		}
 
 		@Override
-		public TannerRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public StreamCodec<RegistryFriendlyByteBuf, TannerRecipe> streamCodec()
 		{
-			return new TannerRecipe(id, Ingredient.fromNetwork(buffer), buffer.readItem(), Tool.byName(buffer.readUtf()), buffer.readVarInt(),
-					buffer.readVarInt(), buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
+			return STREAM_CODEC;
 		}
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, TannerRecipe recipe)
+		private static void write(RegistryFriendlyByteBuf buffer, TannerRecipe recipe)
 		{
-			recipe.ingredient.toNetwork(buffer);
-			buffer.writeItem(recipe.result);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
 			buffer.writeUtf(recipe.tool.getName());
 			buffer.writeVarInt(recipe.toolTier);
 			buffer.writeVarInt(recipe.time);
@@ -196,6 +202,12 @@ public class TannerRecipe implements Recipe<Container> {
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
+		}
+
+		private static TannerRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			return new TannerRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer), Tool.byName(buffer.readUtf()), buffer.readVarInt(),
+					buffer.readVarInt(), buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
 		}
 	}
 }

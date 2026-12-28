@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,27 +7,21 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonObject;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
 /**
  * {@code {"type": "minefantasyreforged:config", "option": "hardcore_ingots"}}: true when that common config option is on.
- * Replaces the 1.12.2 hcc* recipe conditions (wrap it in forge:not for the old "not" uses).
+ * Replaces the 1.12.2 hcc* recipe conditions (wrap it in neoforge:not for the old "not" uses).
  */
 public record ConfigCondition(String option) implements ICondition {
 
-	public static final ResourceLocation ID = MineFantasyReforged.id("config");
-
-	private static final Map<String, Supplier<ForgeConfigSpec.BooleanValue>> OPTIONS = Map.ofEntries(
+	private static final Map<String, Supplier<ModConfigSpec.BooleanValue>> OPTIONS = Map.ofEntries(
 			opt("hardcore_ingots", () -> MFRConfig.HARDCORE_INGOTS),
 			opt("allow_stone_age", () -> MFRConfig.ALLOW_STONE_AGE),
 			opt("prevent_furnace_food", () -> MFRConfig.PREVENT_FURNACE_FOOD),
@@ -42,7 +36,7 @@ public record ConfigCondition(String option) implements ICondition {
 			opt("easy_research", () -> MFRConfig.EASY_RESEARCH),
 			opt("fd_progression", () -> minefantasy.mfr.compat.common.CompatConfig.FD_PROGRESSION));
 
-	private static Map.Entry<String, Supplier<ForgeConfigSpec.BooleanValue>> opt(String name, Supplier<ForgeConfigSpec.BooleanValue> value)
+	private static Map.Entry<String, Supplier<ModConfigSpec.BooleanValue>> opt(String name, Supplier<ModConfigSpec.BooleanValue> value)
 	{
 		return Map.entry(name, value);
 	}
@@ -50,49 +44,30 @@ public record ConfigCondition(String option) implements ICondition {
 	/** Looks an option up by name (knowledge pages use the same names); false for unknown options */
 	public static boolean isEnabled(String option)
 	{
-		Supplier<ForgeConfigSpec.BooleanValue> value = OPTIONS.get(option);
+		Supplier<ModConfigSpec.BooleanValue> value = OPTIONS.get(option);
 		return value != null && MFRConfig.get(value.get());
 	}
 
+	public static final com.mojang.serialization.MapCodec<ConfigCondition> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(
+			instance -> instance.group(com.mojang.serialization.Codec.STRING.fieldOf("option").forGetter(ConfigCondition::option))
+					.apply(instance, ConfigCondition::new));
+
 	@Override
-	public ResourceLocation getID()
+	public com.mojang.serialization.MapCodec<? extends ICondition> codec()
 	{
-		return ID;
+		return CODEC;
 	}
 
 	@Override
 	public boolean test(IContext context)
 	{
-		Supplier<ForgeConfigSpec.BooleanValue> value = OPTIONS.get(option);
+		Supplier<ModConfigSpec.BooleanValue> value = OPTIONS.get(option);
 		if (value == null)
 		{
 			MineFantasyReforged.LOG.warn("Unknown config option in recipe condition: {}", option);
 			return false;
 		}
-		ForgeConfigSpec.BooleanValue config = value.get();
+		ModConfigSpec.BooleanValue config = value.get();
 		return MFRConfig.COMMON_SPEC.isLoaded() ? config.get() : config.getDefault();
-	}
-
-	public static final class Serializer implements IConditionSerializer<ConfigCondition> {
-
-		public static final Serializer INSTANCE = new Serializer();
-
-		@Override
-		public void write(JsonObject json, ConfigCondition value)
-		{
-			json.addProperty("option", value.option);
-		}
-
-		@Override
-		public ConfigCondition read(JsonObject json)
-		{
-			return new ConfigCondition(GsonHelper.getAsString(json, "option"));
-		}
-
-		@Override
-		public ResourceLocation getID()
-		{
-			return ID;
-		}
 	}
 }

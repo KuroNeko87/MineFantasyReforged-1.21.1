@@ -1,0 +1,19 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:paint_brush"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:white_wool"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "refined_wood"
+        }
+      }
+    }
+  ]
+}

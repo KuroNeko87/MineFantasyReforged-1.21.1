@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:minecart"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 5
+    }
+  ]
+}

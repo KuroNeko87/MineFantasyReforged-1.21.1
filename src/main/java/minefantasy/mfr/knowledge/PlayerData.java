@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -15,11 +15,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
@@ -34,7 +29,31 @@ import java.util.Set;
  */
 public class PlayerData {
 
-	public static final Capability<PlayerData> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
+	public static final net.neoforged.neoforge.registries.DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENTS =
+			net.neoforged.neoforge.registries.DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES, MineFantasyReforged.MOD_ID);
+	/**
+	 * Every player carries one (1.20.1: a capability). Kept through death (copyOnDeath) and, as every serialisable
+	 * attachment, through the other player clones (returning from the End).
+	 */
+	public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<PlayerData>> ATTACHMENT =
+			ATTACHMENTS.register("player_data", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(PlayerData::new)
+					.serialize(new net.neoforged.neoforge.attachment.IAttachmentSerializer<CompoundTag, PlayerData>() {
+						@Override
+						public PlayerData read(net.neoforged.neoforge.attachment.IAttachmentHolder holder, CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider)
+						{
+							PlayerData data = new PlayerData();
+							data.load(tag);
+							return data;
+						}
+
+						@Override
+						public CompoundTag write(PlayerData data, net.minecraft.core.HolderLookup.Provider provider)
+						{
+							return data.save();
+						}
+					})
+					.copyOnDeath()
+					.build());
 	public static final ResourceLocation ID = MineFantasyReforged.id("player_data");
 
 	private final Map<Skill, SkillProgress> skills = new EnumMap<>(Skill.class);
@@ -50,24 +69,10 @@ public class PlayerData {
 			skills.put(skill, new SkillProgress());
 	}
 
-	/** Never null for players: the capability is attached to every player */
-	private static boolean fallbackLogged;
-
-	/**
-	 * The player's data. Without the capability (a player whose capabilities were invalidated, i.e. removed and not
-	 * revived) this returns a detached object whose changes are not kept; that is logged once (MFR-024).
-	 */
+	/** Never null for players: every player carries the attachment */
 	public static PlayerData get(Player player)
 	{
-		return player.getCapability(CAPABILITY).orElseGet(() -> {
-			if (!fallbackLogged)
-			{
-				fallbackLogged = true;
-				MineFantasyReforged.LOG.warn("Player data requested for {} without its capability (player removed?); changes to it are not kept. Logged once.",
-						player.getGameProfile().getName());
-			}
-			return new PlayerData();
-		});
+		return player.getData(ATTACHMENT);
 	}
 
 	public SkillProgress getSkill(Skill skill)
@@ -170,41 +175,5 @@ public class PlayerData {
 	{
 		for (int i = 0; i < list.size(); i++)
 			into.add(list.getString(i));
-	}
-
-	public static class Provider implements ICapabilitySerializable<CompoundTag> {
-
-		private final PlayerData data = new PlayerData();
-		private LazyOptional<PlayerData> optional = LazyOptional.of(() -> data);
-
-		/**
-		 * Called when the player's capabilities are invalidated (removal, death, dimension change): every LazyOptional
-		 * handed out so far stops resolving (MFR-024). Forge answers queries with an empty optional while the
-		 * capabilities are invalid; after reviveCaps (used by the clone event) a fresh one is handed out.
-		 */
-		public void invalidate()
-		{
-			optional.invalidate();
-		}
-
-		@Override
-		public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
-		{
-			if (!optional.isPresent())
-				optional = LazyOptional.of(() -> data);
-			return CAPABILITY.orEmpty(capability, optional);
-		}
-
-		@Override
-		public CompoundTag serializeNBT()
-		{
-			return data.save();
-		}
-
-		@Override
-		public void deserializeNBT(CompoundTag tag)
-		{
-			data.load(tag);
-		}
 	}
 }

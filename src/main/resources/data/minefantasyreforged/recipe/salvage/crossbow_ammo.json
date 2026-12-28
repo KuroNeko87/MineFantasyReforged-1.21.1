@@ -1,0 +1,24 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_ammo"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:tungsten_gears"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      },
+      "count": 7
+    }
+  ]
+}

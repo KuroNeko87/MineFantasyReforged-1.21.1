@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -9,12 +9,20 @@ package minefantasy.mfr.network;
 
 import minefantasy.mfr.stamina.ClientStamina;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
 /** Server -> client: the receiving player's stamina bar, fat and eat delay */
-public record StaminaSyncPacket(float value, float max, float bonus, float flash, float fat, float eatDelay) {
+public record StaminaSyncPacket(float value, float max, float bonus, float flash, float fat, float eatDelay) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<StaminaSyncPacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("stamina_sync"));
+
+	@Override
+	public Type<StaminaSyncPacket> type()
+	{
+		return TYPE;
+	}
+
 
 	public void encode(FriendlyByteBuf buf)
 	{
@@ -38,7 +46,7 @@ public record StaminaSyncPacket(float value, float max, float bonus, float flash
 				&& flash <= other.flash && Math.abs(fat - other.fat) < 1F && (eatDelay > 0) == (other.eatDelay > 0) && eatDelay <= other.eatDelay;
 	}
 
-	public void handle(Supplier<NetworkEvent.Context> context)
+	public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 	{
 		ClientStamina.value = value;
 		ClientStamina.max = max;
@@ -46,6 +54,5 @@ public record StaminaSyncPacket(float value, float max, float bonus, float flash
 		ClientStamina.flash = flash;
 		ClientStamina.fat = fat;
 		ClientStamina.eatDelay = eatDelay;
-		context.get().setPacketHandled(true);
 	}
 }

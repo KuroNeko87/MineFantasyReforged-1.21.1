@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -102,13 +102,13 @@ public class DragonEntity extends Monster {
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		super.defineSynchedData();
-		entityData.define(TIER, 0);
-		entityData.define(BREED, 0);
-		entityData.define(TERRESTRIAL, false);
-		entityData.define(JAW, 0);
+		super.defineSynchedData(builder);
+		builder.define(TIER, 0);
+		builder.define(BREED, 0);
+		builder.define(TERRESTRIAL, false);
+		builder.define(JAW, 0);
 	}
 
 	// ------------------------------------------------------------------ breed and age
@@ -138,21 +138,22 @@ public class DragonEntity extends Monster {
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(DragonBreed.getHealth(tier));
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DragonBreed.getBite(tier));
 		setHealth(getMaxHealth());
-		setMaxUpStep(1.25F + tier * 0.25F);
+		getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.25F + tier * 0.25F);
 		xpReward = 50 * (tier + 1);
 		bossEvent.setName(getDisplayName());
 		refreshDimensions();
 	}
 
-	public float getScale()
+	/** Size by age; not {@link #getScale()}, the scale attribute's, which the 1.21 renderer applies on its own */
+	public float getDragonScale()
 	{
 		return 0.6F + getTier() * 0.2F;
 	}
 
 	@Override
-	public EntityDimensions getDimensions(Pose pose)
+	protected EntityDimensions getDefaultDimensions(Pose pose)
 	{
-		return super.getDimensions(pose).scale(getScale());
+		return super.getDefaultDimensions(pose).scale(getDragonScale());
 	}
 
 	@Override
@@ -188,11 +189,10 @@ public class DragonEntity extends Monster {
 
 	@Nullable
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data,
-			@Nullable CompoundTag tag)
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data)
 	{
 		setDragon(getRandomTier());
-		return super.finalizeSpawn(level, difficulty, reason, data, tag);
+		return super.finalizeSpawn(level, difficulty, reason, data);
 	}
 
 	@Override
@@ -302,7 +302,7 @@ public class DragonEntity extends Monster {
 	public boolean causeFallDamage(float distance, float multiplier, DamageSource source)
 	{
 		if (isTerrestrial() && !level().isClientSide)
-			stomp(Math.min(distance / 2F, 3F) * getScale() / 2F);
+			stomp(Math.min(distance / 2F, 3F) * getDragonScale() / 2F);
 		return false;
 	}
 
@@ -330,7 +330,7 @@ public class DragonEntity extends Monster {
 			for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-r, -1, -r), blockPosition().offset(r, 2, r)))
 			{
 				BlockState state = level().getBlockState(pos);
-				if (state.is(net.minecraftforge.common.Tags.Blocks.GLASS) || state.is(net.minecraftforge.common.Tags.Blocks.GLASS_PANES))
+				if (state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS) || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES))
 				{
 					level().playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1F, 0.75F + random.nextFloat() * 0.5F);
 					level().destroyBlock(pos, false);
@@ -365,9 +365,10 @@ public class DragonEntity extends Monster {
 	// ------------------------------------------------------------------ drops
 
 	@Override
-	protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)
+	protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, boolean recentlyHit)
 	{
-		super.dropCustomDeathLoot(source, looting, recentlyHit);
+		super.dropCustomDeathLoot(serverLevel, source, recentlyHit);
+		int looting = minefantasy.mfr.util.Enchants.looting(source);
 		int tier = getTier();
 		int count = getLootCount(tier) + random.nextInt(looting + 1);
 		for (int i = 0; i < count; i++)
@@ -482,7 +483,7 @@ public class DragonEntity extends Monster {
 			int tier = DragonBreed.clamp(tag.getInt("Tier"));
 			entityData.set(TIER, tier);
 			entityData.set(BREED, DragonBreed.byName(tag.getString("Breed")).ordinal());
-			setMaxUpStep(1.25F + tier * 0.25F);
+			getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.25F + tier * 0.25F);
 			xpReward = 50 * (tier + 1);
 			bossEvent.setName(getDisplayName());
 			refreshDimensions();

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -179,7 +181,7 @@ public class StructureGenDSRoomSml2 extends StructureModule {
 		placeChest(world,width - 3, 1, 7, StructureLoot.DWARVEN_HOME_RICH);
 	}
 
-	private void placeChest(Level world, int x, int y, int z, ResourceLocation loot) {
+	private void placeChest(Level world, int x, int y, int z, ResourceKey<LootTable> loot) {
 		placeChest(x, y, z, facing.getCounterClockWise(), loot);
 	}
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:bricks"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:brick",
+      "count": 4
+    }
+  ]
+}

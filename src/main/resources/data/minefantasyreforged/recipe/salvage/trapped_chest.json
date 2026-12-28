@@ -1,0 +1,14 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:trapped_chest"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:chest"
+    },
+    {
+      "id": "minecraft:tripwire_hook"
+    }
+  ]
+}

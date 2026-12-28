@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bomb_press"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:iron_frame"
+    },
+    {
+      "id": "minecraft:lever"
+    },
+    {
+      "id": "minefantasyreforged:bolt",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:iron_strut",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:bronze_gears",
+      "count": 2
+    }
+  ]
+}

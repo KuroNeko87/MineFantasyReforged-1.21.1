@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.bomb;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.MFRItem;
 import minefantasy.mfr.material.MFRRarity;
 import net.minecraft.ChatFormatting;
@@ -68,7 +69,7 @@ public class BombComponentItem extends MFRItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("bomb.component.name").withStyle(ChatFormatting.GOLD));
 		tooltip.add(Component.translatable("bomb.component." + type.name).withStyle(ChatFormatting.ITALIC));

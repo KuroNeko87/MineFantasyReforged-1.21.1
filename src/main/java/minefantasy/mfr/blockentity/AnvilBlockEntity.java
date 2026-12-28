@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.AnvilBlock;
 import minefantasy.mfr.heating.Heatable;
 import minefantasy.mfr.init.MFRBlockEntities;
@@ -33,10 +34,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 
@@ -47,7 +46,7 @@ import javax.annotation.Nullable;
  * ruined. A lower tier hammer than the recipe asks for doubles every push. Sneak-left-click "upsets" the work back a
  * step.
  */
-public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider {
+public class AnvilBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	/** Ticks between two hits that count (about 6 a second) */
 	public static final int MIN_HIT_INTERVAL = 3;
@@ -66,7 +65,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 			}
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	@Nullable
 	private GridRecipe.Craft craft;
@@ -192,7 +191,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	private GridRecipe.Craft findCraft()
 	{
 		CraftingGrid grid = CraftingGrid.of(inventory, WIDTH, HEIGHT);
-		for (AnvilRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ANVIL.get()))
+		for (AnvilRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.ANVIL.get()))
 		{
 			GridRecipe.Craft found = recipe.match(grid);
 			if (found != null)
@@ -208,7 +207,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		ItemStack catalyst = inventory.getStackInSlot(OUTPUT);
 		if (catalyst.isEmpty())
 			return null;
-		for (minefantasy.mfr.recipe.SpecialRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.SPECIAL.get()))
+		for (minefantasy.mfr.recipe.SpecialRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.SPECIAL.get()))
 			if (recipe.matches(crafted, catalyst))
 				return recipe;
 		return null;
@@ -257,7 +256,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		if (output.isEmpty() || result.isEmpty() || special != null)
 			return true;
 		ItemStack current = inventory.getStackInSlot(OUTPUT);
-		return ItemStack.isSameItemSameTags(output, result) && current.getCount() + result.getCount() <= output.getMaxStackSize();
+		return ItemStack.isSameItemSameComponents(output, result) && current.getCount() + result.getCount() <= output.getMaxStackSize();
 	}
 
 	public boolean knowsCraft(Player player)
@@ -284,7 +283,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		lastHit = now;
 		int toolTier = ToolHelper.getCrafterTier(held);
 		float efficiency = ToolHelper.getCrafterEfficiency(held) * (rightClick ? 0.75F : 1.0F);
-		held.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		if (knowsCraft(player) && canCraft() && tool == recipe.getTool())
 		{
 			float push = 1.0F;
@@ -370,14 +369,14 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		}
 		result = applyQuality(result);
 		if (result.getMaxStackSize() == 1)
-			result.getOrCreateTag().putString(ToolHelper.CRAFTED_BY_TAG, player.getName().getString());
+			result.set(minefantasy.mfr.init.MFRComponents.CRAFTED_BY.get(), player.getName().getString());
 		int temperature = calcAverageTemp();
 		if (recipe.isHotOutput() && temperature > 0)
 			result = Heatable.createHot(result, temperature);
 		ItemStack output = inventory.getStackInSlot(OUTPUT);
 		if (output.isEmpty() || replaceCatalyst)
 			inventory.setStackInSlot(OUTPUT, result);
-		else if (ItemStack.isSameItemSameTags(Heatable.unwrap(output), Heatable.unwrap(result))
+		else if (ItemStack.isSameItemSameComponents(Heatable.unwrap(output), Heatable.unwrap(result))
 				&& output.getCount() + result.getCount() <= Heatable.unwrap(output).getMaxStackSize())
 			inventory.setStackInSlot(OUTPUT, merge(output, result));
 		else
@@ -448,10 +447,11 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 		for (int slot = 0; slot < OUTPUT; slot++)
 		{
 			ItemStack part = Heatable.unwrap(inventory.getStackInSlot(slot));
-			if (part.getTag() != null && part.getTag().contains(ToolHelper.INFERIOR_TAG))
+			Boolean partInferior = part.get(minefantasy.mfr.init.MFRComponents.INFERIOR.get());
+			if (partInferior != null)
 			{
 				parts++;
-				points += part.getTag().getBoolean(ToolHelper.INFERIOR_TAG) ? -50F : 100F;
+				points += partInferior ? -50F : 100F;
 			}
 		}
 		if (parts == 0 || points <= 0)
@@ -465,7 +465,7 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	private static void setTrait(ItemStack stack, boolean inferior)
 	{
 		if (stack.getMaxStackSize() == 1 && stack.isDamageableItem())
-			stack.getOrCreateTag().putBoolean(ToolHelper.INFERIOR_TAG, inferior);
+			stack.set(minefantasy.mfr.init.MFRComponents.INFERIOR.get(), inferior);
 	}
 
 	/** Takes one of each grid item, leaving container items behind (1.12.2 consumeResources) */
@@ -575,18 +575,18 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putFloat("progress", progress);
 		tag.putFloat("progress_max", progressMax);
 		tag.putFloat("quality", qualityBalance);
 		tag.putFloat("left_hit", leftHit);
 		tag.putFloat("right_hit", rightHit);
 		tag.putFloat("threshold", threshold);
-		tag.put("result", resultStack.save(new CompoundTag()));
-		tag.put("special_result", specialStack.save(new CompoundTag()));
+		tag.put("result", resultStack.saveOptional(registries));
+		tag.put("special_result", specialStack.saveOptional(registries));
 		tag.putString("tool", toolName);
 		tag.putInt("required_hammer_tier", requiredToolTier);
 		tag.putInt("required_anvil_tier", requiredAnvilTier);
@@ -594,18 +594,18 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getFloat("progress");
 		progressMax = tag.getFloat("progress_max");
 		qualityBalance = tag.getFloat("quality");
 		leftHit = tag.getFloat("left_hit");
 		rightHit = tag.getFloat("right_hit");
 		threshold = tag.contains("threshold") ? tag.getFloat("threshold") : 0.1F;
-		resultStack = ItemStack.of(tag.getCompound("result"));
-		specialStack = ItemStack.of(tag.getCompound("special_result"));
+		resultStack = ItemStack.parseOptional(registries, tag.getCompound("result"));
+		specialStack = ItemStack.parseOptional(registries, tag.getCompound("special_result"));
 		toolName = tag.getString("tool");
 		requiredToolTier = tag.getInt("required_hammer_tier");
 		requiredAnvilTier = tag.getInt("required_anvil_tier");
@@ -613,17 +613,9 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements MenuProvider 
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

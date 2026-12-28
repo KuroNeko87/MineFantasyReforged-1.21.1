@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.client.stamina;
 
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.network.DodgePacket;
@@ -19,14 +20,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /** The client side of stamina: losing balance, heavy breathing, dodging (1.12.2 PlayerTickHandler, CombatMechanics) */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, value = Dist.CLIENT)
 public final class StaminaClientEvents {
 
 	/** Degrees a lost balance pulls the view per tick */
@@ -35,10 +36,8 @@ public final class StaminaClientEvents {
 	private StaminaClientEvents() {}
 
 	@SubscribeEvent
-	public static void onClientTick(TickEvent.ClientTickEvent event)
+	public static void onClientTick(ClientTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END)
-			return;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 		{

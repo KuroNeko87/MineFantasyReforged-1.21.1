@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -33,10 +33,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,7 +61,7 @@ public final class DataPrecedenceTests {
 
 	private static Source src(String id, String pack, int rank)
 	{
-		return new Source(new ResourceLocation(id), pack, rank);
+		return new Source(ResourceLocation.parse(id), pack, rank);
 	}
 
 	private static SourcedJson file(Source source, String json)
@@ -246,7 +246,7 @@ public final class DataPrecedenceTests {
 			for (JsonElement e : GsonHelper.getAsJsonArray(file.json().getAsJsonObject(), "entries"))
 			{
 				JsonObject entry = e.getAsJsonObject();
-				Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(GsonHelper.getAsString(entry, "item")));
+				Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(entry, "item")));
 				ArmourWeights.Entry w = ArmourWeights.get(new ItemStack(item));
 				checked++;
 				if (w == null || w.weight() != GsonHelper.getAsFloat(entry, "weight")
@@ -269,7 +269,7 @@ public final class DataPrecedenceTests {
 		for (SourcedJson file : builtIn(manager, "random_drops"))
 		{
 			JsonObject json = file.json().getAsJsonObject();
-			Item drop = ForgeRegistries.ITEMS.getValue(new ResourceLocation(GsonHelper.getAsString(GsonHelper.getAsJsonObject(json, "drop"), "item")));
+			Item drop = BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(GsonHelper.getAsJsonObject(json, "drop"), "item")));
 			float chance = GsonHelper.getAsFloat(json, "chance");
 			checked++;
 			if (RandomDrops.getEntries().stream().noneMatch(e -> e.drop().is(drop) && e.chance() == chance))

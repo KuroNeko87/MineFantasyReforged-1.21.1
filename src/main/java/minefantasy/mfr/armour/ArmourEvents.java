@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.armour;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import minefantasy.mfr.util.HurtStage;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraft.resources.ResourceLocation;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
 import net.minecraft.sounds.SoundEvents;
@@ -22,12 +26,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import java.util.UUID;
 
@@ -36,10 +38,10 @@ import java.util.UUID;
  * metal, can make weak arrows glance off, and slows a heavily laden wearer (1.12.2 ISpecialArmor, TacticalManager
  * resistances and applyArmourWeight, CombatMechanics' arrow deflection).
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class ArmourEvents {
 
-	private static final UUID WEIGHT_SPEED_UUID = UUID.fromString("c3b6e0b4-5a0c-4b8e-9f1e-5d2a7f3b8c61");
+	private static final ResourceLocation WEIGHT_SPEED_ID = minefantasy.mfr.MineFantasyReforged.id("armour_weight_speed");
 	private static final String DEFLECTED = "mfr_deflected";
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -94,18 +96,20 @@ public final class ArmourEvents {
 
 	/** After the combat pipeline (parries, power attacks) and before vanilla armour */
 	@SubscribeEvent(priority = EventPriority.LOW)
-	public static void onHurt(LivingHurtEvent event)
+	public static void onHurt(LivingIncomingDamageEvent event)
 	{
-		LivingEntity target = event.getEntity();
-		if (target.level().isClientSide)
-			return;
-		DamageSource source = event.getSource();
-		float damage = event.getAmount() * getResistance(target, source);
+		if (!event.getEntity().level().isClientSide)
+			HurtStage.add(event, ArmourEvents::hurt);
+	}
+
+	private static float hurt(LivingEntity target, DamageSource source, float amount)
+	{
+		float damage = amount * getResistance(target, source);
 		if (damage <= 0F && source.is(DamageTypeTags.IS_FIRE))
 			target.clearFire();
 		if (damage > 0F)
 			damage = reduce(target, source, damage, true);
-		event.setAmount(damage);
+		return damage;
 	}
 
 	/**
@@ -113,7 +117,7 @@ public final class ArmourEvents {
 	 * CombatMechanics.initAttack; there only resistances counted, which never brought an arrow that low)
 	 */
 	@SubscribeEvent(priority = EventPriority.LOW)
-	public static void onAttack(LivingAttackEvent event)
+	public static void onAttack(LivingIncomingDamageEvent event)
 	{
 		LivingEntity target = event.getEntity();
 		DamageSource source = event.getSource();
@@ -142,23 +146,23 @@ public final class ArmourEvents {
 
 	/** Heavy loads slow you down, from 20 kg (1.12.2 applyArmourWeight) */
 	@SubscribeEvent
-	public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+	public static void onPlayerTick(PlayerTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide || event.player.tickCount % 10 != 0)
+		if (event.getEntity().level().isClientSide || event.getEntity().tickCount % 10 != 0)
 			return;
-		Player player = event.player;
+		Player player = event.getEntity();
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null)
 			return;
 		float percent = player.isCreative() || player.isSpectator() || !MFRConfig.get(MFRConfig.ARMOUR_SLOWS) ? 100F
 				: ArmourCalculator.getSpeedPercent(player);
 		double amount = percent / 100.0 - 1.0;
-		AttributeModifier current = speed.getModifier(WEIGHT_SPEED_UUID);
-		if (current != null && Math.abs(current.getAmount() - amount) < 1.0E-4)
+		AttributeModifier current = speed.getModifier(WEIGHT_SPEED_ID);
+		if (current != null && Math.abs(current.amount() - amount) < 1.0E-4)
 			return;
 		if (current != null)
-			speed.removeModifier(WEIGHT_SPEED_UUID);
+			speed.removeModifier(WEIGHT_SPEED_ID);
 		if (amount < 0)
-			speed.addTransientModifier(new AttributeModifier(WEIGHT_SPEED_UUID, "MFR armour weight", amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+			speed.addTransientModifier(new AttributeModifier(WEIGHT_SPEED_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 }

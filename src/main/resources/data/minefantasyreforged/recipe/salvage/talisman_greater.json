@@ -1,0 +1,28 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:talisman_greater"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:nether_star"
+    },
+    {
+      "id": "minecraft:diamond",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:talisman_lesser"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "gold"
+        }
+      },
+      "count": 4
+    }
+  ],
+  "vanilla_xp": 0.4
+}

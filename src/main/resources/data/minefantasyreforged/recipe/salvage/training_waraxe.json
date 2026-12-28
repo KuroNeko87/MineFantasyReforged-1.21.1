@@ -1,0 +1,24 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:training_waraxe"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:oak_planks",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:nail"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      },
+      "count": 2
+    }
+  ]
+}

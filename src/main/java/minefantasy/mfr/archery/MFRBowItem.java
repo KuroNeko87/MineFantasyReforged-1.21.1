@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,9 @@
 
 package minefantasy.mfr.archery;
 
+import minefantasy.mfr.util.Enchants;
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.init.MFRSounds;
 import minefantasy.mfr.item.IMaterialItem;
@@ -34,7 +37,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
@@ -47,7 +50,7 @@ import java.util.function.Consumer;
  * and dragonforged bows pass their design to the arrow (banes, setting the target alight). Vanilla arrows fly
  * slower and wider from it (common config {@code weapons}).
  */
-public class MFRBowItem extends BowItem implements IMaterialItem {
+public class MFRBowItem extends BowItem implements IMaterialItem, RarityItem {
 
 	private static final DecimalFormat FORMAT = new DecimalFormat("#.##");
 	/** 1.12.2 EnumBowType.SHORTBOW: one second to draw, everything else x1 */
@@ -101,9 +104,9 @@ public class MFRBowItem extends BowItem implements IMaterialItem {
 		if (!(user instanceof Player player))
 			return;
 		boolean creative = player.getAbilities().instabuild;
-		boolean infinity = creative || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, bow) > 0;
+		boolean infinity = creative || Enchants.level(bow, Enchantments.INFINITY) > 0;
 		ItemStack ammo = player.getProjectile(bow);
-		int charge = ForgeEventFactory.onArrowLoose(bow, level, player, getUseDuration(bow) - timeLeft, !ammo.isEmpty() || infinity);
+		int charge = EventHooks.onArrowLoose(bow, level, player, getUseDuration(bow, player) - timeLeft, !ammo.isEmpty() || infinity);
 		if (charge < 0 || ammo.isEmpty() && !infinity)
 			return;
 		if (ammo.isEmpty())
@@ -111,13 +114,15 @@ public class MFRBowItem extends BowItem implements IMaterialItem {
 		if (getPowerForTime(charge) < 0.1F)
 			return;
 		float firepower = Math.max(0.1F, getFirepower(bow, charge));
-		boolean free = creative || ammo.getItem() instanceof ArrowItem arrowItem && arrowItem.isInfinite(ammo, bow, player);
+		// 1.20.1 Forge's ArrowItem.isInfinite: Infinity keeps plain arrows only
+		boolean free = creative || ammo.getItem() instanceof ArrowItem arrowItem && (arrowItem.isInfinite(ammo, bow, player)
+				|| arrowItem.getClass() == ArrowItem.class && Enchants.level(bow, Enchantments.INFINITY) > 0);
 
 		if (!level.isClientSide)
 		{
 			ArrowItem arrowItem = ammo.getItem() instanceof ArrowItem item ? item : (ArrowItem) Items.ARROW;
-			AbstractArrow arrow = customArrow(arrowItem.createArrow(level, ammo, player));
-			int powerLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, bow);
+			AbstractArrow arrow = customArrow(arrowItem.createArrow(level, ammo, player, bow), ammo, bow);
+			int powerLevel = Enchants.level(bow, Enchantments.POWER);
 			float speed;
 			float spread;
 			if (arrow instanceof MFRArrowEntity mfrArrow)
@@ -137,16 +142,15 @@ public class MFRBowItem extends BowItem implements IMaterialItem {
 				boolean special = ammo.is(Items.TIPPED_ARROW) || ammo.is(Items.SPECTRAL_ARROW);
 				spread = MFRConfig.getF(special ? MFRConfig.VANILLA_SPECIAL_ARROW_SPREAD : MFRConfig.VANILLA_ARROW_SPREAD) * SPREAD;
 				speed = firepower * VELOCITY * MFRConfig.getF(special ? MFRConfig.VANILLA_SPECIAL_ARROW_FIREPOWER : MFRConfig.VANILLA_ARROW_FIREPOWER);
-				if (powerLevel > 0)
-					arrow.setBaseDamage(arrow.getBaseDamage() + powerLevel * 0.5D + 0.5D);
+				// Power, Punch and Flame: vanilla arrows take them from the bow they were fired from (1.21)
 			}
 			arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0F, speed, spread);
-			int punch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, bow);
-			if (punch > 0)
-				arrow.setKnockback(punch);
-			if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, bow) > 0)
-				arrow.setSecondsOnFire(100);
-			bow.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
+			int punch = Enchants.level(bow, Enchantments.PUNCH);
+			if (punch > 0 && arrow instanceof MFRArrowEntity mfrArrow)
+				mfrArrow.setKnockback(punch);
+			if (Enchants.level(bow, Enchantments.FLAME) > 0)
+				arrow.igniteForSeconds(100);
+			bow.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(player.getUsedItemHand()));
 			if (free || creative && (ammo.is(Items.SPECTRAL_ARROW) || ammo.is(Items.TIPPED_ARROW)))
 				arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 			level.addFreshEntity(arrow);
@@ -166,7 +170,7 @@ public class MFRBowItem extends BowItem implements IMaterialItem {
 	/** For the "pull" model property: 0 to 1 over the bow's own draw time */
 	public float getPull(ItemStack bow, LivingEntity user)
 	{
-		return (getUseDuration(bow) - user.getUseItemRemainingTicks()) / getMaxCharge(bow);
+		return (getUseDuration(bow, user) - user.getUseItemRemainingTicks()) / getMaxCharge(bow);
 	}
 
 	// ------------------------------------------------------------------ materials
@@ -208,19 +212,19 @@ public class MFRBowItem extends BowItem implements IMaterialItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(MaterialHelper.getHaft(stack)));
+		return MFRRarity.styleName(stack, Component.translatable(getDescriptionId(stack), MaterialHelper.getMaterialName(MaterialHelper.getHaft(stack))));
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, rarity);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		CustomMaterial metal = MaterialHelper.getMain(stack);
 		if (metal != CustomMaterialRegistry.NONE)
 			tooltip.add(Component.translatable("item.minefantasyreforged.mod_joint", MaterialHelper.getMaterialName(metal))

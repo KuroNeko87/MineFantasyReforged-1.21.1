@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.init.MFRSounds;
 import minefantasy.mfr.knowledge.Skill;
@@ -67,8 +68,13 @@ public class SalvageBlock extends Block {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	{
+		return Interactions.item(interact(state, level, pos, player, hand, hit));
+	}
+
+	/** The 1.20.1 right click, for each hand */
+	private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
 		if (hand != InteractionHand.MAIN_HAND)
 			return InteractionResult.PASS;
@@ -108,7 +114,7 @@ public class SalvageBlock extends Block {
 	@Nullable
 	private static SalvageRecipe findRecipe(Level level, Player player, ItemStack stack)
 	{
-		for (SalvageRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.SALVAGE.get()))
+		for (SalvageRecipe recipe : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.SALVAGE.get()))
 			if (recipe.matches(stack) && (recipe.getResearch().isEmpty() || GridRecipe.knowsResearch(player, recipe.getResearch())))
 				return recipe;
 		return null;

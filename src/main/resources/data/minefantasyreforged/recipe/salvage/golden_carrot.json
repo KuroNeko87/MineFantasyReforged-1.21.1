@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:golden_carrot"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:carrot"
+    },
+    {
+      "id": "minecraft:gold_nugget",
+      "count": 8
+    }
+  ]
+}

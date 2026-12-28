@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
  */
 public class ClimateFilter extends PlacementFilter {
 
-	public static final Codec<ClimateFilter> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	public static final com.mojang.serialization.MapCodec<ClimateFilter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Codec.FLOAT.fieldOf("min_temperature").forGetter(f -> f.minTemperature),
 			Codec.FLOAT.fieldOf("max_temperature").forGetter(f -> f.maxTemperature),
 			Codec.FLOAT.fieldOf("min_downfall").forGetter(f -> f.minDownfall),

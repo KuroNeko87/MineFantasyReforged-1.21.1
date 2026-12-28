@@ -1,0 +1,11 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:spectral_arrow"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:glowstone_dust"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.bomb;
 
+import minefantasy.mfr.material.MFRRarity;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.archery.ArrowType;
 import minefantasy.mfr.archery.MFRArrowEntity;
 import minefantasy.mfr.archery.MFRArrowItem;
@@ -41,15 +43,14 @@ public class ExplodingArrowItem extends MFRArrowItem {
 	public ItemStack create(Explosive.Powder powder, Explosive.Filling filling)
 	{
 		ItemStack stack = new ItemStack(this);
-		stack.getOrCreateTag().putString(Explosive.POWDER, powder.name);
-		stack.getOrCreateTag().putString(Explosive.FILLING, filling.name);
+		stack.set(minefantasy.mfr.init.MFRComponents.EXPLOSIVE.get(), new minefantasy.mfr.init.MFRComponents.ExplosiveParts("", filling.name, "", powder.name, false));
 		return stack;
 	}
 
 	@Override
-	public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter)
+	public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter, @javax.annotation.Nullable ItemStack weapon)
 	{
-		AbstractArrow arrow = super.createArrow(level, stack, shooter);
+		AbstractArrow arrow = super.createArrow(level, stack, shooter, weapon);
 		if (arrow instanceof MFRArrowEntity mfrArrow)
 			mfrArrow.setExplosive(Explosive.of(stack));
 		return arrow;
@@ -58,17 +59,17 @@ public class ExplodingArrowItem extends MFRArrowItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return Component.translatable(getDescriptionId(stack));
+		return MFRRarity.styleName(stack, Component.translatable(getDescriptionId(stack)));
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
-		return Rarity.UNCOMMON;
+		return MFRRarity.UNCOMMON;
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		Explosive explosive = Explosive.of(stack);
 		tooltip.add(Component.translatable("item.minefantasyreforged.bomb_" + explosive.filling().name).withStyle(ChatFormatting.GRAY));

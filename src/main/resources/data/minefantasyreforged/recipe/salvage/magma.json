@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:magma_block"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:magma_cream",
+      "count": 4
+    }
+  ]
+}

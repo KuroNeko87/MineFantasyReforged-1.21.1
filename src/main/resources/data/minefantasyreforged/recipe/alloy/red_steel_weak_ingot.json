@@ -1,0 +1,56 @@
+{
+  "type": "minefantasyreforged:alloy",
+  "ratio": [
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "minefantasyreforged:bar",
+        "components": {
+          "minefantasyreforged:materials": {
+            "main_material": "black_steel"
+          }
+        }
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "minefantasyreforged:bar",
+        "components": {
+          "minefantasyreforged:materials": {
+            "main_material": "gold"
+          }
+        }
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blaze_powder"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minefantasyreforged:flux_strong"
+      },
+      "count": 1
+    }
+  ],
+  "repeat": 1,
+  "crucible_tier": 1,
+  "result": {
+    "id": "minefantasyreforged:red_steel_weak_ingot"
+  },
+  "research": "smelt_red_steel",
+  "skill": "artisanry",
+  "skill_xp": 3,
+  "vanilla_xp": 0.7
+}

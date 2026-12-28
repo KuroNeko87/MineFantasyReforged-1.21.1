@@ -21,16 +21,15 @@ The versions of the maintainer's 1.21.1 test pack, so the port is tested against
 | Build | NeoForge ModDevGradle (replaces ForgeGradle), Gradle 8.x as ModDevGradle requires |
 | JEI | 19.76.1.484 |
 | Farmer's Delight | 1.21.1-1.3.4 |
-| Legendary Survival Overhaul | 1.21.1-3.0.0-alpha |
+| Legendary Survival Overhaul | 1.21.1-2.4.7.2 (confirmed in the target modpack) |
 | Better Combat | 2.4.0 (with Player Animation Lib 2.0.4, Cloth Config 15.0.166) |
 | Ponder / Flywheel | bundled as in 1.20.1; versions compatible with Create 6.0.10 |
 | Coexistence | Create 6.0.10 (one Ponder and one Flywheel at runtime) |
 | Connected textures | Athena 4.0.6, Fusion 1.3.20 (the shipped data gets its first real test) |
 | Scripting | KubeJS 2101.7.2 (recipe JSON through datapacks, as in 1.20.1) |
 
-Legendary Survival Overhaul 3.0.0 is an alpha with a new major version: its data folders may have changed from the
-2.4 formats MineFantasy ships. N4 checks this first; if 3.0 is not stable enough, the integration targets the newest
-2.x for 1.21.1 instead and the limitation is documented.
+The Legendary Survival Overhaul target is 2.4.7.2, the version in the maintainer's target modpack (D-N1-02). N4
+checks MineFantasy's shipped LSO data against that version.
 
 ## Milestones
 Each ends with a checkpoint run; tests run only at checkpoints (targeted checks in between).

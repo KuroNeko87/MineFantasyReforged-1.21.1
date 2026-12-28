@@ -1,0 +1,28 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_plate_helmet"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_plate_helmet"
+    },
+    {
+      "item": "minefantasyreforged:ornate_plate_helmet"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:plate",
+      "count": 2,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:padded_helmet"
+    }
+  ]
+}

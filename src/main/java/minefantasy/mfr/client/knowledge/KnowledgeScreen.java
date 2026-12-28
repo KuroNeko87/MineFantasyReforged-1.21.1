@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -45,7 +45,7 @@ public class KnowledgeScreen extends Screen {
 	private static final ResourceLocation WINDOW = MineFantasyReforged.id("textures/gui/knowledge/knowledge.png");
 	private static final ResourceLocation PURCHASE = MineFantasyReforged.id("textures/gui/knowledge/purchase.png");
 	private static final ResourceLocation SKILLS = MineFantasyReforged.id("textures/gui/knowledge/skill_list.png");
-	private static final ResourceLocation PLANKS = new ResourceLocation("minecraft", "block/oak_planks");
+	private static final ResourceLocation PLANKS = ResourceLocation.fromNamespaceAndPath("minecraft", "block/oak_planks");
 
 	private static final int WIDTH = 256;
 	private static final int HEIGHT = 202;
@@ -175,17 +175,23 @@ public class KnowledgeScreen extends Screen {
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
 	{
-		renderBackground(graphics);
 		updateButtons();
+		super.render(graphics, mouseX, mouseY, partialTick);
+		if (selected == null && hovered != null)
+			renderEntryTooltip(graphics, hovered, mouseX, mouseY);
+	}
+
+	/** The tree and window go between the screen's background and its buttons */
+	@Override
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+	{
+		super.renderBackground(graphics, mouseX, mouseY, partialTick);
 		renderTree(graphics, mouseX, mouseY);
 		graphics.blit(WINDOW, left(), top(), 0, 0, WIDTH, HEIGHT);
 		graphics.drawString(font, title, left() + 15, top() + 5, 0x404040, false);
 		renderSkills(graphics);
 		if (selected != null)
 			renderPurchase(graphics);
-		super.render(graphics, mouseX, mouseY, partialTick);
-		if (selected == null && hovered != null)
-			renderEntryTooltip(graphics, hovered, mouseX, mouseY);
 	}
 
 	// ------------------------------------------------------------------ tree
@@ -420,7 +426,7 @@ public class KnowledgeScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double delta)
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta)
 	{
 		float old = zoom;
 		zoom = Mth.clamp(zoom - (float) delta * 0.25F, 1.0F, 3.0F);

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.bomb;
 
+import minefantasy.mfr.material.MFRRarity;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.item.MFRItem;
 import minefantasy.mfr.material.CustomMaterialType;
@@ -67,7 +69,7 @@ public abstract class ExplosiveItem extends MFRItem implements IMaterialItem {
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return useTime;
 	}
@@ -94,17 +96,17 @@ public abstract class ExplosiveItem extends MFRItem implements IMaterialItem {
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return Component.translatable("item.minefantasyreforged." + prefix + "_" + getExplosive(stack).filling().name);
+		return MFRRarity.styleName(stack, Component.translatable("item.minefantasyreforged." + prefix + "_" + getExplosive(stack).filling().name));
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
-		return getExplosive(stack).isUncommon() ? Rarity.UNCOMMON : Rarity.COMMON;
+		return getExplosive(stack).isUncommon() ? MFRRarity.UNCOMMON : MFRRarity.COMMON;
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		Explosive explosive = getExplosive(stack);
 		if (explosive.sticky())

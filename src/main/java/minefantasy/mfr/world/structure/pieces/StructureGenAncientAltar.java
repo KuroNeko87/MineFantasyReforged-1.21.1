@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,8 @@
 
 package minefantasy.mfr.world.structure.pieces;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.block.ForgeBlock;
 import minefantasy.mfr.init.MFRBlocks;
@@ -31,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StructureGenAncientAltar extends StructureModule {
-	private final ResourceLocation lootType = BuiltInLootTables.SIMPLE_DUNGEON;
+	private final ResourceKey<LootTable> lootType = BuiltInLootTables.SIMPLE_DUNGEON;
 
 	public StructureGenAncientAltar(Level world, BlockPos pos, Direction facing, RandomSource random) {
 		super(world, pos, facing, random);
@@ -110,7 +112,7 @@ public class StructureGenAncientAltar extends StructureModule {
 		return getRandomVariantBlock(Blocks.STONE_BRICKS, random);
 	}
 
-	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceLocation loot) {
+	private void placeChest(Level world, int x, int y, int z, RandomSource random, Direction facing, ResourceKey<LootTable> loot) {
 		net.minecraft.world.level.block.entity.ChestBlockEntity chest = placeChest(x, y, z, null, loot);
 		if (chest != null) {
 			chest.setItem(random.nextInt(chest.getContainerSize()), new ItemStack(MFRItems.ANCIENT_JEWEL_MASTER.get(), 1));

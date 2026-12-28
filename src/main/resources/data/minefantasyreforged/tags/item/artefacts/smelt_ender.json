@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:ingots/adamantium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/mithril",
+      "required": false
+    },
+    {
+      "id": "minecraft:ender_pearl",
+      "required": false
+    }
+  ]
+}

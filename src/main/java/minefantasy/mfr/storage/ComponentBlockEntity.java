@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.storage;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.blockentity.SyncedBlockEntity;
 import minefantasy.mfr.material.CustomMaterial;
@@ -22,10 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import minefantasy.mfr.init.MFRItems;
 import net.minecraft.core.Direction;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,7 +32,7 @@ import javax.annotation.Nullable;
  * A pile of bars, planks, sheets, pots or jugs set down on the ground (1.12.2 TileEntityComponent). Right-click with
  * the same item to add one (sneak: as many as fit), left-click to take one back (sneak: all of them).
  */
-public class ComponentBlockEntity extends SyncedBlockEntity {
+public class ComponentBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost {
 
 	private ItemStack stack = ItemStack.EMPTY;
 	private ComponentPlacement.Shape shape = ComponentPlacement.Shape.BAR;
@@ -110,7 +108,7 @@ public class ComponentBlockEntity extends SyncedBlockEntity {
 			return false;
 		if (isFlag())
 			return ComponentPlacement.get(held.getItem()) != null;
-		return !stack.isEmpty() && !isFull() && ItemStack.isSameItemSameTags(stack, held);
+		return !stack.isEmpty() && !isFull() && ItemStack.isSameItemSameComponents(stack, held);
 	}
 
 	/** Adds one of the held items, or as many as fit when sneaking */
@@ -179,7 +177,7 @@ public class ComponentBlockEntity extends SyncedBlockEntity {
 
 	// ------------------------------------------------------------------ automation (1.12.2 inventory capability)
 
-	private final LazyOptional<IItemHandler> handler = LazyOptional.of(() -> new IItemHandler() {
+	private final com.google.common.base.Supplier<IItemHandler> handler = com.google.common.base.Suppliers.memoize(() -> new IItemHandler() {
 		@Override
 		public int getSlots()
 		{
@@ -207,7 +205,7 @@ public class ComponentBlockEntity extends SyncedBlockEntity {
 					setItem(in.copyWithCount(amount), placement);
 				return in.copyWithCount(in.getCount() - amount);
 			}
-			if (!ItemStack.isSameItemSameTags(stack, in) || isFull())
+			if (!ItemStack.isSameItemSameComponents(stack, in) || isFull())
 				return in;
 			int amount = Math.min(in.getCount(), shape.getMax() - stack.getCount());
 			if (!simulate)
@@ -252,42 +250,36 @@ public class ComponentBlockEntity extends SyncedBlockEntity {
 
 	@Nonnull
 	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		return cap == ForgeCapabilities.ITEM_HANDLER ? handler.cast() : super.getCapability(cap, side);
+		return handler.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		handler.invalidate();
-	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putString("type", shape.getSerializedName());
 		tag.putString("tex", texture);
 		if (!stack.isEmpty())
-			tag.put("item", stack.save(new CompoundTag()));
+			tag.put("item", stack.saveOptional(registries));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		shape = ComponentPlacement.Shape.byName(tag.getString("type"));
 		texture = tag.contains("tex") ? tag.getString("tex") : shape.getSerializedName();
-		stack = tag.contains("item") ? ItemStack.of(tag.getCompound("item")) : ItemStack.EMPTY;
+		stack = tag.contains("item") ? ItemStack.parseOptional(registries, tag.getCompound("item")) : ItemStack.EMPTY;
 	}
 
 	/** The outline grows with the pile */
 	@Override
-	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet)
+	public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries)
 	{
-		super.onDataPacket(connection, packet);
+		super.onDataPacket(connection, packet, registries);
 		if (level != null && level.isClientSide)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 	}

@@ -1,0 +1,30 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_spear"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_spear"
+    },
+    {
+      "item": "minefantasyreforged:ornate_spear"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:leather_strip",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "count": 3,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "count": 4,
+      "material_type": "wood_material"
+    }
+  ]
+}

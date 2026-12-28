@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:diamond_helmet"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:diamond",
+      "count": 5
+    }
+  ]
+}

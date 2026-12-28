@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,12 +8,12 @@
 package minefantasy.mfr.heating;
 
 import minefantasy.mfr.config.MFRConfig;
+import minefantasy.mfr.init.MFRComponents;
 import minefantasy.mfr.init.MFRItems;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MaterialHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -28,11 +28,6 @@ import javax.annotation.Nullable;
 public final class Heatable {
 
 	public static final int FORGE_MAXIMUM_METAL_HEAT = 5000;
-	public static final String NBT_ITEM = "mf_heatable_item_save";
-	public static final String NBT_SHOULD_DISPLAY = "mf_heatable_display_temperature";
-	public static final String NBT_TEMPERATURE = "mf_heatable_temperature";
-	public static final String NBT_WORKABLE = "mf_heatable_work_temp";
-	public static final String NBT_UNSTABLE = "mf_heatable_unstable_temp";
 	/** 1.12.2 Heatable.requiresHeating: heatable items must be hot to be worked on the anvil */
 	public static final boolean REQUIRES_HEATING = true;
 
@@ -90,13 +85,10 @@ public final class Heatable {
 		if (stats == null && !ignoreStats)
 			return item;
 		ItemStack hot = new ItemStack(MFRItems.HOT_ITEM.get(), item.getCount());
-		CompoundTag tag = hot.getOrCreateTag();
 		ItemStack saved = item.copy();
 		saved.setCount(1);
-		tag.put(NBT_ITEM, saved.save(new CompoundTag()));
-		tag.putBoolean(NBT_SHOULD_DISPLAY, stats != null);
-		tag.putInt(NBT_WORKABLE, stats != null ? stats.workable() : 0);
-		tag.putInt(NBT_UNSTABLE, stats != null ? stats.unstable() : 0);
+		hot.set(MFRComponents.HEAT.get(), new MFRComponents.Heat(saved, 0, stats != null ? stats.workable() : 0,
+				stats != null ? stats.unstable() : 0, stats != null, false));
 		return hot;
 	}
 
@@ -110,10 +102,10 @@ public final class Heatable {
 	/** The item inside a hot item (count 1), or EMPTY */
 	public static ItemStack getContents(ItemStack hot)
 	{
-		CompoundTag tag = hot.getTag();
-		if (!isHot(hot) || tag == null || !tag.contains(NBT_ITEM, 10))
+		MFRComponents.Heat heat = hot.get(MFRComponents.HEAT.get());
+		if (!isHot(hot) || heat == null)
 			return ItemStack.EMPTY;
-		return ItemStack.of(tag.getCompound(NBT_ITEM));
+		return heat.contents().copy();
 	}
 
 	/** The cold item with the hot stack's count */
@@ -136,31 +128,33 @@ public final class Heatable {
 
 	public static int getTemperature(ItemStack stack)
 	{
-		CompoundTag tag = stack.getTag();
-		return isHot(stack) && tag != null ? tag.getInt(NBT_TEMPERATURE) : 0;
+		MFRComponents.Heat heat = stack.get(MFRComponents.HEAT.get());
+		return isHot(stack) && heat != null ? heat.temperature() : 0;
 	}
 
 	public static void setTemperature(ItemStack stack, int temperature)
 	{
-		stack.getOrCreateTag().putInt(NBT_TEMPERATURE, temperature);
+		MFRComponents.Heat heat = stack.get(MFRComponents.HEAT.get());
+		stack.set(MFRComponents.HEAT.get(), heat != null ? heat.withTemperature(temperature)
+				: new MFRComponents.Heat(ItemStack.EMPTY, temperature, 0, 0, false, false));
 	}
 
 	public static int getWorkable(ItemStack stack)
 	{
-		CompoundTag tag = stack.getTag();
-		return isHot(stack) && tag != null ? tag.getInt(NBT_WORKABLE) : 0;
+		MFRComponents.Heat heat = stack.get(MFRComponents.HEAT.get());
+		return isHot(stack) && heat != null ? heat.workable() : 0;
 	}
 
 	public static int getUnstable(ItemStack stack)
 	{
-		CompoundTag tag = stack.getTag();
-		return isHot(stack) && tag != null ? tag.getInt(NBT_UNSTABLE) : 0;
+		MFRComponents.Heat heat = stack.get(MFRComponents.HEAT.get());
+		return isHot(stack) && heat != null ? heat.unstable() : 0;
 	}
 
 	public static boolean showsTemperature(ItemStack stack)
 	{
-		CompoundTag tag = stack.getTag();
-		return tag != null && tag.getBoolean(NBT_SHOULD_DISPLAY);
+		MFRComponents.Heat heat = stack.get(MFRComponents.HEAT.get());
+		return heat != null && heat.display();
 	}
 
 	/** 0 nothing, 1 workable, 2 unstable */

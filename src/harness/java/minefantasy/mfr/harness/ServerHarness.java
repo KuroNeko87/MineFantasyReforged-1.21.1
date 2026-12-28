@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - verification harness (development only, never released)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - verification harness (development only, never released)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -24,12 +24,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +52,7 @@ public final class ServerHarness {
 		HarnessLog.info("server " + SERVER_ID + " started");
 		// RP.4: which MineFantasy, Ponder, Flywheel and Create this server runs, and from which jar (Jar-in-Jar selection)
 		for (String id : java.util.List.of("minefantasyreforged", "ponder", "flywheel", "create"))
-			HarnessLog.line("[mfr-mods] server " + SERVER_ID + " " + id + " " + net.minecraftforge.fml.ModList.get().getModContainerById(id)
+			HarnessLog.line("[mfr-mods] server " + SERVER_ID + " " + id + " " + net.neoforged.fml.ModList.get().getModContainerById(id)
 					.map(c -> c.getModInfo().getVersion() + " " + c.getModInfo().getOwningFile().getFile().getFileName())
 					.orElse("absent"));
 		// R7: bloomery lighting under open sky and under cover, in the ordinary overworld (server A only)
@@ -169,7 +169,7 @@ public final class ServerHarness {
 			if (!inventory.getItem(i).isEmpty())
 			{
 				ItemStack stack = inventory.getItem(i);
-				out.append(i).append('=').append(ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath()).append('x').append(stack.getCount());
+				out.append(i).append('=').append(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).append('x').append(stack.getCount());
 				if (stack.getTag() != null)
 					out.append('#').append(Integer.toHexString(stack.getTag().hashCode()));   // damage, name, enchantments...
 				out.append(' ');
@@ -182,7 +182,7 @@ public final class ServerHarness {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		String id = StringArgumentType.getString(context, "id");
 		ResourceLocation itemId = ResourceLocationArgument.getId(context, "item");
-		Item item = ForgeRegistries.ITEMS.getValue(itemId);
+		Item item = BuiltInRegistries.ITEM.get(itemId);
 		int expected = IntegerArgumentType.getInteger(context, "n");
 		int held = 0;
 		for (List<ItemStack> list : List.of(player.getInventory().items, player.getInventory().armor, player.getInventory().offhand))

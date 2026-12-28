@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.heating;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.item.ApronItem;
@@ -22,14 +23,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.event.entity.player.PlayerContainerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /** Hot item handling (1.12.2 MFREventHandler.itemEvent / onContainerClosed, PlayerTickHandler hot burns) */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class HeatingEvents {
 
 	private HeatingEvents() {}
@@ -50,10 +51,10 @@ public final class HeatingEvents {
 
 	/** Tongs in hand grab hot items from the ground; without them hot items can't be picked up */
 	@SubscribeEvent
-	public static void onPickup(EntityItemPickupEvent event)
+	public static void onPickup(ItemEntityPickupEvent.Pre event)
 	{
-		Player player = event.getEntity();
-		ItemEntity drop = event.getItem();
+		Player player = event.getPlayer();
+		ItemEntity drop = event.getItemEntity();
 		ItemStack item = drop.getItem();
 		if (!Heatable.isHot(item))
 			return;
@@ -61,18 +62,18 @@ public final class HeatingEvents {
 		if (held.getItem() instanceof TongsItem && TongsItem.trySetHeld(held, item))
 		{
 			drop.discard();
-			event.setCanceled(true);
+			event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
 			return;
 		}
 		if (hotBurns())
-			event.setCanceled(true);
+			event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
 	}
 
 	@SubscribeEvent
-	public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+	public static void onPlayerTick(PlayerTickEvent.Post event)
 	{
-		Player player = event.player;
-		if (event.phase != TickEvent.Phase.END || player.level().isClientSide || player.isCreative() || player.isSpectator())
+		Player player = event.getEntity();
+		if (player.level().isClientSide || player.isCreative() || player.isSpectator())
 			return;
 		int interval = player.isInWaterOrRain() ? 20 : 100;
 		if (player.tickCount % interval != 0)
@@ -90,7 +91,7 @@ public final class HeatingEvents {
 			return;
 		if (player.getLastDamageSource() == null || !player.getLastDamageSource().is(DamageTypeTags.IS_FIRE))
 			player.displayClientMessage(Component.translatable("info.noHeatProtection.message"), true);
-		player.setSecondsOnFire(5);
+		player.igniteForSeconds(5);
 		DamageSource fire = player.damageSources().onFire();
 		player.hurt(fire, player.isInWaterOrRain() ? 3 : 1);
 	}

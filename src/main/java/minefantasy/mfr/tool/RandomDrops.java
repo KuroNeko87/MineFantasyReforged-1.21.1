@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.tool;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -25,11 +26,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ import java.util.Map;
  * </pre>
  * "chance" is in percent, raised by fortune (x 1 + fortune / 2). "harvest_level" is what the tool must reach.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class RandomDrops {
 
 	public enum Tool { HANDPICK, TROW }
@@ -96,7 +97,7 @@ public final class RandomDrops {
 	 */
 	private static final class Loader extends minefantasy.mfr.data.DataPrecedence.Listener {
 
-		Loader(net.minecraftforge.common.crafting.conditions.ICondition.IContext context)
+		Loader(net.neoforged.neoforge.common.conditions.ICondition.IContext context)
 		{
 			super(MineFantasyReforged.MOD_ID + "/random_drops", context);
 		}
@@ -128,10 +129,10 @@ public final class RandomDrops {
 				TagKey<Block> tag = null;
 				Block single = null;
 				if (block.startsWith("#"))
-					tag = TagKey.create(Registries.BLOCK, new ResourceLocation(block.substring(1)));
+					tag = TagKey.create(Registries.BLOCK, ResourceLocation.parse(block.substring(1)));
 				else
-					single = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(block));
-				loaded.add(new Entry(tool, tag, single, CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "drop"), true),
+					single = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block));
+				loaded.add(new Entry(tool, tag, single, MFRJson.itemStack(GsonHelper.getAsJsonObject(json, "drop")),
 						GsonHelper.getAsFloat(json, "chance"), GsonHelper.getAsInt(json, "harvest_level", -1),
 						GsonHelper.getAsInt(json, "min_y", Integer.MIN_VALUE), GsonHelper.getAsInt(json, "max_y", Integer.MAX_VALUE),
 						GsonHelper.getAsBoolean(json, "silk_disable", false), GsonHelper.getAsString(json, "research", "")));

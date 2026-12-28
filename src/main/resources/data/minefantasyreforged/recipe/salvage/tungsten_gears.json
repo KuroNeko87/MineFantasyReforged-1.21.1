@@ -1,0 +1,20 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:tungsten_gears"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:bronze_gears"
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "tungsten"
+        }
+      },
+      "count": 4
+    }
+  ]
+}

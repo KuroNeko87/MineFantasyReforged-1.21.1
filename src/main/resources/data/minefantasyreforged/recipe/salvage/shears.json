@@ -1,0 +1,12 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:shears"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

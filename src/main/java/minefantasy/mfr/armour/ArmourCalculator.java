@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -94,7 +94,7 @@ public final class ArmourCalculator {
 		applyingWear = true;
 		try
 		{
-			stack.hurtAndBreak(amount, wearer, entity -> entity.broadcastBreakEvent(slot));
+			stack.hurtAndBreak(amount, wearer, slot);
 		}
 		finally
 		{
@@ -242,8 +242,9 @@ public final class ArmourCalculator {
 	/** Inferior pieces are 20% worse, superior 20% better; worn below 80% they weaken (1.12.2 getArmourValueMod) */
 	public static float applyCondition(ItemStack stack, float value)
 	{
-		if (stack.getTag() != null && stack.getTag().contains(minefantasy.mfr.tool.ToolHelper.INFERIOR_TAG))
-			value *= stack.getTag().getBoolean(minefantasy.mfr.tool.ToolHelper.INFERIOR_TAG) ? 0.8F : 1.2F;
+		Boolean inferior = stack.get(minefantasy.mfr.init.MFRComponents.INFERIOR.get());
+		if (inferior != null)
+			value *= inferior ? 0.8F : 1.2F;
 		if (stack.isDamageableItem() && stack.getMaxDamage() > 0)
 		{
 			float condition = 1F - (float) stack.getDamageValue() / stack.getMaxDamage();

@@ -1,0 +1,25 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bellows"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:nail",
+      "count": 3
+    },
+    {
+      "id": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "refined_wood"
+        }
+      },
+      "count": 5
+    }
+  ]
+}

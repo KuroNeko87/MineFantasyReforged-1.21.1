@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,7 @@
 
 package minefantasy.mfr.compat.farmersdelight;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.compat.common.Compat;
 import minefantasy.mfr.compat.common.CompatConfig;
@@ -18,11 +19,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -30,7 +32,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Farmer's Delight (I3). Uses no Farmer's Delight classes: its knife tool actions are plain Forge ToolActions and its
+ * Farmer's Delight (I3). Uses no Farmer's Delight classes: its knife tool actions are plain Forge ItemAbilities and its
  * block tag is just a tag id, so nothing here can fail when it isn't installed.
  * <ul>
  * <li>MineFantasy knives are FD knives through the tags {@code forge:tools/knives} (cutting board) and
@@ -41,12 +43,12 @@ import java.util.Set;
  * anvil recipes, conditioned on the option, so with it off nothing of Farmer's Delight's changes.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class FarmersDelightCompat {
 
-	public static final TagKey<Block> MINEABLE_WITH_KNIFE = BlockTags.create(new ResourceLocation("farmersdelight", "mineable/knife"));
-	public static final ToolAction KNIFE_DIG = ToolAction.get("knife_dig");
-	public static final ToolAction KNIFE_HARVEST = ToolAction.get("knife_harvest");
+	public static final TagKey<Block> MINEABLE_WITH_KNIFE = BlockTags.create(ResourceLocation.fromNamespaceAndPath("farmersdelight", "mineable/knife"));
+	public static final ItemAbility KNIFE_DIG = ItemAbility.get("knife_dig");
+	public static final ItemAbility KNIFE_HARVEST = ItemAbility.get("knife_harvest");
 	private static final String REPLACEMENTS = "compat/farmersdelight/";
 
 	private FarmersDelightCompat() {}
@@ -76,15 +78,15 @@ public final class FarmersDelightCompat {
 			return;
 		RecipeManager manager = server.getRecipeManager();
 		Set<ResourceLocation> replaced = new HashSet<>();
-		for (Recipe<?> recipe : manager.getRecipes())
-			if (recipe.getId().getNamespace().equals(MineFantasyReforged.MOD_ID) && recipe.getId().getPath().startsWith(REPLACEMENTS))
-				replaced.add(new ResourceLocation("farmersdelight", recipe.getId().getPath().substring(REPLACEMENTS.length())));
+		for (RecipeHolder<?> recipe : manager.getRecipes())
+			if (recipe.id().getNamespace().equals(MineFantasyReforged.MOD_ID) && recipe.id().getPath().startsWith(REPLACEMENTS))
+				replaced.add(ResourceLocation.fromNamespaceAndPath("farmersdelight", recipe.id().getPath().substring(REPLACEMENTS.length())));
 		if (replaced.isEmpty())
 			return;
-		List<Recipe<?>> kept = new ArrayList<>();
+		List<RecipeHolder<?>> kept = new ArrayList<>();
 		int removed = 0;
-		for (Recipe<?> recipe : manager.getRecipes())
-			if (replaced.contains(recipe.getId()))
+		for (RecipeHolder<?> recipe : manager.getRecipes())
+			if (replaced.contains(recipe.id()))
 				removed++;
 			else
 				kept.add(recipe);

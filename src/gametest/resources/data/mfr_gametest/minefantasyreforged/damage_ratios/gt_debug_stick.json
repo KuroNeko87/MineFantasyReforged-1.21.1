@@ -1,5 +1,7 @@
 {
-  "items": ["minecraft:debug_stick"],
+  "items": [
+    "minecraft:debug_stick"
+  ],
   "cutting": 1.0,
   "blunt": 2.0,
   "piercing": 3.0

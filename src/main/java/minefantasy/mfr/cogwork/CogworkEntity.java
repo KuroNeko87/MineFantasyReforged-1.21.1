@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -86,7 +86,7 @@ public class CogworkEntity extends LivingEntity {
 	public CogworkEntity(EntityType<? extends CogworkEntity> type, Level level)
 	{
 		super(type, level);
-		setMaxUpStep(1F);
+		getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1F);
 		blocksBuilding = true;
 	}
 
@@ -102,12 +102,12 @@ public class CogworkEntity extends LivingEntity {
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		super.defineSynchedData();
-		entityData.define(PLATING, "");
-		entityData.define(FUEL, 0F);
-		entityData.define(BOLTS, 0);
+		super.defineSynchedData(builder);
+		builder.define(PLATING, "");
+		builder.define(FUEL, 0F);
+		builder.define(BOLTS, 0);
 	}
 
 	// ------------------------------------------------------------------ state
@@ -260,7 +260,7 @@ public class CogworkEntity extends LivingEntity {
 		BlockState state = level().getBlockState(ground);
 		if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.FARMLAND))
 			level().setBlockAndUpdate(ground, Blocks.DIRT.defaultBlockState());
-		else if (state.is(net.minecraftforge.common.Tags.Blocks.GLASS))
+		else if (state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS))
 			level().destroyBlock(ground, false);
 		else if (state.is(Blocks.ICE))
 		{
@@ -328,9 +328,9 @@ public class CogworkEntity extends LivingEntity {
 	}
 
 	@Override
-	public double getPassengersRidingOffset()
+	protected net.minecraft.world.phys.Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale)
 	{
-		return 0.5D;
+		return minefantasy.mfr.util.Riding.attachment(this, passenger, 0.5D);
 	}
 
 	@Override
@@ -341,7 +341,7 @@ public class CogworkEntity extends LivingEntity {
 
 	/** The suit itself never catches fire (1.12.2 setFire) */
 	@Override
-	public void setSecondsOnFire(int seconds)
+	public void igniteForTicks(int ticks)
 	{
 	}
 
@@ -593,11 +593,6 @@ public class CogworkEntity extends LivingEntity {
 		return false;
 	}
 
-	@Override
-	public boolean canBreatheUnderwater()
-	{
-		return true;
-	}
 
 	/** A hard landing shakes the ground instead of hurting (1.12.2 fall, initImpactLanding) */
 	@Override
@@ -658,7 +653,7 @@ public class CogworkEntity extends LivingEntity {
 	}
 
 	@Override
-	protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)
+	protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, boolean recentlyHit)
 	{
 		spawnAtLocation(MFRBlocks.BLOCK_COGWORK_HELM.get());
 		spawnAtLocation(MFRBlocks.BLOCK_COGWORK_CHESTPLATE.get());

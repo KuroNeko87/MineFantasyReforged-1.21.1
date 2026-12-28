@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.heating;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.material.CustomMaterialType;
 import minefantasy.mfr.material.MFRRarity;
 import minefantasy.mfr.tool.CrafterToolItem;
@@ -46,10 +47,7 @@ public class TongsItem extends CrafterToolItem {
 
 	public static ItemStack getHeld(ItemStack tongs)
 	{
-		CompoundTag tag = tongs.getTag();
-		if (tag == null || !tag.getBoolean(HELD) || !tag.contains(SAVED, 10))
-			return ItemStack.EMPTY;
-		return ItemStack.of(tag.getCompound(SAVED));
+		return tongs.getOrDefault(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), ItemStack.EMPTY).copy();
 	}
 
 	public static boolean hasHeld(ItemStack tongs)
@@ -62,22 +60,15 @@ public class TongsItem extends CrafterToolItem {
 	{
 		if (item.isEmpty() || !Heatable.isHot(item) || hasHeld(tongs))
 			return false;
-		CompoundTag tag = tongs.getOrCreateTag();
-		tag.putBoolean(HELD, true);
-		tag.put(SAVED, item.save(new CompoundTag()));
+		tongs.set(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get(), item.copy());
 		return true;
 	}
 
 	/** Empties the tongs, costing a point of durability */
 	public static void clearHeld(ItemStack tongs, LivingEntity user)
 	{
-		CompoundTag tag = tongs.getTag();
-		if (tag != null)
-		{
-			tag.putBoolean(HELD, false);
-			tag.remove(SAVED);
-		}
-		tongs.hurtAndBreak(1, user, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+		tongs.remove(minefantasy.mfr.init.MFRComponents.HELD_ITEM.get());
+		tongs.hurtAndBreak(1, user, EquipmentSlot.MAINHAND);
 	}
 
 	/** Quench the held item in a trough or water; it drops on the block (1.12.2 onItemRightClick) */
@@ -109,12 +100,12 @@ public class TongsItem extends CrafterToolItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		ItemStack held = getHeld(stack);
 		if (!held.isEmpty())
 			tooltip.add(held.getHoverName());
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 	}
 
 	@Override

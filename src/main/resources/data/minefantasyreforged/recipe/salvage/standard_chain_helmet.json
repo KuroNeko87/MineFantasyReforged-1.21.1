@@ -1,0 +1,28 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_chain_helmet"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_chain_helmet"
+    },
+    {
+      "item": "minefantasyreforged:ornate_chain_helmet"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:chain_mesh",
+      "count": 4,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 4
+    },
+    {
+      "id": "minefantasyreforged:strong_leather_helmet"
+    }
+  ]
+}

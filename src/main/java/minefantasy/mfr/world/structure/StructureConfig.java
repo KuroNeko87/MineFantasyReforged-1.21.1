@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,7 +8,7 @@
 
 package minefantasy.mfr.world.structure;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Where and how often MFR structures generate (1.12.2 ConfigWorldGen's structure sections), in the common config
@@ -19,21 +19,21 @@ public final class StructureConfig {
 	/** Stronghold pieces fit where at most this much of their room is open (1.12.2 WorldGenDwarvenStronghold.maxAir) */
 	public static final float MAX_AIR = 0.25F;
 
-	public static ForgeConfigSpec.IntValue TICK_RATE;
-	public static ForgeConfigSpec.DoubleValue FORGE_CHANCE;
-	public static ForgeConfigSpec.IntValue FORGE_GRID;
-	public static ForgeConfigSpec.DoubleValue ALTAR_CHANCE;
-	public static ForgeConfigSpec.IntValue ALTAR_GRID;
-	public static ForgeConfigSpec.DoubleValue STRONGHOLD_CHANCE;
-	public static ForgeConfigSpec.IntValue STRONGHOLD_GRID;
-	public static ForgeConfigSpec.IntValue STRONGHOLD_LENGTH;
-	public static ForgeConfigSpec.IntValue STRONGHOLD_DEVIATIONS;
-	public static ForgeConfigSpec.BooleanValue STRONGHOLD_FURNACE;
-	public static ForgeConfigSpec.BooleanValue STRONGHOLD_CAULDRON;
+	public static ModConfigSpec.IntValue TICK_RATE;
+	public static ModConfigSpec.DoubleValue FORGE_CHANCE;
+	public static ModConfigSpec.IntValue FORGE_GRID;
+	public static ModConfigSpec.DoubleValue ALTAR_CHANCE;
+	public static ModConfigSpec.IntValue ALTAR_GRID;
+	public static ModConfigSpec.DoubleValue STRONGHOLD_CHANCE;
+	public static ModConfigSpec.IntValue STRONGHOLD_GRID;
+	public static ModConfigSpec.IntValue STRONGHOLD_LENGTH;
+	public static ModConfigSpec.IntValue STRONGHOLD_DEVIATIONS;
+	public static ModConfigSpec.BooleanValue STRONGHOLD_FURNACE;
+	public static ModConfigSpec.BooleanValue STRONGHOLD_CAULDRON;
 
 	private StructureConfig() {}
 
-	public static void define(ForgeConfigSpec.Builder builder)
+	public static void define(ModConfigSpec.Builder builder)
 	{
 		builder.push("structures");
 		TICK_RATE = builder.comment("Ticks between building each piece of a structure").defineInRange("tickRate", 1, 1, 1200);

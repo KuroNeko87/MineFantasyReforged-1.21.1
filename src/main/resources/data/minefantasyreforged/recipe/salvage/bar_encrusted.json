@@ -1,0 +1,25 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "encrusted"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:diamond_shards"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      }
+    }
+  ]
+}

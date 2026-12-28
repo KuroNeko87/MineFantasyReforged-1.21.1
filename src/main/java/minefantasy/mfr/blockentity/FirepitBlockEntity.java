@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.FirepitBlock;
 import minefantasy.mfr.heating.IHeatSource;
 import minefantasy.mfr.init.MFRBlockEntities;
@@ -29,10 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 
@@ -40,7 +39,7 @@ import javax.annotation.Nullable;
  * Firepit (1.12.2 TileEntityFirepit): burns sticks and timber for up to 10 minutes, heating a stove or oven on top
  * to 100-200 degrees. Lit with flint and steel or by a neighbouring fire; rain and water put it out.
  */
-public class FirepitBlockEntity extends SyncedBlockEntity implements IHeatSource {
+public class FirepitBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, IHeatSource {
 
 	public static final int MAX_FUEL = 12000;
 
@@ -65,7 +64,7 @@ public class FirepitBlockEntity extends SyncedBlockEntity implements IHeatSource
 				setStackInSlot(0, ItemStack.EMPTY);
 		}
 	};
-	private final LazyOptional<ItemStackHandler> inventoryCap = LazyOptional.of(() -> inventory);
+	private final com.google.common.base.Supplier<ItemStackHandler> inventoryCap = com.google.common.base.Suppliers.memoize(() -> inventory);
 
 	private int fuel;
 	private boolean lit;
@@ -223,37 +222,29 @@ public class FirepitBlockEntity extends SyncedBlockEntity implements IHeatSource
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putInt("fuel", fuel);
 		tag.putBoolean("lit", lit);
 		tag.putInt("ticks", ticks);
-		tag.put("inventory", inventory.serializeNBT());
+		tag.put("inventory", inventory.serializeNBT(registries));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		fuel = tag.getInt("fuel");
 		lit = tag.getBoolean("lit");
 		ticks = tag.getInt("ticks");
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return inventoryCap.cast();
-		return super.getCapability(capability, side);
+		return inventoryCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		inventoryCap.invalidate();
-	}
 }

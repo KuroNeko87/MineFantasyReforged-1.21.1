@@ -1,0 +1,34 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_heavy_shovel"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_heavy_shovel"
+    },
+    {
+      "item": "minefantasyreforged:ornate_heavy_shovel"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "count": 2,
+      "material_type": "wood_material"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "count": 6,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:leather_strip",
+      "count": 2
+    }
+  ]
+}

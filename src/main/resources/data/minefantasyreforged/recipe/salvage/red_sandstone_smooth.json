@@ -1,0 +1,11 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:cut_red_sandstone"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:red_sandstone"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "composite_alloy"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "tungsten"
+        }
+      }
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "steel"
+        }
+      }
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "copper"
+        }
+      }
+    }
+  ]
+}

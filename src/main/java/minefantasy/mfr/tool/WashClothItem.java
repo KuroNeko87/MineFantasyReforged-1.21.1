@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -70,7 +70,7 @@ public class WashClothItem extends MFRItem implements IToolMFR {
 
 	/** It soils, it never wears out */
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken)
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @javax.annotation.Nullable T entity, Consumer<net.minecraft.world.item.Item> onBroken)
 	{
 		return Math.max(0, Math.min(amount, MAX_USES - stack.getDamageValue()));
 	}

@@ -1,0 +1,29 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:crossbow_bayonet"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "oak_wood"
+        }
+      }
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "tin"
+        }
+      },
+      "count": 4
+    }
+  ]
+}

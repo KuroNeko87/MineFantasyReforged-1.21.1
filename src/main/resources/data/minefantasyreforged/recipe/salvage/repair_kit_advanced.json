@@ -1,0 +1,19 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:repair_kit_advanced"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:string",
+      "count": 3
+    },
+    {
+      "id": "minecraft:slime_ball",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:repair_kit_basic"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:strong_leather_chestplate"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:thread",
+      "count": 3
+    },
+    {
+      "id": "minefantasyreforged:rough_leather_chestplate"
+    },
+    {
+      "id": "minecraft:leather",
+      "count": 2
+    }
+  ]
+}

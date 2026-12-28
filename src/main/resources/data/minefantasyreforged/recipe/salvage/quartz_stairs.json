@@ -1,0 +1,11 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:quartz_stairs"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:quartz_slab"
+    }
+  ]
+}

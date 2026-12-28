@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,7 +8,7 @@
 
 package minefantasy.mfr.mob;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
@@ -23,35 +23,35 @@ public final class MobConfig {
 	/** Lesser, warrior (guard), elite, warlord (boss) */
 	public static final String[] MINOTAUR_TIERS = {"lesser", "warrior", "elite", "warlord"};
 
-	public static ForgeConfigSpec.IntValue[] DRAGON_HEALTH = new ForgeConfigSpec.IntValue[5];
-	public static ForgeConfigSpec.IntValue[] DRAGON_BITE = new ForgeConfigSpec.IntValue[5];
-	public static ForgeConfigSpec.IntValue[] DRAGON_BREATH = new ForgeConfigSpec.IntValue[5];
-	public static ForgeConfigSpec.IntValue DRAGON_INTERVAL;
-	public static ForgeConfigSpec.DoubleValue DRAGON_CHANCE;
-	public static ForgeConfigSpec.ConfigValue<List<? extends String>> DRAGON_DIMENSIONS;
-	public static ForgeConfigSpec.BooleanValue DRAGON_GRIEF_FIRE;
-	public static ForgeConfigSpec.BooleanValue DRAGON_GRIEF;
-	public static ForgeConfigSpec.BooleanValue DRAGON_MESSAGE;
-	public static ForgeConfigSpec.DoubleValue DRAGON_HEART_CHANCE;
+	public static ModConfigSpec.IntValue[] DRAGON_HEALTH = new ModConfigSpec.IntValue[5];
+	public static ModConfigSpec.IntValue[] DRAGON_BITE = new ModConfigSpec.IntValue[5];
+	public static ModConfigSpec.IntValue[] DRAGON_BREATH = new ModConfigSpec.IntValue[5];
+	public static ModConfigSpec.IntValue DRAGON_INTERVAL;
+	public static ModConfigSpec.DoubleValue DRAGON_CHANCE;
+	public static ModConfigSpec.ConfigValue<List<? extends String>> DRAGON_DIMENSIONS;
+	public static ModConfigSpec.BooleanValue DRAGON_GRIEF_FIRE;
+	public static ModConfigSpec.BooleanValue DRAGON_GRIEF;
+	public static ModConfigSpec.BooleanValue DRAGON_MESSAGE;
+	public static ModConfigSpec.DoubleValue DRAGON_HEART_CHANCE;
 
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_HEALTH = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_POUND = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_GORE = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_BESERK = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_BESERK_THRESHOLD = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_DISARM = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_GRAB = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_GRAB_BESERK = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_THROW = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue[] MINOTAUR_ARMOUR = new ForgeConfigSpec.IntValue[4];
-	public static ForgeConfigSpec.IntValue MINOTAUR_FROST_ARMOUR;
-	public static ForgeConfigSpec.IntValue MINOTAUR_DREAD_ARMOUR;
+	public static ModConfigSpec.IntValue[] MINOTAUR_HEALTH = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_POUND = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_GORE = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_BESERK = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_BESERK_THRESHOLD = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_DISARM = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_GRAB = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_GRAB_BESERK = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_THROW = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue[] MINOTAUR_ARMOUR = new ModConfigSpec.IntValue[4];
+	public static ModConfigSpec.IntValue MINOTAUR_FROST_ARMOUR;
+	public static ModConfigSpec.IntValue MINOTAUR_DREAD_ARMOUR;
 
-	public static ForgeConfigSpec.BooleanValue UPGRADE_MOBS;
-	public static ForgeConfigSpec.DoubleValue ZOMBIE_WEAPON_CHANCE;
-	public static ForgeConfigSpec.BooleanValue FAST_ZOMBIES;
-	public static ForgeConfigSpec.BooleanValue SWORD_SKELETONS;
-	public static ForgeConfigSpec.BooleanValue SPIDER_RIDERS;
+	public static ModConfigSpec.BooleanValue UPGRADE_MOBS;
+	public static ModConfigSpec.DoubleValue ZOMBIE_WEAPON_CHANCE;
+	public static ModConfigSpec.BooleanValue FAST_ZOMBIES;
+	public static ModConfigSpec.BooleanValue SWORD_SKELETONS;
+	public static ModConfigSpec.BooleanValue SPIDER_RIDERS;
 
 	private static final int[][] DRAGON_DEFAULTS = {{60, 4, 2}, {100, 7, 5}, {200, 8, 8}, {500, 14, 10}, {1000, 20, 10}};
 	/** health, pound, gore, beserk, threshold %, disarm %, grab %, grab when beserk %, throw %, armour rating */
@@ -60,7 +60,7 @@ public final class MobConfig {
 
 	private MobConfig() {}
 
-	public static void define(ForgeConfigSpec.Builder builder)
+	public static void define(ModConfigSpec.Builder builder)
 	{
 		builder.push("mobs");
 		builder.push("dragons");

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -11,9 +11,9 @@ import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.world.ClimateFilter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Worldgen code hooks. The features themselves are data: data/minefantasyreforged/worldgen and forge/biome_modifier
@@ -24,28 +24,28 @@ public final class MFRWorldgen {
 	public static final DeferredRegister<PlacementModifierType<?>> PLACEMENT_MODIFIERS =
 			DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, MineFantasyReforged.MOD_ID);
 
-	public static final RegistryObject<PlacementModifierType<ClimateFilter>> CLIMATE =
+	public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<ClimateFilter>> CLIMATE =
 			PLACEMENT_MODIFIERS.register("climate", () -> () -> ClimateFilter.CODEC);
 
 	public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
 			DeferredRegister.create(Registries.FEATURE, MineFantasyReforged.MOD_ID);
 
 	// MFR structures (M8b): placed in the overworld by forge/biome_modifier/*.json
-	public static final RegistryObject<minefantasy.mfr.world.structure.MFRStructureFeature> ANCIENT_FORGE = structure("ancient_forge",
+	public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, minefantasy.mfr.world.structure.MFRStructureFeature> ANCIENT_FORGE = structure("ancient_forge",
 			minefantasy.mfr.world.structure.MFRStructureFeature.Kind.ANCIENT_FORGE);
-	public static final RegistryObject<minefantasy.mfr.world.structure.MFRStructureFeature> ANCIENT_ALTAR = structure("ancient_altar",
+	public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, minefantasy.mfr.world.structure.MFRStructureFeature> ANCIENT_ALTAR = structure("ancient_altar",
 			minefantasy.mfr.world.structure.MFRStructureFeature.Kind.ANCIENT_ALTAR);
-	public static final RegistryObject<minefantasy.mfr.world.structure.MFRStructureFeature> DWARVEN_STRONGHOLD = structure("dwarven_stronghold",
+	public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, minefantasy.mfr.world.structure.MFRStructureFeature> DWARVEN_STRONGHOLD = structure("dwarven_stronghold",
 			minefantasy.mfr.world.structure.MFRStructureFeature.Kind.DWARVEN_STRONGHOLD);
 
-	public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
-			DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MineFantasyReforged.MOD_ID);
+	public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
+			DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MineFantasyReforged.MOD_ID);
 
 	/** 1.12.2's extra loot in vanilla chests */
-	public static final RegistryObject<com.mojang.serialization.Codec<minefantasy.mfr.world.structure.InjectLootModifier>> INJECT_LOOT =
+	public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>, com.mojang.serialization.MapCodec<minefantasy.mfr.world.structure.InjectLootModifier>> INJECT_LOOT =
 			LOOT_MODIFIERS.register("inject_table", minefantasy.mfr.world.structure.InjectLootModifier.CODEC);
 
-	private static RegistryObject<minefantasy.mfr.world.structure.MFRStructureFeature> structure(String name,
+	private static DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, minefantasy.mfr.world.structure.MFRStructureFeature> structure(String name,
 			minefantasy.mfr.world.structure.MFRStructureFeature.Kind kind)
 	{
 		return FEATURES.register(name, () -> new minefantasy.mfr.world.structure.MFRStructureFeature(

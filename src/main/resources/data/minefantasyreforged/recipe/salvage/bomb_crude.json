@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:bomb_crude"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:paper"
+    },
+    {
+      "id": "minefantasyreforged:thread"
+    },
+    {
+      "id": "minefantasyreforged:blackpowder"
+    }
+  ]
+}

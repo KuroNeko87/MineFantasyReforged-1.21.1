@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,13 +7,13 @@
 
 package minefantasy.mfr.knowledge;
 
+import minefantasy.mfr.util.MFRJson;
 import com.google.gson.JsonObject;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -136,7 +136,7 @@ public class KnowledgeEntry {
 		{
 			try
 			{
-				icon = CraftingHelper.getItemStack(iconJson, true);
+				icon = MFRJson.itemStack(iconJson);
 			}
 			catch (Exception e)
 			{

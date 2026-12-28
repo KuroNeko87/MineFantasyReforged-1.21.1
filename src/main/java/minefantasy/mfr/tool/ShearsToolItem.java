@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.tool;
 
+import minefantasy.mfr.item.RarityItem;
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.IMaterialItem;
 import minefantasy.mfr.material.CustomMaterial;
 import minefantasy.mfr.material.CustomMaterialRegistry;
@@ -28,7 +30,7 @@ import java.util.function.Consumer;
  * Metal shears (1.12.2 ItemShearsMFR): vanilla shears that are also the "shears" crafting tool, with the durability,
  * speed and tier of their metal.
  */
-public class ShearsToolItem extends ShearsItem implements IToolMFR, IMaterialItem {
+public class ShearsToolItem extends ShearsItem implements IToolMFR, IMaterialItem, RarityItem {
 
 	public ShearsToolItem(Properties properties)
 	{
@@ -64,7 +66,7 @@ public class ShearsToolItem extends ShearsItem implements IToolMFR, IMaterialIte
 	}
 
 	@Override
-	public Rarity getRarity(ItemStack stack)
+	public MFRRarity getMfrRarity(ItemStack stack)
 	{
 		return MaterialHelper.getRarity(stack, MFRRarity.COMMON);
 	}
@@ -86,13 +88,13 @@ public class ShearsToolItem extends ShearsItem implements IToolMFR, IMaterialIte
 	@Override
 	public Component getName(ItemStack stack)
 	{
-		return MaterialHelper.getLocalisedName(stack, getDescriptionId(stack));
+		return MFRRarity.styleName(stack, MaterialHelper.getLocalisedName(stack, getDescriptionId(stack)));
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, level, tooltip, flag);
+		super.appendHoverText(stack, context, tooltip, flag);
 		ToolHelper.addCrafterLines(stack, tooltip);
 		ToolHelper.addCraftLines(stack, tooltip);
 	}

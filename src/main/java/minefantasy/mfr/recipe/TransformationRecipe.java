@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,18 +7,21 @@
 
 package minefantasy.mfr.recipe;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+
 import minefantasy.mfr.init.MFRRecipes;
 import minefantasy.mfr.knowledge.Skill;
 import minefantasy.mfr.tool.Tool;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -30,8 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -56,9 +58,23 @@ import java.util.Optional;
  *  "research": "", "skill": "construction", "skill_xp": 1, "vanilla_xp": 0.2}
  * </pre>
  */
-public class TransformationRecipe implements Recipe<Container> {
+public class TransformationRecipe implements Recipe<SingleRecipeInput> {
 
-	public record Consumable(Ingredient ingredient, int count) {}
+	public record Consumable(Ingredient ingredient, int count) {
+
+		/** An ingredient with an optional "count" next to its fields (1.20.1 schema) */
+		public static final Codec<Consumable> CODEC = Codec.PASSTHROUGH.flatXmap(
+				dynamic -> Ingredient.CODEC_NONEMPTY.parse(dynamic).map(ingredient -> new Consumable(ingredient, dynamic.get("count").asInt(1))),
+				consumable -> Ingredient.CODEC_NONEMPTY.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, consumable.ingredient()).map(json -> {
+					if (json.isJsonObject())
+						json.getAsJsonObject().addProperty("count", consumable.count());
+					return new com.mojang.serialization.Dynamic<>(com.mojang.serialization.JsonOps.INSTANCE, json);
+				}));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Consumable> STREAM_CODEC = StreamCodec.composite(
+				Ingredient.CONTENTS_STREAM_CODEC, Consumable::ingredient,
+				net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Consumable::count,
+				Consumable::new);
+	}
 
 	/** A block with some fixed property values */
 	public record StateMatch(Block block, Map<String, String> properties) {
@@ -99,33 +115,32 @@ public class TransformationRecipe implements Recipe<Container> {
 			return parsed.isPresent() ? state.setValue(property, parsed.get()) : state;
 		}
 
-		static StateMatch fromJson(JsonObject json)
+		private static final Codec<Block> BLOCK = ResourceLocation.CODEC.comapFlatMap(id -> {
+			Block block = BuiltInRegistries.BLOCK.get(id);
+			if (block == Blocks.AIR && !id.getPath().equals("air"))
+				return DataResult.error(() -> "Unknown block " + id);
+			return DataResult.success(block);
+		}, BuiltInRegistries.BLOCK::getKey);
+
+		/** {"block": id, "properties": {"name": "value"}} */
+		static final Codec<StateMatch> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				BLOCK.fieldOf("block").forGetter(StateMatch::block),
+				Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("properties", Map.of()).forGetter(StateMatch::properties)
+		).apply(instance, (block, properties) -> new StateMatch(block, new LinkedHashMap<>(properties))));
+
+		void toNetwork(RegistryFriendlyByteBuf buffer)
 		{
-			ResourceLocation id = new ResourceLocation(GsonHelper.getAsString(json, "block"));
-			Block block = ForgeRegistries.BLOCKS.getValue(id);
-			if (block == null || (block == Blocks.AIR && !id.getPath().equals("air")))
-				throw new JsonParseException("Unknown block " + id);
-			Map<String, String> properties = new LinkedHashMap<>();
-			if (json.has("properties"))
-				for (Map.Entry<String, JsonElement> entry : GsonHelper.getAsJsonObject(json, "properties").entrySet())
-					properties.put(entry.getKey(), entry.getValue().getAsString());
-			return new StateMatch(block, properties);
+			buffer.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(block));
+			buffer.writeMap(properties, (b, key) -> b.writeUtf(key), (b, value) -> b.writeUtf(value));
 		}
 
-		void toNetwork(FriendlyByteBuf buffer)
+		static StateMatch fromNetwork(RegistryFriendlyByteBuf buffer)
 		{
-			buffer.writeResourceLocation(ForgeRegistries.BLOCKS.getKey(block));
-			buffer.writeMap(properties, FriendlyByteBuf::writeUtf, FriendlyByteBuf::writeUtf);
-		}
-
-		static StateMatch fromNetwork(FriendlyByteBuf buffer)
-		{
-			Block block = ForgeRegistries.BLOCKS.getValue(buffer.readResourceLocation());
+			Block block = BuiltInRegistries.BLOCK.get(buffer.readResourceLocation());
 			return new StateMatch(block, buffer.readMap(LinkedHashMap::new, FriendlyByteBuf::readUtf, FriendlyByteBuf::readUtf));
 		}
 	}
 
-	private final ResourceLocation id;
 	private final Tool tool;
 	private final Ingredient input;
 	@Nullable
@@ -148,12 +163,11 @@ public class TransformationRecipe implements Recipe<Container> {
 	private final int skillXp;
 	private final float vanillaXp;
 
-	public TransformationRecipe(ResourceLocation id, Tool tool, Ingredient input, @Nullable StateMatch inputState, @Nullable StateMatch result,
+	public TransformationRecipe(Tool tool, Ingredient input, @Nullable StateMatch inputState, @Nullable StateMatch result,
 			@Nullable String progressiveProperty, boolean increment, List<Consumable> consumables, Ingredient offhand, ItemStack drop,
 			boolean dropOnProgress, int maxProgress, @Nullable ResourceLocation sound, String research, @Nullable Skill skill, int skillXp,
 			float vanillaXp)
 	{
-		this.id = id;
 		this.tool = tool;
 		this.input = input;
 		this.inputState = inputState;
@@ -211,6 +225,17 @@ public class TransformationRecipe implements Recipe<Container> {
 		if (value >= maxProgress || !integer.getPossibleValues().contains(value))
 			return getResultState(old);
 		return old.setValue(integer, value);
+	}
+
+	@Nullable
+	public String getProgressiveProperty()
+	{
+		return progressiveProperty;
+	}
+
+	public boolean increments()
+	{
+		return increment;
 	}
 
 	public boolean isProgressive()
@@ -284,6 +309,11 @@ public class TransformationRecipe implements Recipe<Container> {
 		return skill;
 	}
 
+	public String getSkillName()
+	{
+		return skill != null ? skill.getName() : "none";
+	}
+
 	public int getSkillXp()
 	{
 		return skillXp;
@@ -295,13 +325,13 @@ public class TransformationRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public boolean matches(Container container, Level level)
+	public boolean matches(SingleRecipeInput container, Level level)
 	{
 		return false;
 	}
 
 	@Override
-	public ItemStack assemble(Container container, RegistryAccess access)
+	public ItemStack assemble(SingleRecipeInput container, HolderLookup.Provider access)
 	{
 		return getResultItem(access).copy();
 	}
@@ -313,7 +343,7 @@ public class TransformationRecipe implements Recipe<Container> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access)
+	public ItemStack getResultItem(HolderLookup.Provider access)
 	{
 		return result != null ? new ItemStack(result.block()) : drop;
 	}
@@ -322,12 +352,6 @@ public class TransformationRecipe implements Recipe<Container> {
 	public NonNullList<Ingredient> getIngredients()
 	{
 		return NonNullList.of(Ingredient.EMPTY, input);
-	}
-
-	@Override
-	public ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -350,71 +374,74 @@ public class TransformationRecipe implements Recipe<Container> {
 
 	public static class Serializer implements RecipeSerializer<TransformationRecipe> {
 
-		@Override
-		public TransformationRecipe fromJson(ResourceLocation id, JsonObject json)
-		{
-			Tool tool = Tool.byName(GsonHelper.getAsString(json, "tool"));
-			if (tool == null)
-				throw new JsonParseException("Unknown tool " + GsonHelper.getAsString(json, "tool"));
-			Ingredient input = json.has("input") ? Ingredient.fromJson(json.get("input")) : Ingredient.EMPTY;
-			StateMatch inputState = json.has("input_state") ? StateMatch.fromJson(GsonHelper.getAsJsonObject(json, "input_state")) : null;
-			StateMatch result = json.has("result_state") ? StateMatch.fromJson(GsonHelper.getAsJsonObject(json, "result_state"))
-					: json.has("result") ? StateMatch.fromJson(blockObject(GsonHelper.getAsString(json, "result"))) : null;
-			String property = null;
-			boolean increment = true;
-			if (json.has("progressive"))
-			{
-				JsonObject progressive = GsonHelper.getAsJsonObject(json, "progressive");
-				property = GsonHelper.getAsString(progressive, "property");
-				increment = GsonHelper.getAsBoolean(progressive, "increment", true);
-			}
-			List<Consumable> consumables = new ArrayList<>();
-			if (json.has("consumables"))
-				for (JsonElement element : GsonHelper.getAsJsonArray(json, "consumables"))
-					consumables.add(new Consumable(Ingredient.fromJson(element), GsonHelper.getAsInt(element.getAsJsonObject(), "count", 1)));
-			return new TransformationRecipe(id, tool, input, inputState, result, property, increment, consumables,
-					json.has("offhand") ? Ingredient.fromJson(json.get("offhand")) : Ingredient.EMPTY,
-					json.has("drop") ? CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "drop"), true) : ItemStack.EMPTY,
-					GsonHelper.getAsBoolean(json, "drop_on_progress", false), GsonHelper.getAsInt(json, "max_progress", 1),
-					json.has("sound") ? new ResourceLocation(GsonHelper.getAsString(json, "sound")) : null,
-					GsonHelper.getAsString(json, "research", ""), Skill.byName(GsonHelper.getAsString(json, "skill", "none")),
-					GsonHelper.getAsInt(json, "skill_xp", 0), GsonHelper.getAsFloat(json, "vanilla_xp", 0F));
+		/** The block part: tool, what is changed into what, and how */
+		private record Change(Tool tool, Ingredient input, Optional<StateMatch> inputState, Optional<StateMatch> resultState,
+				Optional<ResourceLocation> result, Optional<Progressive> progressive) {}
+
+		private record Progressive(String property, boolean increment) {
+			static final Codec<Progressive> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+					Codec.STRING.fieldOf("property").forGetter(Progressive::property),
+					Codec.BOOL.optionalFieldOf("increment", true).forGetter(Progressive::increment)
+			).apply(instance, Progressive::new));
 		}
 
-		private static JsonObject blockObject(String block)
-		{
-			JsonObject object = new JsonObject();
-			object.addProperty("block", block);
-			return object;
-		}
+		/** What it costs, drops and teaches */
+		private record Cost(List<Consumable> consumables, Ingredient offhand, ItemStack drop, boolean dropOnProgress, int maxProgress,
+				Optional<ResourceLocation> sound, String research, String skill, int skillXp, float vanillaXp) {}
+
+		private static final MapCodec<Change> CHANGE = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RecipeCodecs.TOOL.fieldOf("tool").forGetter(Change::tool),
+				Ingredient.CODEC.optionalFieldOf("input", Ingredient.EMPTY).forGetter(Change::input),
+				StateMatch.CODEC.optionalFieldOf("input_state").forGetter(Change::inputState),
+				StateMatch.CODEC.optionalFieldOf("result_state").forGetter(Change::resultState),
+				ResourceLocation.CODEC.optionalFieldOf("result").forGetter(Change::result),
+				Progressive.CODEC.optionalFieldOf("progressive").forGetter(Change::progressive)
+		).apply(instance, Change::new));
+
+		private static final MapCodec<Cost> COST = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Consumable.CODEC.listOf().optionalFieldOf("consumables", List.of()).forGetter(Cost::consumables),
+				Ingredient.CODEC.optionalFieldOf("offhand", Ingredient.EMPTY).forGetter(Cost::offhand),
+				ItemStack.STRICT_CODEC.optionalFieldOf("drop", ItemStack.EMPTY).forGetter(Cost::drop),
+				Codec.BOOL.optionalFieldOf("drop_on_progress", false).forGetter(Cost::dropOnProgress),
+				Codec.INT.optionalFieldOf("max_progress", 1).forGetter(Cost::maxProgress),
+				ResourceLocation.CODEC.optionalFieldOf("sound").forGetter(Cost::sound),
+				Codec.STRING.optionalFieldOf("research", "").forGetter(Cost::research),
+				RecipeCodecs.SKILL_NAME.optionalFieldOf("skill", "none").forGetter(Cost::skill),
+				Codec.INT.optionalFieldOf("skill_xp", 0).forGetter(Cost::skillXp),
+				Codec.FLOAT.optionalFieldOf("vanilla_xp", 0F).forGetter(Cost::vanillaXp)
+		).apply(instance, Cost::new));
+
+		/** "result" (a block id) or "result_state" (a block with properties); result_state wins when both are given */
+		private static final MapCodec<TransformationRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				CHANGE.forGetter(recipe -> new Change(recipe.getTool(), recipe.getInput(), Optional.ofNullable(recipe.getInputState()),
+						Optional.ofNullable(recipe.getResultMatch()), Optional.empty(),
+						Optional.ofNullable(recipe.getProgressiveProperty()).map(property -> new Progressive(property, recipe.increments())))),
+				COST.forGetter(recipe -> new Cost(recipe.getConsumables(), recipe.getOffhand(), recipe.getDrop(), recipe.dropsOnProgress(),
+						recipe.getMaxProgress(), Optional.ofNullable(recipe.getSound()), recipe.getResearch(), recipe.getSkillName(),
+						recipe.getSkillXp(), recipe.getVanillaXp()))
+		).apply(instance, (change, cost) -> new TransformationRecipe(change.tool(), change.input(), change.inputState().orElse(null),
+				change.resultState().or(() -> change.result().map(id -> new StateMatch(BuiltInRegistries.BLOCK.get(id), new LinkedHashMap<>()))).orElse(null),
+				change.progressive().map(Progressive::property).orElse(null), change.progressive().map(Progressive::increment).orElse(true),
+				cost.consumables(), cost.offhand(), cost.drop(), cost.dropOnProgress(), cost.maxProgress(), cost.sound().orElse(null),
+				cost.research(), Skill.byName(cost.skill()), cost.skillXp(), cost.vanillaXp())));
+		private static final StreamCodec<RegistryFriendlyByteBuf, TransformationRecipe> STREAM_CODEC = StreamCodec.of(Serializer::write, Serializer::read);
 
 		@Override
-		public TransformationRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer)
+		public MapCodec<TransformationRecipe> codec()
 		{
-			Tool tool = Tool.byName(buffer.readUtf());
-			Ingredient input = Ingredient.fromNetwork(buffer);
-			StateMatch inputState = buffer.readBoolean() ? StateMatch.fromNetwork(buffer) : null;
-			StateMatch result = buffer.readBoolean() ? StateMatch.fromNetwork(buffer) : null;
-			String property = buffer.readBoolean() ? buffer.readUtf() : null;
-			boolean increment = buffer.readBoolean();
-			int count = buffer.readVarInt();
-			List<Consumable> consumables = new ArrayList<>();
-			for (int i = 0; i < count; i++)
-				consumables.add(new Consumable(Ingredient.fromNetwork(buffer), buffer.readVarInt()));
-			Ingredient offhand = Ingredient.fromNetwork(buffer);
-			ItemStack drop = buffer.readItem();
-			boolean dropOnProgress = buffer.readBoolean();
-			int maxProgress = buffer.readVarInt();
-			ResourceLocation sound = buffer.readBoolean() ? buffer.readResourceLocation() : null;
-			return new TransformationRecipe(id, tool, input, inputState, result, property, increment, consumables, offhand, drop,
-					dropOnProgress, maxProgress, sound, buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
+			return CODEC;
 		}
 
 		@Override
-		public void toNetwork(FriendlyByteBuf buffer, TransformationRecipe recipe)
+		public StreamCodec<RegistryFriendlyByteBuf, TransformationRecipe> streamCodec()
+		{
+			return STREAM_CODEC;
+		}
+
+		private static void write(RegistryFriendlyByteBuf buffer, TransformationRecipe recipe)
 		{
 			buffer.writeUtf(recipe.tool.getName());
-			recipe.input.toNetwork(buffer);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.input);
 			buffer.writeBoolean(recipe.inputState != null);
 			if (recipe.inputState != null)
 				recipe.inputState.toNetwork(buffer);
@@ -428,11 +455,11 @@ public class TransformationRecipe implements Recipe<Container> {
 			buffer.writeVarInt(recipe.consumables.size());
 			for (Consumable consumable : recipe.consumables)
 			{
-				consumable.ingredient().toNetwork(buffer);
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, consumable.ingredient());
 				buffer.writeVarInt(consumable.count());
 			}
-			recipe.offhand.toNetwork(buffer);
-			buffer.writeItem(recipe.drop);
+			Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.offhand);
+			ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.drop);
 			buffer.writeBoolean(recipe.dropOnProgress);
 			buffer.writeVarInt(recipe.maxProgress);
 			buffer.writeBoolean(recipe.sound != null);
@@ -442,6 +469,27 @@ public class TransformationRecipe implements Recipe<Container> {
 			buffer.writeUtf(recipe.skill != null ? recipe.skill.getName() : "none");
 			buffer.writeVarInt(recipe.skillXp);
 			buffer.writeFloat(recipe.vanillaXp);
+		}
+
+		private static TransformationRecipe read(RegistryFriendlyByteBuf buffer)
+		{
+			Tool tool = Tool.byName(buffer.readUtf());
+			Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+			StateMatch inputState = buffer.readBoolean() ? StateMatch.fromNetwork(buffer) : null;
+			StateMatch result = buffer.readBoolean() ? StateMatch.fromNetwork(buffer) : null;
+			String property = buffer.readBoolean() ? buffer.readUtf() : null;
+			boolean increment = buffer.readBoolean();
+			int count = buffer.readVarInt();
+			List<Consumable> consumables = new ArrayList<>();
+			for (int i = 0; i < count; i++)
+				consumables.add(new Consumable(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readVarInt()));
+			Ingredient offhand = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+			ItemStack drop = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+			boolean dropOnProgress = buffer.readBoolean();
+			int maxProgress = buffer.readVarInt();
+			ResourceLocation sound = buffer.readBoolean() ? buffer.readResourceLocation() : null;
+			return new TransformationRecipe(tool, input, inputState, result, property, increment, consumables, offhand, drop,
+					dropOnProgress, maxProgress, sound, buffer.readUtf(), Skill.byName(buffer.readUtf()), buffer.readVarInt(), buffer.readFloat());
 		}
 	}
 }

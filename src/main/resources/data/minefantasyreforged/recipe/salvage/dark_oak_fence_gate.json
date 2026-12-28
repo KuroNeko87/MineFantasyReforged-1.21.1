@@ -1,0 +1,16 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:dark_oak_fence_gate"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:dark_oak_planks",
+      "count": 2
+    },
+    {
+      "id": "minecraft:stick",
+      "count": 4
+    }
+  ]
+}

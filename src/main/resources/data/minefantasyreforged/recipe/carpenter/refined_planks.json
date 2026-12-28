@@ -1,0 +1,34 @@
+{
+  "type": "minefantasyreforged:carpenter",
+  "pattern": [
+    "N ",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "N": {
+      "item": "minefantasyreforged:nail"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "minefantasyreforged:timber",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "refined_wood"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "minefantasyreforged:refined_planks"
+  },
+  "tool": "hammer",
+  "tool_tier": 1,
+  "carpenter_tier": -1,
+  "time": 10,
+  "sound": "minefantasyreforged:block.hammercarpenter",
+  "research": "refined_planks",
+  "skill": "construction",
+  "skill_xp": 1,
+  "vanilla_xp": 0.1
+}

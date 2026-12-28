@@ -1,26 +1,24 @@
 plugins {
-    id 'eclipse'
+    id 'java-library'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
 version = mod_version
 group = mod_group_id
 
 base {
-    // the mod id only: the version (1.20.1-1.0.0-...) already names Minecraft (D-R1-04, R1-05)
+    // the mod id only: the version (1.21.1-1.0.0-...) already names Minecraft (D-R1-04, R1-05)
     archivesName = mod_id
 }
 
-// Ponder and Flywheel travel inside the release jar through Forge's Jar-in-Jar (RP; integration/08_PONDER_INTEGRATION.md).
+// Ponder and Flywheel travel inside the release jar through NeoForge's Jar-in-Jar (integration/08_PONDER_INTEGRATION.md).
 // -Pbundle_ponder=false builds the jar without them: Ponder then becomes optional and the scenes appear only when
-// another mod brings Ponder. That build is tested (RP.4) but never published.
+// another mod brings Ponder. That build is tested but never published.
 def bundlePonder = project.findProperty('bundle_ponder') != 'false'
-if (bundlePonder) {
-    jarJar.enable()
-}
+def devPonder = project.findProperty('dev_ponder') != 'false'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 java {
     withSourcesJar()
 }
@@ -29,64 +27,73 @@ java {
 // only, never published: the release jar is built from main alone and verifyReleaseJar checks it).
 sourceSets {
     gametest {
-        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
-        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
     // Verification harness (tools/verify/verify-mfr.ps1, V3/V4/V10): a separate mod, mfr_testharness, that drives the
     // multiplayer checks. Development and verification only: never published.
     harness {
-        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
-        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
+}
+['gametest', 'harness'].each { ss ->
+    configurations.named("${ss}Implementation") { extendsFrom configurations.implementation }
+    configurations.named("${ss}CompileOnly") { extendsFrom configurations.compileOnly }
+    configurations.named("${ss}RuntimeOnly") { extendsFrom configurations.runtimeOnly }
 }
 
 // `gradlew runClient -PmfrHarnessOut=<file>` turns the development client into the scripted harness client
 def harnessClient = project.hasProperty('mfrHarnessOut')
 
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
-    copyIdeResources = true
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.harness
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+        mfr_testharness {
+            sourceSet sourceSets.harness
+        }
+    }
 
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            // mods with mixins (Farmer's Delight, Epic Fight, ...) ship SRG-named refmaps; remap them to the dev names
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                    source sourceSets.gametest
-                }
-            }
+            gameDirectory = project.file('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+            loadedMods = [neoForge.mods.getByName(mod_id)]
         }
         client {
+            client()
             if (harnessClient) {
-                workingDirectory project.file('run/harness-client')
-                property 'mfr.harness.role', 'client'
-                property 'mfr.harness.out', project.property('mfrHarnessOut').toString()
-                property 'mfr.harness.servers', (project.findProperty('mfrHarnessServers') ?: 'localhost:25611,localhost:25612').toString()
-                // full: servers and a world; start: only the title screen (the client built without Ponder, RP.4)
-                property 'mfr.harness.mode', (project.findProperty('mfrHarnessMode') ?: 'full').toString()
-                mods {
-                    mfr_testharness {
-                        source sourceSets.harness
-                    }
-                }
+                gameDirectory = project.file('run/harness-client')
+                systemProperty 'mfr.harness.role', 'client'
+                systemProperty 'mfr.harness.out', project.property('mfrHarnessOut').toString()
+                systemProperty 'mfr.harness.servers', (project.findProperty('mfrHarnessServers') ?: 'localhost:25611,localhost:25612').toString()
+                // full: servers and a world; start: only the title screen (the client built without Ponder)
+                systemProperty 'mfr.harness.mode', (project.findProperty('mfrHarnessMode') ?: 'full').toString()
+                loadedMods = [neoForge.mods.getByName(mod_id), neoForge.mods.getByName('mfr_testharness')]
             }
         }
         server {
-            args '--nogui'
+            server()
+            programArgument '--nogui'
         }
         // `gradlew runGameTestServer`: a dedicated test server that runs MineFantasy's GameTests and exits (exit code =
-        // failed required tests). Optional tests named r5_* wait for R5 fixes (docs/TEST_MATRIX.md).
+        // failed required tests).
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
         data {
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            data()
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
         }
     }
 }
@@ -96,13 +103,12 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 repositories {
     // JEI
     maven { url = "https://maven.blamejared.com/" }
-    // Optional integrations (compile-only APIs and dev test jars; docs/INTEGRATION_ROADMAP.md). Restricted to their own
-    // groups so they are never asked for anything else.
+    // Optional integrations (dev test jars), restricted to their own group
     maven {
         url = "https://api.modrinth.com/maven"
         content { includeGroup "maven.modrinth" }
     }
-    // Ponder and Flywheel (milestone RP), restricted to their groups
+    // Ponder and Flywheel, restricted to their groups
     maven {
         url = "https://maven.createmod.net"
         content {
@@ -112,83 +118,71 @@ repositories {
     }
 }
 
-dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+def ponderModule = "net.createmod.ponder:ponder-neoforge"
+def flywheelModule = "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}"
 
-    // JEI: never required by players (mods.toml mandatory=false). Compiled against its API only; the full mod is put
-    // in the dev client when dev_jei=true (set it to false to test MineFantasy without JEI)
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+dependencies {
+    // JEI: never required by players (neoforge.mods.toml type="optional"). Compiled against its API only; the full mod
+    // is put in the dev client when dev_jei=true (false: test MineFantasy without JEI)
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     if (project.findProperty('dev_jei') != 'false') {
-        runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     }
-    // Other optional mods in the dev client: set e.g. dev_farmersdelight=<Modrinth version number> in
-    // gradle.properties (the "Version number" on the mod's Modrinth version page). Unset = not loaded.
-    // Better Combat also needs its libraries: dev_playeranimator and dev_clothconfig (only used with dev_bettercombat).
+    // Other optional mods in the dev client (Modrinth version numbers in gradle.properties, dev_*; empty = not loaded).
+    // Better Combat also needs its libraries: dev_playeranimator and dev_clothconfig.
     ['farmersdelight': 'farmers-delight', 'lso': 'legendary-survival-overhaul', 'bettercombat': 'better-combat'].each { prop, slug ->
         def ver = project.findProperty("dev_${prop}")
         if (ver) {
-            runtimeOnly fg.deobf("maven.modrinth:${slug}:${ver}")
-        }
-    }
-    // Ponder: compiled against by compat.ponder only (tools/audit_classes.py B1). Flywheel is Ponder's client
-    // library; MineFantasy never calls it, so it is only on the runtime classpath (dev_ponder=false: neither).
-    // One deobfuscated Ponder dependency only (ForgeGradle keeps one remapped copy per module), not transitive: its
-    // POM names an old Flywheel build at runtime scope; the pinned Flywheel is declared here instead.
-    if (project.findProperty('dev_ponder') != 'false') {
-        implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
-        runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}")) { transitive = false }
-    } else {
-        compileOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
-    }
-    if (bundlePonder) {
-        // nested jars: the range is what MineFantasy accepts from other mods' copies, the pin is the copy it ships.
-        // Not transitive: Ponder's POM names an old Flywheel build (1.0.0-215) that would otherwise be nested too.
-        jarJar(group: 'net.createmod.ponder', name: "Ponder-Forge-${minecraft_version}", version: ponder_version_range) {
-            transitive = false
-            project.extensions.getByName('jarJar').pin(it, ponder_version)
-        }
-        jarJar(group: 'dev.engine-room.flywheel', name: "flywheel-forge-${minecraft_version}", version: flywheel_version_range) {
-            transitive = false
-            project.extensions.getByName('jarJar').pin(it, flywheel_version)
+            runtimeOnly "maven.modrinth:${slug}:${ver}"
         }
     }
     if (project.findProperty('dev_bettercombat')) {
-        runtimeOnly fg.deobf("maven.modrinth:playeranimator:${project.findProperty('dev_playeranimator')}")
-        runtimeOnly fg.deobf("maven.modrinth:cloth-config:${project.findProperty('dev_clothconfig')}")
+        runtimeOnly "maven.modrinth:playeranimator:${project.findProperty('dev_playeranimator')}"
+        runtimeOnly "maven.modrinth:cloth-config:${project.findProperty('dev_clothconfig')}"
+    }
+    // Ponder: compiled against by compat.ponder only (tools/audit_classes.py B1). Flywheel is Ponder's client library;
+    // MineFantasy never calls it, so it is only on the runtime classpath (dev_ponder=false: neither).
+    if (devPonder) {
+        implementation("${ponderModule}:${ponder_version}") { transitive = false }
+        runtimeOnly("${flywheelModule}:${flywheel_version}") { transitive = false }
+    } else {
+        compileOnly("${ponderModule}:${ponder_version}") { transitive = false }
+    }
+    if (bundlePonder) {
+        // nested jars: the range is what MineFantasy accepts from other mods' copies, the preferred version is the copy
+        // it ships. Not transitive: only the two libraries themselves are nested.
+        jarJar(ponderModule) {
+            transitive = false
+            version { strictly ponder_version_range; prefer ponder_version }
+        }
+        jarJar(flywheelModule) {
+            transitive = false
+            version { strictly flywheel_version_range; prefer flywheel_version }
+        }
     }
 }
 
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [
             minecraft_version      : minecraft_version, minecraft_version_range: minecraft_version_range,
-            forge_version          : forge_version, forge_version_range: forge_version_range,
+            neo_version            : neo_version, neo_version_range: neo_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
             mod_authors            : mod_authors, mod_description: mod_description,
             mod_issue_tracker      : mod_issue_tracker, mod_display_url: mod_display_url,
             ponder_version_range   : ponder_version_range, flywheel_version_range: flywheel_version_range,
-            ponder_mandatory       : bundlePonder.toString(),
+            ponder_type            : bundlePonder ? 'required' : 'optional',
     ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+    filesMatching(['META-INF/neoforge.mods.toml']) {
         expand replaceProperties + [project: project]
     }
 }
 
 // What every MineFantasy jar carries besides the classes: the GPL licence, the attribution notice and, for the
 // bundled libraries, their MIT licence texts (licenses/; named in NOTICE.txt).
-def releaseJarExtras = { Jar t ->
-    t.from('LICENSE') { into 'META-INF' }
-    t.from('NOTICE.txt') { into 'META-INF' }
-    if (bundlePonder) {
-        t.from('licenses') { into 'META-INF/licenses' }
-    }
-}
 tasks.named('jar', Jar).configure {
-    // with the libraries bundled, the release jar is jarJar's output; this one (without the nested jars) is an
-    // intermediate and is never published
-    if (bundlePonder) archiveClassifier = 'slim'
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -199,41 +193,23 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Vendor'   : mod_authors
         ])
     }
-    // GPL-3.0: the licence and the attribution notice travel inside the jar
-    releaseJarExtras(it)
-    finalizedBy 'reobfJar'
-}
-if (bundlePonder) {
-    tasks.named('jarJar', Jar).configure {
-        archiveClassifier = ''
-        releaseJarExtras(it)
-        finalizedBy 'reobfJarJar'
+    from('LICENSE') { into 'META-INF' }
+    from('NOTICE.txt') { into 'META-INF' }
+    if (bundlePonder) {
+        from('licenses') { into 'META-INF/licenses' }
     }
 }
-// The jar that is published: jarJar's when the libraries are bundled, the plain jar otherwise
-def releaseJarTask = bundlePonder ? 'jarJar' : 'jar'
-def releaseJarReobf = bundlePonder ? 'reobfJarJar' : 'reobfJar'
-tasks.named('assemble') { dependsOn releaseJarReobf }
-if (bundlePonder) {
-    reobf { jarJar {} }
-}
+// The jar that is published: with the libraries bundled, `jar` carries them as nested jars (MDG's jarJar)
+def releaseJarTask = 'jar'
 
-// The harness as a mod jar for the release-jar servers of the verification script (reobfuscated like a release).
-// Never published: not part of build, releaseArtifacts or the checksums.
+// The harness as a mod jar for the release-jar servers of the verification script. Never published: not part of
+// build, releaseArtifacts or the checksums.
 tasks.register('harnessJar', Jar) {
     description = 'Builds the verification harness mod (tools/verify). Never published.'
     archiveBaseName = 'mfr-verification-harness'
     archiveVersion = '1'
     destinationDirectory = layout.buildDirectory.dir('harness')
     from sourceSets.harness.output
-    finalizedBy 'reobfHarnessJar'
-}
-reobf {
-    harnessJar {}
-}
-if (harnessClient) {
-    // ForgeGradle creates the run tasks late: match lazily instead of looking the task up
-    tasks.matching { it.name == 'runClient' }.configureEach { dependsOn sourceSets.harness.classesTaskName }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -254,18 +230,18 @@ tasks.named('sourcesJar', Jar).configure {
     from('NOTICE.txt') { into 'META-INF' }
 }
 
-// Release jar check: runs after the release jar's reobfuscation as part of `build`.
+// Release jar check: runs after the release jar is built, as part of `build`.
 def verifyReleaseJar = tasks.register('verifyReleaseJar') {
     group = 'verification'
-    description = 'Checks the reobfuscated release jar: own classes only, expanded metadata, licence files, SRG names, exactly the bundled libraries.'
-    dependsOn releaseJarReobf
+    description = 'Checks the release jar: own classes only, expanded metadata, licence files, exactly the bundled libraries.'
+    dependsOn releaseJarTask
     def jarFile = tasks.named(releaseJarTask, Jar).flatMap { it.archiveFile }
     def modId = mod_id
     def bundled = bundlePonder
     // the nested jars allowed (and required) when bundling: group, artifact, pinned version, accepted range
     def nested = [
-            [group: 'net.createmod.ponder', artifact: "Ponder-Forge-${minecraft_version}".toString(), version: ponder_version, range: ponder_version_range, modId: 'ponder'],
-            [group: 'dev.engine-room.flywheel', artifact: "flywheel-forge-${minecraft_version}".toString(), version: flywheel_version, range: flywheel_version_range, modId: 'flywheel'],
+            [group: 'net.createmod.ponder', artifact: 'ponder-neoforge', version: ponder_version, range: ponder_version_range, modId: 'ponder'],
+            [group: 'dev.engine-room.flywheel', artifact: "flywheel-neoforge-${minecraft_version}".toString(), version: flywheel_version, range: flywheel_version_range, modId: 'flywheel'],
     ]
     inputs.file(jarFile)
     inputs.property('bundled', bundled)
@@ -313,25 +289,25 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
                     def inner = new java.util.zip.ZipInputStream(zip.getInputStream(entry))
                     def innerToml = null
                     for (def ze = inner.nextEntry; ze != null; ze = inner.nextEntry) {
-                        if (ze.name == 'META-INF/mods.toml') { innerToml = inner.getText('UTF-8'); break }
+                        if (ze.name == 'META-INF/neoforge.mods.toml') { innerToml = inner.getText('UTF-8'); break }
                     }
                     inner.close()
                     if (!(innerToml =~ /modId\s*=\s*"${n.modId}"/).find()) problems << "nested ${n.artifact} does not declare modId \"${n.modId}\""
                 }
             }
             // resource namespaces: MineFantasy's own plus the shared tag/loot namespaces it contributes to
-            def allowedNs = [modId, 'minecraft', 'forge', 'farmersdelight']
+            def allowedNs = [modId, 'minecraft', 'c', 'neoforge', 'farmersdelight']
             names.findAll { (it.startsWith('data/') || it.startsWith('assets/')) && it.count('/') >= 2 }.each {
                 def ns = it.split('/')[1]
                 if (!(ns in allowedNs)) problems << "resource in unexpected namespace: ${it}"
             }
-            def required = ['META-INF/mods.toml', 'META-INF/LICENSE', 'META-INF/NOTICE.txt', 'pack.mcmeta']
+            def required = ['META-INF/neoforge.mods.toml', 'META-INF/LICENSE', 'META-INF/NOTICE.txt']
             if (bundled) required += ['META-INF/licenses/Ponder-LICENSE.txt', 'META-INF/licenses/Flywheel-LICENSE.md']
             required.each { if (!(it in names)) problems << "missing ${it}" }
             if (!bundled) names.findAll { it.startsWith('META-INF/licenses/') && !it.endsWith('/') }.each { problems << "bundled-library licence in an unbundled jar: ${it}" }
             def notice = text('META-INF/NOTICE.txt')
             if (bundled && !(notice.contains('Ponder') && notice.contains('Flywheel'))) problems << 'NOTICE.txt does not name Ponder and Flywheel'
-            def toml = text('META-INF/mods.toml')
+            def toml = text('META-INF/neoforge.mods.toml')
             if (toml.contains('${')) problems << 'mods.toml contains unexpanded ${...} placeholders'
             if (!toml.contains("modId=\"${modId}\"")) problems << "mods.toml does not declare modId=\"${modId}\""
             // mandatory dependencies: forge and minecraft; with the libraries bundled also ponder (both sides) and
@@ -340,11 +316,11 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
             toml.split(/\[\[dependencies\./).drop(1).each { block ->
                 def dep = (block =~ /modId\s*=\s*"([^"]+)"/)
                 if (dep.find()) deps[dep.group(1)] = [
-                        mandatory: (block =~ /mandatory\s*=\s*true/).find(),
+                        mandatory: (block =~ /type\s*=\s*"required"/).find(),
                         range    : (block =~ /versionRange\s*=\s*"([^"]*)"/).with { it.find() ? it.group(1) : null },
                         side     : (block =~ /side\s*=\s*"([^"]*)"/).with { it.find() ? it.group(1) : null }]
             }
-            def allowedMandatory = ['forge', 'minecraft'] + (bundled ? ['ponder', 'flywheel'] : [])
+            def allowedMandatory = ['neoforge', 'minecraft'] + (bundled ? ['ponder', 'flywheel'] : [])
             deps.findAll { k, v -> v.mandatory && !(k in allowedMandatory) }.each { k, v -> problems << "mandatory dependency other than ${allowedMandatory.join('/')}: ${k}" }
             [ponder: 'BOTH', flywheel: 'CLIENT'].each { id, side ->
                 def d = deps[id]
@@ -354,18 +330,6 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
                 if (d.side != side) problems << "mods.toml ${id}: side ${d.side}, expected ${side}"
                 if (d.range?.replace(' ', '') != n.range.replace(' ', '')) problems << "mods.toml ${id}: range ${d.range}, expected ${n.range}"
             }
-            def mcmeta = text('pack.mcmeta')
-            if (mcmeta.contains('${')) problems << 'pack.mcmeta contains unexpanded ${...} placeholders'
-            // reobfuscation: Minecraft member names used by MineFantasy must be SRG names in the release jar
-            def classText = names.findAll { it.endsWith('.class') }.collect {
-                new String(zip.getInputStream(zip.getEntry(it)).bytes, 'ISO-8859-1')
-            }.join('\n')
-            // probes: vanilla members MineFantasy calls on vanilla owners (checked in the compiled classes); none is also a
-            // method of another mod's API (JEI's IJeiRuntime.getRecipeManager is never remapped, so that name cannot be one)
-            ['addFreshEntity', 'noOcclusion', 'getItemInHand', 'setBlockAndUpdate'].each {
-                if (classText.contains(it)) problems << "official (mojmap) name '${it}' still present: jar is not reobfuscated"
-            }
-            if (!(classText =~ /m_\d+_/)) problems << 'no SRG method names found: jar is not reobfuscated'
         } finally {
             zip.close()
         }
@@ -384,7 +348,7 @@ def licenseHeaderCheck = tasks.register('licenseHeaderCheck') {
     def sources = fileTree('src/main/java') { include '**/*.java' }
     inputs.files(sources)
     doLast {
-        def missing = sources.files.findAll { !it.getText('UTF-8').contains('This file is part of MineFantasy Reforged (1.20.1 port)') }
+        def missing = sources.files.findAll { !it.getText('UTF-8').contains('This file is part of MineFantasy Reforged (1.21.1 port)') }
         if (missing) {
             throw new GradleException("Source files without the attribution header:\n - " + missing.collect { projectDir.toPath().relativize(it.toPath()) }.join('\n - '))
         }
@@ -408,7 +372,7 @@ tasks.named('processGametestResources', ProcessResources) {
 }
 
 // Release bundle: the distributable files with SHA-256 and SHA-512 checksums in build/release. The checksums are
-// computed from the files that are distributed (the reobfuscated jar and the sources jar).
+// computed from the files that are distributed (the release jar, the sources jar and the example datapack).
 tasks.register('releaseArtifacts') {
     group = 'publishing'
     description = 'Builds build/release: release jar, sources jar, example datapack, SHA256SUMS, SHA512SUMS.'
@@ -438,12 +402,10 @@ tasks.register('releaseArtifacts') {
 
 // Ponder range floor: compat.ponder is compiled a second time against the lowest Ponder version mods.toml and the
 // Jar-in-Jar metadata accept (ponder_floor_version, the lower bound of ponder_version_range), so the range never
-// claims a version the code doesn't link against. Part of `check`. The floor jar is used as published (SRG names, not
-// deobfuscated): a second remapped copy of the same module would clash with the pinned one in ForgeGradle, and
-// compile-only linking needs only Ponder's own names (unobfuscated) and Minecraft's class names (the same in SRG).
+// claims a version the code doesn't link against. Part of `check`.
 configurations { ponderFloor { transitive = false } }
 dependencies {
-    ponderFloor "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_floor_version}"
+    ponderFloor "${ponderModule}:${ponder_floor_version}"
 }
 def checkPonderApiFloor = tasks.register('checkPonderApiFloor', JavaCompile) {
     group = 'verification'
@@ -455,12 +417,12 @@ def checkPonderApiFloor = tasks.register('checkPonderApiFloor', JavaCompile) {
     }
     source = fileTree('src/main/java') { include 'minefantasy/mfr/compat/ponder/**/*.java' }
     // everything main compiles against except the pinned Ponder, plus main's own classes, plus the floor Ponder
-    def pinned = "Ponder-Forge-${minecraft_version}-${ponder_version}".toString()
+    def pinned = "ponder-neoforge-${ponder_version}".toString()
     classpath = configurations.ponderFloor + sourceSets.main.output +
             sourceSets.main.compileClasspath.filter { !it.name.startsWith(pinned) }
     destinationDirectory = layout.buildDirectory.dir('ponder-floor')
     options.encoding = 'UTF-8'
-    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
     doLast { logger.lifecycle("[mfr] checkPonderApiFloor: compat.ponder compiles against Ponder ${floor}") }
 }
 tasks.named('check') { dependsOn checkPonderApiFloor }
@@ -473,11 +435,9 @@ configurations {
     ponderInspect { transitive = false }
 }
 dependencies {
-    ponderInspect 'net.createmod.ponder:Ponder-Forge-1.20.1:1.0.+'
-    ponderInspect 'dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.+'
-    ponderInspect 'dev.engine-room.flywheel:flywheel-forge-api-1.20.1:1.0.+'
-    ponderInspect 'maven.modrinth:create:8amzvn9x'              // Create 6.0.8 for 1.20.1
-    ponderInspect 'maven.modrinth:mekanism-ponders:y80nODh8'    // Mekanism: Ponders 1.0.4
+    ponderInspect "${ponderModule}:${ponder_version}"
+    ponderInspect "${flywheelModule}:${flywheel_version}"
+    ponderInspect 'maven.modrinth:create:UjX6dr61'              // Create 6.0.10 for 1.21.1 NeoForge
 }
 // V5 (R8): the optional mods MineFantasy supports, as the production jars players install (the dev_* versions above),
 // into build/optional-mods for the release-jar servers of the verification script. Never part of a build or release.
@@ -492,7 +452,7 @@ dependencies {
             optionalInspect "maven.modrinth:${slug}:${ver}"
         }
     }
-    optionalInspect "mezz.jei:jei-${minecraft_version}-forge:${jei_version}"
+    optionalInspect "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 tasks.register('fetchOptionalMods', Copy) {
     description = 'V5 helper: copies the supported optional mods (production jars) to build/optional-mods.'
@@ -506,7 +466,7 @@ tasks.register('fetchOptionalMods', Copy) {
     }
 }
 tasks.register('fetchPonderLibs', Copy) {
-    description = 'RP.1 helper: copies Ponder, Flywheel, Create and Mekanism: Ponders jars to build/ponder-libs.'
+    description = 'Helper: copies Ponder, Flywheel and Create jars to build/ponder-libs.'
     def inspect = configurations.ponderInspect
     from inspect
     into layout.buildDirectory.dir('ponder-libs')

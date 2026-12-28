@@ -1,0 +1,30 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": [
+    {
+      "item": "minefantasyreforged:standard_waraxe"
+    },
+    {
+      "item": "minefantasyreforged:dragonforged_waraxe"
+    },
+    {
+      "item": "minefantasyreforged:ornate_waraxe"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minefantasyreforged:timber",
+      "count": 2,
+      "material_type": "wood_material"
+    },
+    {
+      "id": "minefantasyreforged:bar",
+      "count": 4,
+      "material_type": "metal_material"
+    },
+    {
+      "id": "minefantasyreforged:leather_strip",
+      "count": 2
+    }
+  ]
+}

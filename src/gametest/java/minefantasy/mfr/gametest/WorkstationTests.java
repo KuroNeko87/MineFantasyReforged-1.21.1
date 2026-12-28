@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - GameTests (development only, never in the release jar)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - GameTests (development only, never in the release jar)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -36,9 +36,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,14 +116,14 @@ public final class WorkstationTests {
 		{
 			player.setItemInHand(InteractionHand.MAIN_HAND, wrong);
 			rack.interact(player, false);
-			if (rack.getProgress() != 0F || !ItemStack.isSameItemSameTags(rack.getHung(), input))
+			if (rack.getProgress() != 0F || !ItemStack.isSameItemSameComponents(rack.getHung(), input))
 				problems.add("a " + ToolHelper.getToolType(wrong) + " changed the work on " + what);
 		}
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, tool);
 		for (int i = 0; i < strokes - 1; i++)
 			rack.interact(player, false);
-		if (!ItemStack.isSameItemSameTags(rack.getHung(), input))
+		if (!ItemStack.isSameItemSameComponents(rack.getHung(), input))
 			problems.add("finished early after " + (strokes - 1) + " strokes: " + what);
 		if (!Gt.near(rack.getProgress(), (strokes - 1) * efficiency))
 			problems.add("progress " + rack.getProgress() + " after " + (strokes - 1) + " strokes, expected " + (strokes - 1) * efficiency);
@@ -134,13 +134,13 @@ public final class WorkstationTests {
 		CompoundTag saved = rack.saveWithFullMetadata();
 		BlockEntity reloaded = BlockEntity.loadStatic(pos, rack.getBlockState(), saved);
 		if (!(reloaded instanceof TanningRackBlockEntity copy) || copy.getProgress() != rack.getProgress()
-				|| !ItemStack.isSameItemSameTags(copy.getHung(), rack.getHung()))
+				|| !ItemStack.isSameItemSameComponents(copy.getHung(), rack.getHung()))
 			problems.add("progress or hung item lost through save/reload");
 
 		if (strokes > 0)
 			rack.interact(player, false);
 		ItemStack expected = recipe.getResult();
-		if (!ItemStack.isSameItemSameTags(rack.getHung(), expected) || rack.getHung().getCount() != expected.getCount())
+		if (!ItemStack.isSameItemSameComponents(rack.getHung(), expected) || rack.getHung().getCount() != expected.getCount())
 			problems.add("after " + strokes + " strokes the rack holds " + rack.getHung() + ", expected " + expected + ": " + what);
 	}
 
@@ -158,7 +158,7 @@ public final class WorkstationTests {
 		List<String> problems = new ArrayList<>();
 		for (Object[] row : upstream)
 		{
-			Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation((String) row[0]));
+			Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse((String) row[0]));
 			SmithingData.ForgeFuel fuel = item == null ? null : SmithingData.getFuel(new ItemStack(item));
 			if (fuel == null)
 				problems.add(row[0] + ": not a forge fuel");
@@ -522,7 +522,7 @@ public final class WorkstationTests {
 	/** A MineFantasy tool of the type, made of steel when it takes a material; tier at least (or below) the value */
 	private static ItemStack findTool(minefantasy.mfr.tool.Tool type, int tier, boolean atLeast)
 	{
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 		{
 			if (!(item instanceof IToolMFR))
 				continue;
@@ -536,7 +536,7 @@ public final class WorkstationTests {
 
 	private static ItemStack findOtherTool(minefantasy.mfr.tool.Tool type)
 	{
-		for (Item item : ForgeRegistries.ITEMS)
+		for (Item item : BuiltInRegistries.ITEM)
 		{
 			if (!(item instanceof IToolMFR))
 				continue;

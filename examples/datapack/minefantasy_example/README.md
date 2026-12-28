@@ -1,7 +1,7 @@
 # MineFantasy Reforged example datapack
 
 A working demonstration of every recipe type, data map and a custom material for MineFantasy Reforged
-(Minecraft 1.20.1). Install it by putting this folder or its zip into `<world>/datapacks/` and running `/reload`.
+(Minecraft 1.21.1, NeoForge). Install it by putting this folder or its zip into `<world>/datapacks/` and running `/reload`.
 
 It is demonstration content, not part of the mod. While installed it also changes some built-in definitions (the
 research bench recipe's time, the ornate knife catalyst, the charcoal forge fuel, the turtle helmet weight, the

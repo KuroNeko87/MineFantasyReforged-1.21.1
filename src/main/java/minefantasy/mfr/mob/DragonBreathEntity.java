@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -56,19 +56,20 @@ public class DragonBreathEntity extends AbstractHurtingProjectile {
 		double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
 		if (length != 0D)
 		{
-			xPower = dx / length * 0.1D;
-			yPower = dy / length * 0.1D;
-			zPower = dz / length * 0.1D;
+			// 1.21 fireballs speed up along their motion: start it off in the breath's direction
+			accelerationPower = 0.1D;
+			setDeltaMovement(dx / length * 0.1D, dy / length * 0.1D, dz / length * 0.1D);
+			hasImpulse = true;
 		}
 		entityData.set(TYPE, breath.ordinal());
 		this.damage = damage;
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder)
 	{
-		super.defineSynchedData();
-		entityData.define(TYPE, 0);
+		super.defineSynchedData(builder);
+		builder.define(TYPE, 0);
 	}
 
 	public DragonBreath getBreath()

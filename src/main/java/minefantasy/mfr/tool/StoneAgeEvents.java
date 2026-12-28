@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -19,17 +19,18 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * The stone age start (1.12.2 MFREventHandler.playerMineBlock, "Allow Stone-Age"): punching stone with a bare hand
  * knocks off 1-3 sharp rocks, and cutting leaves with a sharp rock gives sticks (1 in 5) and vines (1 in 3), 1-3 each.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class StoneAgeEvents {
 
 	private StoneAgeEvents() {}
@@ -44,7 +45,7 @@ public final class StoneAgeEvents {
 		BlockState state = event.getState();
 		ItemStack held = player.getMainHandItem();
 		RandomSource random = level.random;
-		if (held.isEmpty() && (state.is(Tags.Blocks.STONE) || state.is(BlockTags.BASE_STONE_OVERWORLD)))
+		if (held.isEmpty() && (state.is(Tags.Blocks.STONES) || state.is(BlockTags.BASE_STONE_OVERWORLD)))
 			Block.popResource(level, event.getPos(), new ItemStack(MFRItems.SHARP_ROCK.get(), random.nextInt(3) + 1));
 		else if (held.is(MFRItems.SHARP_ROCK.get()) && state.is(BlockTags.LEAVES))
 		{

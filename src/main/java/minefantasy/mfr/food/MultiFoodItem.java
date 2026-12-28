@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -32,7 +32,7 @@ public class MultiFoodItem extends MFRFoodItem {
 
 	public static int getBites(ItemStack stack)
 	{
-		return stack.getTag() != null ? stack.getTag().getInt(BITES) : 0;
+		return stack.getOrDefault(minefantasy.mfr.init.MFRComponents.BITES.get(), 0);
 	}
 
 	@Override
@@ -43,10 +43,10 @@ public class MultiFoodItem extends MFRFoodItem {
 		FoodProperties food = getFoodProperties(stack, player);
 		if (food != null)
 		{
-			player.getFoodData().eat(food.getNutrition(), food.getSaturationModifier());
-			for (var effect : food.getEffects())
-				if (!level.isClientSide && effect.getFirst() != null && level.random.nextFloat() < effect.getSecond())
-					player.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect.getFirst()));
+			player.getFoodData().eat(food);
+			for (FoodProperties.PossibleEffect effect : food.effects())
+				if (!level.isClientSide && level.random.nextFloat() < effect.probability())
+					player.addEffect(effect.effect());
 		}
 		level.gameEvent(player, GameEvent.EAT, player.position());
 		onEaten(stack, player);
@@ -57,7 +57,7 @@ public class MultiFoodItem extends MFRFoodItem {
 		int bites = getBites(stack) + 1;
 		if (bites >= maxBites)
 			return ItemStack.EMPTY;
-		stack.getOrCreateTag().putInt(BITES, bites);
+		stack.set(minefantasy.mfr.init.MFRComponents.BITES.get(), bites);
 		return stack;
 	}
 

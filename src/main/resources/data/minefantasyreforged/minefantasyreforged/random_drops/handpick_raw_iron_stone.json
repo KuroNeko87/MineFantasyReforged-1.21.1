@@ -1,8 +1,8 @@
 {
   "tool": "handpick",
-  "block": "#forge:stone",
+  "block": "#c:stones",
   "drop": {
-    "item": "minecraft:raw_iron"
+    "id": "minecraft:raw_iron"
   },
   "chance": 5.0,
   "harvest_level": 0,

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -160,8 +160,8 @@ public class DragonModel extends EntityModel<DragonEntity> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a)
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int colour)
 	{
-		body.render(poseStack, consumer, light, overlay, r, g, b, a);
+		body.render(poseStack, consumer, light, overlay, colour);
 	}
 }

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * A player's eating state (1.12.2 ItemFoodMFR's stored variables): fat built up from fatty food (it burns off as you
@@ -102,7 +102,7 @@ public final class FoodData {
 		if (player.level().isClientSide)
 			return;
 		CompoundTag data = data(player);
-		ResourceLocation id = ForgeRegistries.ITEMS.getKey(food.getItem());
+		ResourceLocation id = BuiltInRegistries.ITEM.getKey(food.getItem());
 		String name = id != null ? id.toString() : "";
 		if (!name.equals(data.getString(LAST_FOOD)))
 		{

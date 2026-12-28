@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.archery;
 
+import net.minecraft.world.item.Item;
 import minefantasy.mfr.item.MFRItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -184,19 +185,19 @@ public class CrossbowPartItem extends MFRItem {
 	{
 		if (!named || slot == Slot.STRING || slot == Slot.MUZZLE)
 			return null;
-		String path = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(this).getPath();
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath();
 		return Component.translatable("crosspart." + slot.getName() + "." + path);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (slot == Slot.STRING)
 			return;
 		tooltip.add(Component.translatable("crossbow.component.name").withStyle(ChatFormatting.GOLD));
 		tooltip.add(Component.translatable("crossbow.component." + slot.getName()).withStyle(ChatFormatting.ITALIC));
 		// 1.12.2 keys, kept as they were: item.crossbow_stock_wood.desc
-		String path = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(this).getPath();
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath();
 		tooltip.add(Component.translatable("item." + path + ".desc").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

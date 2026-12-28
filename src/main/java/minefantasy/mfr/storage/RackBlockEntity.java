@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,7 @@
 
 package minefantasy.mfr.storage;
 
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.archery.CrossbowItem;
 import minefantasy.mfr.init.MFRBlockEntities;
 import minefantasy.mfr.tool.CrafterToolItem;
@@ -114,18 +115,18 @@ public class RackBlockEntity extends WoodDecorBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		ContainerHelper.saveAllItems(tag, items, true);
+		super.saveAdditional(tag, registries);
+		ContainerHelper.saveAllItems(tag, items, true, registries);
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		for (int i = 0; i < SLOTS; i++)
 			items.set(i, ItemStack.EMPTY);
-		ContainerHelper.loadAllItems(tag, items);
+		ContainerHelper.loadAllItems(tag, items, registries);
 	}
 }

@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,10 @@
 
 package minefantasy.mfr.weapon;
 
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import minefantasy.mfr.util.HurtStage;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraft.resources.ResourceLocation;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.armour.ArmourCalculator;
@@ -50,13 +54,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -71,7 +74,7 @@ import java.util.WeakHashMap;
  * Abilities cost stamina ({@link Stamina}); without it they don't happen, exhausted fighters hit softer, take more,
  * parry worse and recover from parries slower. Heavy weapons throw the wielder's aim off balance ({@link Balance}).
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class CombatEvents {
 
 	public static final String PARRY_COOLDOWN = "MF_Parry_Cooldown";
@@ -79,7 +82,7 @@ public final class CombatEvents {
 	public static final String INJURED = "MF_Injured";
 	/** Ticks after a successful parry during which a strike is a counter attack (1.12.2 ParryAnimation, kept on the weapon) */
 	public static final String COUNTER_WINDOW = "MF_Counter_Window";
-	private static final UUID PARRY_SPEED_UUID = UUID.fromString("7f2b9e4e-0c5d-4a51-8c6b-2a1f3d5e9b77");
+	private static final ResourceLocation PARRY_SPEED_ID = minefantasy.mfr.MineFantasyReforged.id("parry_speed");
 
 	public static final float UNHOLY_BANE = 2F;
 	public static final float ORNATE_BANE = 1.5F;
@@ -124,9 +127,10 @@ public final class CombatEvents {
 	}
 
 	@SubscribeEvent
-	public static void onLivingTick(LivingEvent.LivingTickEvent event)
+	public static void onLivingTick(EntityTickEvent.Pre event)
 	{
-		LivingEntity entity = event.getEntity();
+		if (!(event.getEntity() instanceof LivingEntity entity))
+			return;
 		for (String key : new String[] {PARRY_COOLDOWN, POST_HIT, COUNTER_WINDOW})
 		{
 			int ticks = getTimer(entity, key);
@@ -144,17 +148,17 @@ public final class CombatEvents {
 		if (speed == null)
 			return;
 		boolean parrying = entity.isUsingItem() && entity.getUseItem().getItem() instanceof WeaponItem;
-		boolean has = speed.getModifier(PARRY_SPEED_UUID) != null;
+		boolean has = speed.getModifier(PARRY_SPEED_ID) != null;
 		double amount = MFRConfig.get(MFRConfig.PARRY_SPEED);
-		AttributeModifier current = speed.getModifier(PARRY_SPEED_UUID);
-		if (parrying && (!has || current.getAmount() != amount))
+		AttributeModifier current = speed.getModifier(PARRY_SPEED_ID);
+		if (parrying && (!has || current.amount() != amount))
 		{
 			if (has)
-				speed.removeModifier(PARRY_SPEED_UUID);
-			speed.addTransientModifier(new AttributeModifier(PARRY_SPEED_UUID, "MFR parry speed", amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+				speed.removeModifier(PARRY_SPEED_ID);
+			speed.addTransientModifier(new AttributeModifier(PARRY_SPEED_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		else if (!parrying && has)
-			speed.removeModifier(PARRY_SPEED_UUID);
+			speed.removeModifier(PARRY_SPEED_ID);
 	}
 
 	/** Injured or badly hurt (a fifth of max health) creatures limp and bleed (1.12.2 critical limp) */
@@ -216,7 +220,7 @@ public final class CombatEvents {
 
 	/** A parry that takes all the damage stops the attack outright */
 	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void onAttack(LivingAttackEvent event)
+	public static void onAttack(LivingIncomingDamageEvent event)
 	{
 		LivingEntity target = event.getEntity();
 		if (target.level().isClientSide)
@@ -236,13 +240,15 @@ public final class CombatEvents {
 	// ------------------------------------------------------------------ hurt: the full damage pipeline
 
 	@SubscribeEvent
-	public static void onHurt(LivingHurtEvent event)
+	public static void onHurt(LivingIncomingDamageEvent event)
 	{
-		LivingEntity target = event.getEntity();
-		DamageSource source = event.getSource();
-		if (target.level().isClientSide)
-			return;
-		float damage = modifyAttackerDamage(source, target, event.getAmount(), true);
+		if (!event.getEntity().level().isClientSide)
+			HurtStage.add(event, CombatEvents::hurt);
+	}
+
+	private static float hurt(LivingEntity target, DamageSource source, float amount)
+	{
+		float damage = modifyAttackerDamage(source, target, amount, true);
 		if (source.is(DamageTypeTags.IS_EXPLOSION) && target instanceof AbstractSkeleton)
 			damage *= 5F;
 		if (target instanceof Player player && GridRecipe.knowsResearch(player, "toughness"))
@@ -263,7 +269,7 @@ public final class CombatEvents {
 			onProperHit(source, target, damage);
 		}
 		setTimer(target, POST_HIT, 10);
-		event.setAmount(damage);
+		return damage;
 	}
 
 	/**
@@ -365,7 +371,7 @@ public final class CombatEvents {
 
 	public static boolean isUnholy(LivingEntity entity)
 	{
-		return entity.getMobType() == net.minecraft.world.entity.MobType.UNDEAD || entity instanceof Witch;
+		return entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD) || entity instanceof Witch;
 	}
 
 	public static boolean isDragon(LivingEntity entity)
@@ -379,7 +385,7 @@ public final class CombatEvents {
 		living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 1200, 2));
 		living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 1200, 2));
 		if (living.getRandom().nextInt(5) == 0)
-			living.setSecondsOnFire(3);
+			living.igniteForSeconds(3);
 	}
 
 	/** The weapon type's modifiers (1.12.2 modifyDamage in ItemWeaponMFR, ItemWaraxe, ItemBattleaxe, ItemSpear, ItemLance) */
@@ -583,7 +589,7 @@ public final class CombatEvents {
 				case DOUBLE -> (int) (remaining * 2F);
 			};
 			if (wear > 0)
-				weapon.hurtAndBreak(wear, user, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+				weapon.hurtAndBreak(wear, user, EquipmentSlot.MAINHAND);
 			if (item.isTraining() && user instanceof Player player && user.getRandom().nextInt(30) == 0)
 				player.giveExperiencePoints(1);
 		}
@@ -715,9 +721,10 @@ public final class CombatEvents {
 			}
 		}
 		int armourDamage = (int) (damage * 10F);
-		for (ItemStack armour : target.getArmorSlots())
-			if (!armour.isEmpty() && armour.isDamageableItem())
-				armour.hurtAndBreak(Math.max(1, armourDamage / 4), target, entity -> {});
+		if (target.level() instanceof ServerLevel targetLevel)
+			for (ItemStack armour : target.getArmorSlots())
+				if (!armour.isEmpty() && armour.isDamageableItem())
+					armour.hurtAndBreak(Math.max(1, armourDamage / 4), targetLevel, target, item -> {});
 		user.setShiftKeyDown(false);
 	}
 

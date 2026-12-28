@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:leather_apron"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:coal"
+    },
+    {
+      "id": "minecraft:leather",
+      "count": 3
+    }
+  ]
+}

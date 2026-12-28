@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port) - verification harness (development only, never released)
+ = This file is part of MineFantasy Reforged (1.21.1 port) - verification harness (development only, never released)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -20,10 +20,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -73,7 +73,7 @@ public final class HarnessCompat {
 	{
 		server = started;
 		serverId = id;
-		MinecraftForge.EVENT_BUS.addListener(HarnessCompat::tick);
+		NeoForge.EVENT_BUS.addListener(HarnessCompat::tick);
 	}
 
 	private static void tick(TickEvent.ServerTickEvent event)
@@ -116,14 +116,14 @@ public final class HarnessCompat {
 	private static String farmersDelight(List<String> problems)
 	{
 		boolean active = Compat.Mod.FARMERS_DELIGHT.isActive();
-		ToolAction knifeDig = ToolAction.get("knife_dig");
-		ToolAction knifeHarvest = ToolAction.get("knife_harvest");
+		ItemAbility knifeDig = ItemAbility.get("knife_dig");
+		ItemAbility knifeHarvest = ItemAbility.get("knife_harvest");
 		java.util.Set<Item> knives = new java.util.HashSet<>();
 		for (String tag : List.of("forge:tools/knives", "farmersdelight:tools/knives"))
 		{
 			List<Item> mfr = new ArrayList<>();
 			boolean foreign = false;
-			for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, new ResourceLocation(tag))))
+			for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag))))
 			{
 				ResourceLocation id = BuiltInRegistries.ITEM.getKey(holder.value());
 				if (MFR.equals(id.getNamespace()))
@@ -157,7 +157,7 @@ public final class HarnessCompat {
 			problems.add("progression option on, but no replacement recipes loaded");
 		if (!Compat.Mod.FARMERS_DELIGHT.isLoaded())
 			return "not installed: knives in both tags, no knife actions, no replacement recipes";
-		if (!BuiltInRegistries.ITEM.containsKey(new ResourceLocation("farmersdelight", "cutting_board")))
+		if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cutting_board")))
 			problems.add("Farmer's Delight reported installed but farmersdelight:cutting_board is not registered");
 		return "installed, " + (active ? "active" : "switched off") + ": knives in both tags with Farmer's Delight's own, knife actions on "
 				+ knives.size() + " knives, " + replacements + " replacement recipes (progression " + (progression ? "on" : "off") + ")";
@@ -171,7 +171,7 @@ public final class HarnessCompat {
 			if (MFR.equals(file.getNamespace()))
 			{
 				String path = file.getPath();
-				ids.add(new ResourceLocation(MFR, path.substring(folder.length() + 1, path.length() - ".json".length())));
+				ids.add(ResourceLocation.fromNamespaceAndPath(MFR, path.substring(folder.length() + 1, path.length() - ".json".length())));
 			}
 		return ids;
 	}

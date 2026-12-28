@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -198,7 +198,7 @@ public class ComponentRenderer implements BlockEntityRenderer<ComponentBlockEnti
 		poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 		poseStack.scale(1F, -1F, -1F);
 		for (int i = 0; i < Math.min(stack.getCount(), parts.length); i++)
-			parts[i].render(poseStack, consumer, light, overlay, r, g, b, 1F);
+			parts[i].render(poseStack, consumer, light, overlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1F, r, g, b));
 		poseStack.popPose();
 	}
 }

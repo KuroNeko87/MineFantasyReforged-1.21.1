@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -8,6 +8,7 @@
 
 package minefantasy.mfr.mob;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import minefantasy.mfr.MineFantasyReforged;
 import minefantasy.mfr.init.MFREntities;
 import net.minecraft.ChatFormatting;
@@ -20,17 +21,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 
 /**
  * Dragons visiting players (1.12.2 PlayerTickHandler.tickDragonSpawner and spawnDragon). Every spawn interval each
  * player out under open sky in a listed dimension has a chance of a dragon arriving 64 blocks overhead. Killing
  * dragons earns "dragon points" that bring older, more frequent dragons; being killed by one loses a point.
  */
-@Mod.EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class DragonSpawner {
 
 	private static final String KILLS = "MF_DragonKills";
@@ -38,9 +39,9 @@ public final class DragonSpawner {
 	private DragonSpawner() {}
 
 	@SubscribeEvent
-	public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+	public static void onPlayerTick(PlayerTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level))
+		if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level))
 			return;
 		if (level.getDifficulty() == Difficulty.PEACEFUL
 				|| !MobConfig.DRAGON_DIMENSIONS.get().contains(level.dimension().location().toString()))

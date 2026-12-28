@@ -1,0 +1,17 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:splint_mesh"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 2
+    },
+    {
+      "id": "minefantasyreforged:metal_hunk",
+      "count": 4,
+      "material_type": "metal_material"
+    }
+  ]
+}

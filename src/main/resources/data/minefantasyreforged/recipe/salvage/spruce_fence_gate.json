@@ -1,0 +1,16 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minecraft:spruce_fence_gate"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "id": "minecraft:spruce_planks",
+      "count": 2
+    }
+  ]
+}

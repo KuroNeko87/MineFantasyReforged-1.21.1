@@ -1,6 +1,6 @@
 {
   "items": [
-    "#forge:tools/knives"
+    "#c:tools/knife"
   ],
   "cutting": 3.0,
   "blunt": 0.0,

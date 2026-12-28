@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,11 @@
 
 package minefantasy.mfr.storage;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.bomb.BombItem;
 import minefantasy.mfr.bomb.MineItem;
 import minefantasy.mfr.food.BandageItem;
@@ -88,7 +93,7 @@ public class StorageBoxBlockEntity extends WoodDecorBlockEntity {
 			return false;
 		return switch (getStorageType())
 		{
-			case FOOD -> stack.isEdible() || stack.getItem() instanceof BandageItem || stack.getItem() instanceof SyringeItem;
+			case FOOD -> stack.getFoodProperties(null) != null || stack.getItem() instanceof BandageItem || stack.getItem() instanceof SyringeItem;
 			case AMMO -> stack.getItem() instanceof ArrowItem
 					|| stack.getItem() instanceof BombItem || stack.getItem() instanceof MineItem;
 			case CRATE -> true;
@@ -109,7 +114,7 @@ public class StorageBoxBlockEntity extends WoodDecorBlockEntity {
 				stock = amount;
 				held.shrink(amount);
 			}
-			else if (ItemStack.isSameItemSameTags(held, stored) && stock < getMaxStock(stored))
+			else if (ItemStack.isSameItemSameComponents(held, stored) && stock < getMaxStock(stored))
 			{
 				int amount = Math.min(held.getCount(), getMaxStock(stored) - stock);
 				stock += amount;
@@ -164,19 +169,34 @@ public class StorageBoxBlockEntity extends WoodDecorBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
+		super.saveAdditional(tag, registries);
 		tag.putInt("stock", getStock());
 		if (!stored.isEmpty())
-			tag.put("storage", stored.save(new CompoundTag()));
+			tag.put("storage", stored.saveOptional(registries));
+	}
+
+	/** A broken box keeps its contents: its loot table copies this to the item */
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder components)
+	{
+		super.collectImplicitComponents(components);
+		if (level == null)
+			return;
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("stock", getStock());
+		if (!stored.isEmpty())
+			tag.put("storage", stored.saveOptional(level.registryAccess()));
+		BlockEntity.addEntityType(tag, getType());
+		components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
+		super.loadAdditional(tag, registries);
 		stock = tag.getInt("stock");
-		stored = tag.contains("storage") ? ItemStack.of(tag.getCompound("storage")) : ItemStack.EMPTY;
+		stored = tag.contains("storage") ? ItemStack.parseOptional(registries, tag.getCompound("storage")) : ItemStack.EMPTY;
 	}
 }

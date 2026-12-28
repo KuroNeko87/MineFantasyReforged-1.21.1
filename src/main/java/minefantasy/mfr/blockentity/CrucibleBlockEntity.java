@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -7,6 +7,8 @@
 
 package minefantasy.mfr.blockentity;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.core.HolderLookup;
 import minefantasy.mfr.block.CrucibleBlock;
 import minefantasy.mfr.config.MFRConfig;
 import minefantasy.mfr.init.MFRBlockEntities;
@@ -39,11 +41,8 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndPortalFrameBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -56,7 +55,7 @@ import java.util.Set;
  * eight eye-filled end portal frames around them. With hardcore ingots on, the result has to be poured into an ingot
  * mould (right-click the crucible with one), except from the auto crucible.
  */
-public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvider {
+public class CrucibleBlockEntity extends SyncedBlockEntity implements minefantasy.mfr.blockentity.ItemHandlerHost, MenuProvider {
 
 	public static final int OUTPUT = 9;
 
@@ -116,7 +115,7 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 			return slot < OUTPUT;
 		}
 	};
-	private final LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
+	private final com.google.common.base.Supplier<IItemHandler> automationCap = com.google.common.base.Suppliers.memoize(() -> automation);
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -172,7 +171,7 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 	public static Set<String> researchOf(Player player)
 	{
 		Set<String> known = new HashSet<>();
-		for (AlloyRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(MFRRecipes.ALLOY.get()))
+		for (AlloyRecipe recipe : MFRRecipes.all(player.level().getRecipeManager(), MFRRecipes.ALLOY.get()))
 			if (!recipe.getResearch().isEmpty() && GridRecipe.knowsResearch(player, recipe.getResearch()))
 				known.add(recipe.getResearch());
 		return known;
@@ -237,14 +236,15 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 			level.setBlock(worldPosition, state.setValue(CrucibleBlock.ACTIVE, hot), 3);
 		temperature = getTemperature();
 		progressMax = getTier() >= 2 ? 2000 : 400;
-		AlloyRecipe recipe = hot ? findRecipe() : null;
+		RecipeHolder<AlloyRecipe> holder = hot ? findRecipe() : null;
+		AlloyRecipe recipe = holder != null ? holder.value() : null;
 		if (recipe != null && canSmelt(recipe))
 		{
 			progress += Math.max(1, Math.round(temperature / 600F));
 			if (progress >= progressMax)
 			{
 				progress = 0;
-				smelt(recipe);
+				smelt(holder);
 				if (isAuto())
 				{
 					level.playSound(null, worldPosition, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1F, 1F);
@@ -259,7 +259,7 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Nullable
-	private AlloyRecipe findRecipe()
+	private RecipeHolder<AlloyRecipe> findRecipe()
 	{
 		CraftingGrid grid = CraftingGrid.of(inventory, 3, 3);
 		boolean empty = true;
@@ -268,10 +268,13 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 				empty = false;
 		if (empty)
 			return null;
-		for (AlloyRecipe recipe : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ALLOY.get()))
+		for (RecipeHolder<AlloyRecipe> holder : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ALLOY.get()))
+		{
+			AlloyRecipe recipe = holder.value();
 			if (recipe.getCrucibleTier() <= getTier() && (recipe.getResearch().isEmpty() || knownResearch.contains(recipe.getResearch()))
 					&& recipe.match(grid) > 0)
-				return recipe;
+				return holder;
+		}
 		return null;
 	}
 
@@ -283,11 +286,12 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 		ItemStack output = inventory.getStackInSlot(OUTPUT);
 		if (result.isEmpty())
 			return false;
-		return output.isEmpty() || (ItemStack.isSameItemSameTags(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize());
+		return output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize());
 	}
 
-	private void smelt(AlloyRecipe recipe)
+	private void smelt(RecipeHolder<AlloyRecipe> holder)
 	{
+		AlloyRecipe recipe = holder.value();
 		ItemStack result = recipe.getResult(CraftingGrid.of(inventory, 3, 3));
 		ItemStack output = inventory.getStackInSlot(OUTPUT);
 		if (output.isEmpty())
@@ -297,7 +301,7 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 		for (int slot = 0; slot < OUTPUT; slot++)
 			if (!inventory.getStackInSlot(slot).isEmpty())
 				inventory.extractItem(slot, 1, false);
-		lastRecipe = recipe.getId();
+		lastRecipe = holder.id();
 		if (getTier() >= 2 && level instanceof net.minecraft.server.level.ServerLevel)
 			for (int[] offset : new int[][] {{-3, 0}, {3, 0}, {0, -3}, {0, 3}})
 				level.levelEvent(2003, worldPosition.offset(offset[0], 0, offset[1]), 0);
@@ -317,7 +321,7 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 		if (lastRecipe == null || level.isClientSide)
 			return;
 		level.getRecipeManager().byKey(lastRecipe).ifPresent(found -> {
-			if (found instanceof AlloyRecipe recipe)
+			if (found.value() instanceof AlloyRecipe recipe)
 			{
 				if (recipe.getSkill() != null)
 					Skills.addXP(player, recipe.getSkill(), recipe.getSkillXp());
@@ -348,10 +352,10 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag)
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.saveAdditional(tag);
-		tag.put("inventory", inventory.serializeNBT());
+		super.saveAdditional(tag, registries);
+		tag.put("inventory", inventory.serializeNBT(registries));
 		tag.putInt("progress", progress);
 		tag.putInt("progressMax", progressMax);
 		tag.putString("known_research", String.join(",", knownResearch));
@@ -360,10 +364,10 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	public void load(CompoundTag tag)
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.load(tag);
-		inventory.deserializeNBT(tag.getCompound("inventory"));
+		super.loadAdditional(tag, registries);
+		inventory.deserializeNBT(registries, tag.getCompound("inventory"));
 		progress = tag.getInt("progress");
 		progressMax = tag.contains("progressMax") ? tag.getInt("progressMax") : 400;
 		knownResearch = new HashSet<>();
@@ -374,17 +378,9 @@ public class CrucibleBlockEntity extends SyncedBlockEntity implements MenuProvid
 	}
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-			return automationCap.cast();
-		return super.getCapability(capability, side);
+		return automationCap.get();
 	}
 
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		automationCap.invalidate();
-	}
 }

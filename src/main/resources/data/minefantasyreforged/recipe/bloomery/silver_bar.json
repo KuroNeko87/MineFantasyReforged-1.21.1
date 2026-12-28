@@ -1,0 +1,26 @@
+{
+  "type": "minefantasyreforged:bloomery",
+  "ingredient": [
+    {
+      "tag": "c:ores/silver"
+    },
+    {
+      "tag": "c:raw_materials/silver"
+    },
+    {
+      "item": "minefantasyreforged:raw_silver"
+    }
+  ],
+  "result": {
+    "id": "minefantasyreforged:bar",
+    "components": {
+      "minefantasyreforged:materials": {
+        "main_material": "silver"
+      }
+    }
+  },
+  "research": "smelt_iron",
+  "skill": "artisanry",
+  "skill_xp": 1,
+  "vanilla_xp": 0.3
+}

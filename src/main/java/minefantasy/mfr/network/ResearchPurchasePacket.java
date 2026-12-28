@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -15,7 +15,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
@@ -23,7 +22,16 @@ import java.util.function.Supplier;
  * Client -> server: buy an "easy" research entry from the research book (1.12.2 ResearchRequestPacket). Everything is
  * checked again here; the client only shows the button.
  */
-public record ResearchPurchasePacket(String entry) {
+public record ResearchPurchasePacket(String entry) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+
+	public static final Type<ResearchPurchasePacket> TYPE = new Type<>(minefantasy.mfr.MineFantasyReforged.id("research_purchase"));
+
+	@Override
+	public Type<ResearchPurchasePacket> type()
+	{
+		return TYPE;
+	}
+
 
 	public void encode(FriendlyByteBuf buf)
 	{
@@ -35,10 +43,9 @@ public record ResearchPurchasePacket(String entry) {
 		return new ResearchPurchasePacket(buf.readUtf(256));
 	}
 
-	public void handle(Supplier<NetworkEvent.Context> context)
+	public void handle(net.neoforged.neoforge.network.handling.IPayloadContext context)
 	{
-		ServerPlayer player = context.get().getSender();
-		context.get().setPacketHandled(true);
+		ServerPlayer player = context.player() instanceof ServerPlayer sp ? sp : null;
 		if (player == null || player.hasDisconnected())   // R4-03: never change a disconnected player
 			return;
 		KnowledgeEntry knowledge = KnowledgeRegistry.get(entry);

@@ -1,0 +1,15 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:standard_spoon"
+  },
+  "outputs": [
+    {
+      "id": "minecraft:stick"
+    },
+    {
+      "id": "minefantasyreforged:timber",
+      "material_type": "wood_material"
+    }
+  ]
+}

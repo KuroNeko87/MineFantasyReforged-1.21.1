@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -16,8 +16,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
 
 /** Opens the research tree (1.12.2 ItemResearchBook). Stays in the grid when used in crafting. */
 public class ResearchBookItem extends MFRItem {
@@ -32,8 +31,8 @@ public class ResearchBookItem extends MFRItem {
 	{
 		if (player instanceof ServerPlayer serverPlayer)
 			MFRNetwork.syncPlayerData(serverPlayer);
-		else
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientHooks::openResearchBook);
+		else if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+			ClientHooks.openResearchBook();
 		return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
 	}
 

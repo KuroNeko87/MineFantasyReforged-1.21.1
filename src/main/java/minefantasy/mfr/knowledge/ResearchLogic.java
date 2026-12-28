@@ -1,5 +1,5 @@
 /*==============================================================================
- = This file is part of MineFantasy Reforged (1.20.1 port)
+ = This file is part of MineFantasy Reforged (1.21.1 port)
  = Original source: https://github.com/TeamMFR/MineFantasyReforged
  = Original authors: AnonymousProductions (MineFantasy 2), TeamMFR
  = This code is licensed under GNU GPLv3
@@ -102,6 +102,6 @@ public final class ResearchLogic {
 	{
 		PlayerData.get(player).addResearch(entry.getName());
 		if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
-			minefantasy.mfr.advancement.MFRTriggers.RESEARCH.fire(serverPlayer, entry.getName());
+			minefantasy.mfr.advancement.MFRTriggers.research().fire(serverPlayer, entry.getName());
 	}
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minefantasyreforged:salvage",
+  "ingredient": {
+    "item": "minefantasyreforged:blast_chamber"
+  },
+  "outputs": [
+    {
+      "id": "minefantasyreforged:plate",
+      "components": {
+        "minefantasyreforged:materials": {
+          "main_material": "iron"
+        }
+      },
+      "count": 8
+    },
+    {
+      "id": "minefantasyreforged:rivet",
+      "count": 8
+    }
+  ]
+}
