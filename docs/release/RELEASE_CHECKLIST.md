@@ -29,9 +29,10 @@ Items marked **KuroNeko87** are the maintainer's actions; nothing is pushed, tag
 
 ## Final 1.21.1-1.0.0 (needs approval)
 - [x] `mod_version=1.21.1-1.0.0`; CHANGELOG section final.
-- [ ] F-version: only version strings differ from the candidate jar of run 20261229-033348 (`-CandidateJar`).
-- [ ] `build/release` files archived in `verification/<run>/`: jar, sources jar, example datapack, SHA256SUMS,
-      SHA512SUMS.
+- [x] F-version: only version strings differ from the candidate jar of run 20261229-033348 (run 20261229-042529,
+      5157 entries).
+- [x] `build/release` files archived in `verification/20261229-042529/`: jar, sources jar, example datapack, SHA256SUMS,
+      SHA512SUMS (jar SHA-256 `a476e047…50f2fe`), and the full run passed on them.
 - [ ] Privacy audit of the repository: 0 findings.
 - [ ] **KuroNeko87**: push `main`; tag `v1.21.1-1.0.0`; GitHub release with the jar, sources jar, example datapack, both
       checksum files and the release notes.

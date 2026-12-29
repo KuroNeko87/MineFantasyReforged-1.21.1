@@ -1,4 +1,4 @@
-# MineFantasy Reforged 1.21.1-1.0.0 (draft)
+# MineFantasy Reforged 1.21.1-1.0.0
 
 The first release of the unofficial MineFantasy Reforged port on Minecraft 1.21.1 NeoForge. It continues the 1.20.1
 Forge port (`1.20.1-1.0.0`) with the same gameplay, balance, configuration, integrations and datapack features. This
@@ -24,7 +24,11 @@ data (materials, heat, quality and similar) can be lost. Worlds from 1.12.2 can'
 | `minefantasyreforged-1.21.1-1.0.0-example-datapack.zip` | an example datapack. It is not active unless you install it (`docs/DATAPACKS.md`) |
 | `SHA256SUMS`, `SHA512SUMS` | checksums of the files above |
 
-SHA-256 of the jar: *(filled in from the validated build)*.
+The checksums are in `SHA256SUMS` and `SHA512SUMS`. SHA-256 of the jar: `a476e047f7ea19e0f7cea3bc206b8a57649d52bf846d04f695531ec54f50f2fe`.
+
+This release passed the full verification run 20261229-042529 (build, GameTests, dedicated servers, clients,
+optional mods, JEI, Ponder, datapacks, reproducible artifacts) and differs from the verified candidate of run
+20261229-033348 only in its version; the candidate also passed the NeoForge 21.1.206, 21.1.243 and 21.1.205 checks.
 
 ## Coming from 1.20.1
 - **Worlds**: start a new world (above).
@@ -37,7 +41,7 @@ SHA-256 of the jar: *(filled in from the validated build)*.
   Punch and Flame as in vanilla 1.21, and an item renamed in an anvil shows vanilla's rarity colour.
 
 ## Integrations
-Tested with these versions (verification run 20261229-022009 and a test pack):
+Tested with these versions (verification runs 20261229-022009 to 20261229-042529 and a test pack):
 
 | Mod | Version | Support |
 |---|---|---|

@@ -1,6 +1,7 @@
 # MineFantasy Reforged: 1.21.1 NeoForge port plan
 
-Status: N5 in progress (documentation and candidate done; final verification next), 2026-12-29. Maintainer: KuroNeko87.
+Status: N5: final `1.21.1-1.0.0` files verified (run 20261229-042529); publication awaits the maintainer's
+authorization, 2026-12-29. Maintainer: KuroNeko87.
 
 ## Baseline
 The published 1.20.1 port, tag `v1.20.1-1.0.0`
