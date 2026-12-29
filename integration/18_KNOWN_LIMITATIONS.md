@@ -21,8 +21,8 @@ Status: reviewed in R8 (2026-12-28); grows with each milestone
   quern, clay pot and oven) where bread costs 3 wheat. Accepted; remove it from the tag with a datapack if unwanted.
 - KubeJS and CraftTweaker support for MineFantasy recipe types is expected from their JSON support but untested
   (the JSON itself is tested through datapacks, `docs/DATAPACKS.md`).
-- Connected framed glass with Athena or CTM is untested: the data for both is shipped, but neither mod has been run
-  with the port.
+- Connected framed glass: checked with Athena 4.0.6 on 1.21.1 (blocks and panes join). The CTM data is shipped but
+  untested; Fusion reads neither format (backlog MB-08).
 - Legendary Survival Overhaul: the values (forge heat, armour insulation, food and drink) are loaded by LSO, but not
   tuned in play.
 - MineFantasy 1.12.2 worlds cannot be converted.

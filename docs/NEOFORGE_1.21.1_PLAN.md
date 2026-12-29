@@ -1,6 +1,6 @@
 # MineFantasy Reforged: 1.21.1 NeoForge port plan
 
-Status: N4 (integrations), 2026-12-29. Maintainer: KuroNeko87.
+Status: N4 closed (checkpoint 20261229-022009 and test pack), N5 next, 2026-12-29. Maintainer: KuroNeko87.
 
 ## Baseline
 The published 1.20.1 port, tag `v1.20.1-1.0.0`
