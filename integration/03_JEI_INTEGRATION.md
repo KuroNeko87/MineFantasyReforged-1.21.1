@@ -1,11 +1,12 @@
 # JEI integration
 
-Status: I2 built and checked in a dev client (2026-12-02, see 17). Release verification: docs/TEST_MATRIX.md
+Status: I2 built and checked in a dev client (2026-12-02, see 17). On 1.21.1: JEI 19.76.1.484, the same 15 categories
+and 998 recipes as on 1.20.1 (J-jei, D-N4-01). Release verification: docs/TEST_MATRIX.md
 
-JEI is optional: MineFantasy compiles against its API only and declares it `mandatory=false`. The plugin
+JEI is optional: MineFantasy compiles against its API only and declares it optional. The plugin
 (`compat/jei/MFRJeiPlugin`, found by JEI through `@JeiPlugin`) is the only class that names JEI, and it does nothing
 when the client `[compat] jei` switch is off. The 1.12.2 `integration/jei` categories were rebuilt on the 1.20.1 API
-(JEI 15.20, checked against its source at the 15.20.0 line).
+(JEI 15.20) and moved to JEI 19's 1.21.1 API. JEI 19 needs its library `mezz_config` installed, as for any mod.
 
 ## Categories
 

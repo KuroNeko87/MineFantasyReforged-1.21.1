@@ -1,23 +1,23 @@
 name: Bug report
-description: Something in the 1.20.1 port does not work, crashes or looks wrong.
+description: Something in the 1.21.1 port does not work, crashes or looks wrong.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Please check [the known limitations](https://github.com/KuroNeko87/MineFantasyReforged-1.20.1/blob/main/integration/18_KNOWN_LIMITATIONS.md) first.
+        Thanks for the report. Please check [the known limitations](https://github.com/KuroNeko87/MineFantasyReforged-1.21.1/blob/main/integration/18_KNOWN_LIMITATIONS.md) first.
   - type: input
     id: version
     attributes:
       label: MineFantasy Reforged version
-      description: The jar name, for example minefantasyreforged-1.20.1-1.0.0.jar
+      description: The jar name, for example minefantasyreforged-1.21.1-1.0.0.jar
     validations:
       required: true
   - type: input
-    id: forge
+    id: neoforge
     attributes:
-      label: Forge version
-      placeholder: "47.3.0"
+      label: NeoForge version
+      placeholder: "21.1.269"
     validations:
       required: true
   - type: dropdown

@@ -13,5 +13,6 @@ You will get an answer as soon as the maintainer can look at it. Once a fix is r
 unless you prefer otherwise.
 
 ## Scope
-This repository covers the MineFantasy Reforged 1.20.1 port only. Problems in Forge, Minecraft or another mod
+This repository covers the MineFantasy Reforged 1.21.1 port only (the 1.20.1 port has
+[its own repository](https://github.com/KuroNeko87/MineFantasyReforged-1.20.1)). Problems in NeoForge, Minecraft or another mod
 (including the bundled Ponder and Flywheel libraries) belong to those projects.

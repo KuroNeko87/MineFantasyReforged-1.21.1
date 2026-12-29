@@ -4,7 +4,8 @@ Status: filled from Phase 0; kept in step with the port
 
 ## Systems (verified against source)
 
-"Port" = what exists in the 1.20.1 code today. Systems in the brief that don't exist are marked so.
+"Port" = what exists in the port's code (written for 1.20.1; on 1.21.1 item NBT is data components and
+`ForgeMod.ENTITY_REACH` is `Attributes.ENTITY_INTERACTION_RANGE`, see PORTING.md). Systems in the brief that don't exist are marked so.
 
 | System | 1.12.2 | Port | Where (port) | Notes for integration |
 |---|---|---|---|---|

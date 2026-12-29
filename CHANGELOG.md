@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.21.1-1.0.0 (Minecraft 1.21.1, NeoForge 21.1.206+) — not released yet
+
+First release of the port on Minecraft 1.21.1 NeoForge. Gameplay, balance, configuration, integrations and datapack
+features are those of `1.20.1-1.0.0`; the code uses the 1.21.1 and NeoForge APIs (details in `PORTING.md` and
+`docs/DECISION_LOG.md`). This repository continues from the 1.20.1 port; the 1.20.1 version stays available in its own
+repository.
+
+**Start a new world.** Worlds from the 1.20.1 port are not supported: an old world may load, but MineFantasy's item
+data (materials, heat, quality and similar) can be lost.
+
+### Changed
+- Minecraft 1.21.1 and NeoForge 21.1.206 or newer (built with 21.1.269), Java 21.
+- Item data is stored in data components instead of NBT; player knowledge is a NeoForge data attachment; networking
+  uses NeoForge payloads.
+- Datapacks use the 1.21.1 formats: singular folders (`recipe`, `loot_table`, `advancement`, `tags/item`, ...),
+  `neoforge:conditions`, item stacks with `id` and `components`, `c:` common tags. MineFantasy's own data formats
+  are otherwise unchanged. `tools/datapack/convert_to_1_21_1.py` converts 1.20.1 datapacks and reports what it can't
+  convert with certainty; `docs/DATAPACKS.md` shows the changes with before/after examples.
+- Common tags MineFantasy fills moved to the 1.21.1 names (for example `c:foods/dough`, `c:drinks/milk`,
+  `c:foods/raw_meat`, `c:tools/knife`).
+- Vanilla arrows shot from MineFantasy bows take Power, Punch and Flame as vanilla 1.21 does (MineFantasy arrows keep
+  MineFantasy's handling).
+- Items renamed in an anvil show vanilla's rarity colour instead of MineFantasy's.
+- Bundled Ponder 1.0.82 and Flywheel 1.0.6 for 1.21.1; they work next to Create 6.0.10.
+
+### Integrations
+- Tested with JEI 19.76.1.484, Farmer's Delight 1.21.1-1.3.4, Legendary Survival Overhaul 1.21.1-2.4.7.2, Better Combat
+  2.4.0 and Athena 4.0.6 (connected framed glass, now tested). JEI 19 needs its `mezz_config` library, as for any
+  other mod.
+- Better Combat: MineFantasy's axes and scythes carry Better Combat's axe and scythe presets in their own data, as they
+  had through Better Combat's guessing on 1.20.1.
+
 ## 1.20.1-1.0.0 (Minecraft 1.20.1, Forge 47.1.32+)
 
 First stable release of the port. It is the verified release candidate `1.20.1-1.0.0-rc.1` (not published) with only

@@ -1,7 +1,8 @@
 # Final integration audit
 
 Status: I8, 2026-12-02; Ponder rows updated after RP (2026-12-28). Re-run `python3 tools/audit_integration.py` after any
-change. Release verification of every integration: `docs/TEST_MATRIX.md`.
+change. Release verification of every integration: `docs/TEST_MATRIX.md`; on 1.21.1 the N4 audit (D-N4-01..03) and
+checkpoint 20261229-022009.
 
 ## Outcome
 
@@ -18,7 +19,7 @@ change. Release verification of every integration: `docs/TEST_MATRIX.md`.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| Every integration optional; MineFantasy runs alone | met | all `mods.toml` entries `mandatory=false` (audit 3); MineFantasy alone started in I1 with `dev_jei=false` |
+| Every integration optional; MineFantasy runs alone | met | all optional `neoforge.mods.toml` entries `type="optional"` (audit 3); MineFantasy alone started in I1 with `dev_jei=false` |
 | JEI never required | met | API `compileOnly`; plugin reached only by JEI (audit 2) |
 | No bundled third-party jars | met, one approved exception | only `compileOnly`/dev `runtimeOnly` (audit 4); since RP Ponder and Flywheel travel inside the jar as separate nested jars with their licences (D-R2-07) |
 | Foreign classes isolated in `compat.<mod>` | met | audit 1; FD and LSO need no foreign classes at all |

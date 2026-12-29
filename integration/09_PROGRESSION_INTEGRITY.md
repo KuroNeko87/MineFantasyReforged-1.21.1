@@ -9,13 +9,13 @@ code by `tools/audit_integration.py` or by reading it; nothing here was run in M
 
 | Rule | Result | How it was checked |
 |---|---|---|
-| No integration recipe makes a MineFantasy item more cheaply than MineFantasy's own route | holds: integrations add no recipe with a MineFantasy result | audit check 8; the only integration recipes are the 5 in `recipes/compat/farmersdelight`, all with FD results |
+| No integration recipe makes a MineFantasy item more cheaply than MineFantasy's own route | holds: integrations add no recipe with a MineFantasy result | audit check 8; the only integration recipes are the 5 in `recipe/compat/farmersdelight`, all with FD results |
 | No other mod's station crafts something that needs a MineFantasy station, tier, research or heat | holds: no MineFantasy item was added to another mod's recipes | FD, LSO, Better Combat data read in full |
 | JEI transfer never completes a craft; JEI never unlocks research | holds | `MFRJeiPlugin`: transfer is JEI's basic slot transfer for the carpenter and kitchen bench only; no research call in `compat/jei` |
-| FD cutting recipes for MineFantasy items give no more than MineFantasy's own route | holds: none added (rejected in I3) | `recipes/compat` |
+| FD cutting recipes for MineFantasy items give no more than MineFantasy's own route | holds: none added (rejected in I3) | `recipe/compat` |
 | Salvage of integration-made items returns less than went in | holds: integration items have no salvage recipes (salvage is explicit data only, no derived recipes) | `SalvageBlock` reads only `salvage` recipes; none name another mod |
 | FD recipes are never removed silently | holds: only with `farmersDelightProgression` (off by default), by id, documented in 04 and 16 | `FarmersDelightCompat` |
-| Integration data disappears with its mod | holds: compat recipes carry `forge:mod_loaded`; other mods' folders are ignored without them; no tag requires another mod's item | audit checks 7 and 9 |
+| Integration data disappears with its mod | holds: compat recipes carry `neoforge:mod_loaded`; other mods' folders are ignored without them; no tag requires another mod's item | audit checks 7 and 9 |
 
 ## Per integration
 
@@ -26,7 +26,7 @@ code by `tools/audit_integration.py` or by reading it; nothing here was run in M
 | Alternative recipes bypassing MineFantasy stations | none added; the cutting-board shortcut for MineFantasy food was rejected |
 | Progression recipes (option on) vs FD's own | same material counts as FD's crafting recipes (skillet 4 iron + brick, stove 3 iron + 5 bricks + campfire, cooking pot 5 iron + 2 brick + shovel + water, knives 1 bar + stick), but hot bars at the anvil with smelting research | compared with FD 1.20.1 source |
 | Knives | stone knife joins `farmersdelight:tools/knives`: matches FD's own flint knife, so no earlier access |
-| Shared food tags | `forge:dough`: MineFantasy dough is 1 wheat (via quern + clay pot), FD's is 1 wheat: equal. `forge:bread`: the bread roll is 1 wheat against bread's 3, but costs a clay pot, water jug, quern and oven: **accepted**, noted here. Berries, milk (jug returned), flour, salt, cheese: no cheaper route found |
+| Shared food tags | `c:foods/dough`: MineFantasy dough is 1 wheat (via quern + clay pot), FD's is 1 wheat: equal. `c:foods/bread`: the bread roll is 1 wheat against bread's 3, but costs a clay pot, water jug, quern and oven: **accepted**, noted here. Berries, milk (jug returned), flour, salt, cheese: no cheaper route found |
 | Lower-tier material alternatives | none: no metal tags changed |
 | Resource duplication | none: tags only |
 | Enforcement | optional, off by default (`farmersDelightProgression`) |

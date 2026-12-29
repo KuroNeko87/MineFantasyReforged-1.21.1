@@ -1,21 +1,61 @@
-# MineFantasy Reforged: 1.20.1 port
+# MineFantasy Reforged: 1.21.1 port
 
 Unofficial port of [MineFantasy Reforged](https://github.com/TeamMFR/MineFantasyReforged) (1.12.2, v0.3.9) to
-Minecraft 1.20.1 / Forge 47. GPL-3.0, same as the original. Original authors: AnonymousProductions (MineFantasy 2),
-TeamMFR (Reforged). Mod id stays `minefantasyreforged`, Java package stays `minefantasy.mfr`.
+Minecraft 1.21.1 / NeoForge 21.1, by way of the 1.20.1 / Forge 47 port (release `1.20.1-1.0.0`). GPL-3.0, same as the
+original. Original authors: AnonymousProductions (MineFantasy 2), TeamMFR (Reforged). Mod id stays
+`minefantasyreforged`, Java package stays `minefantasy.mfr`.
 
-This file records every porting decision and difference from 1.12.2. The milestone entries further down are a
-chronological log: a "Not yet" in an early milestone is often done in a later one (search for the feature). What is
-still missing is listed in `integration/18_KNOWN_LIMITATIONS.md` and `docs/ISSUE_REGISTER.md`; the release work after
-R1 is recorded in `docs/` (status, decisions, issues, tests and audits).
+This file records the porting decisions. The first section covers the move from 1.20.1 to 1.21.1; its decisions are
+recorded in full in `docs/DECISION_LOG.md` (D-N1-01 onward) and the plan in `docs/NEOFORGE_1.21.1_PLAN.md`. Everything
+after it is the log of the 1.12.2 to 1.20.1 port, kept as written: it is still the reference for every difference from
+1.12.2, but it names 1.20.1 and Forge APIs, folders and formats (item NBT, capabilities, `recipes/`, `forge:` tags,
+`forge/biome_modifier`). The 1.21.1 equivalents are listed in the first section. The milestone entries further down
+are a chronological log: a "Not yet" in an early milestone is often done in a later one (search for the feature). What
+is still missing is listed in `integration/18_KNOWN_LIMITATIONS.md` and `docs/ISSUE_REGISTER.md`.
+
+## From 1.20.1 to 1.21.1
+Gameplay, balance, progression, configuration, registry ids, multiplayer sync and the integrations are those of
+`1.20.1-1.0.0`. The port uses the 1.21.1 and NeoForge APIs directly, with no layer that keeps the 1.20.1 structure
+(D-N1-01). Improvements beyond a faithful port are listed in `docs/MODERNIZATION_BACKLOG.md`.
+
+- **Worlds.** 1.20.1 worlds are not supported: start a new world. An old world may load, but MineFantasy's item data
+  is not converted and can be lost (D-N1-05). From the first 1.21.1 release on, saves must keep working across 1.21.1
+  updates.
+- **Item data** is typed data components instead of NBT: `materials` (main and haft material), `quality`, `inferior`,
+  `crafted_by`, `heat` (hot items), `explosive`, `held_item`, `crossbow_parts`, `crossbow_action`, `climb_pos`,
+  `spyglass_mode`, `bites` (D-N1-04). Hot items still wrap the real item.
+- **Player knowledge** (skills, research, artefacts) is a NeoForge data attachment, copied on death and synced as
+  before; block inventories are NeoForge item handler capabilities; networking uses NeoForge payloads, each handled on
+  the game thread.
+- **Datapacks** use the 1.21.1 formats only (D-N1-03): singular folders (`recipe`, `loot_table`, `advancement`,
+  `tags/item`, `tags/block`), `neoforge:conditions`, item stacks with `id` and `components`, common tags in the `c:`
+  namespace, `neoforge/biome_modifier` and `neoforge/loot_modifiers`. MineFantasy's own fields and meanings are
+  unchanged. `tools/datapack/convert_to_1_21_1.py` converts 1.20.1 datapacks; `docs/DATAPACKS.md` has the details.
+- **Combat and damage.** MineFantasy's parries, power attacks, armour, cogwork suit and saved arrows keep their place
+  in the damage order: they run at the armour step of NeoForge's damage container, and vanilla armour applies to
+  their result (D-N1-06). Enchantments are data-driven; MineFantasy bows keep their own Power, Punch, Flame and
+  Infinity handling for MineFantasy arrows, and vanilla arrows from MineFantasy bows follow vanilla 1.21 (D-N1-08).
+- **Armour** is one registered armour material without vanilla defence; textures and tints per piece come from
+  NeoForge's armour hooks, and all MineFantasy armour is in `minecraft:dyeable` (D-N1-09).
+- **Rarity colours** of items whose rarity depends on their material, enchantments or contents are drawn by
+  MineFantasy itself (same colours, Poor and Unique included); an item renamed in an anvil shows vanilla's rarity
+  colour (D-N1-07).
+- **Integrations** on their 1.21.1 versions (D-N4-01): JEI 19.76 (needs `mezz_config`), Farmer's Delight 1.3.4, Legendary
+  Survival Overhaul 2.4.7.2, Better Combat 2.4.0, Athena 4.0.6, Ponder 1.0.82 bundled. Better Combat's own guessing no
+  longer reaches MineFantasy's axes and scythes, so they carry explicit `axe` and `scythe` presets, as Better Combat gave
+  them on 1.20.1 (D-N4-02). MineFantasy's raw meats are in `c:foods/raw_meat` (D-N4-03).
+- **Tests**: the 84 GameTests of 1.20.1 pass with their assertions; a payload sent in the wrong direction is discarded by
+  NeoForge instead of disconnecting the sender (D-N3-01).
 
 ## Build / run
-- JDK 17 in `JAVA_HOME` (Gradle detects or downloads no other JDK). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- JDK 21 in `JAVA_HOME` (Gradle detects or downloads no other JDK); NeoForge ModDevGradle. See
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - `gradlew runClient` starts a dev client; `gradlew build` puts the jar in `build/libs/`.
 
 ## Assets
-Textures, lang files and the material/recipe JSON come from the 1.12.2 repo; block/item models, blockstates, loot
-tables, tags, worldgen and vanilla recipes are generated:
+Textures, lang files and the material/recipe JSON come from the 1.12.2 repo. For the 1.20.1 port, block/item models,
+blockstates, loot tables, tags, worldgen and vanilla recipes were generated (in the 1.20.1 formats; for 1.21.1 the
+result went through `tools/datapack/convert_to_1_21_1.py`, and the shipped data is now maintained directly):
 
     python tools/convert_assets.py <path to MineFantasyReforged 1.12.2 checkout>
 

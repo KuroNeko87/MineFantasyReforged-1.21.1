@@ -1,6 +1,6 @@
 # MineFantasy Reforged: 1.21.1 NeoForge port plan
 
-Status: N4 closed (checkpoint 20261229-022009 and test pack), N5 next, 2026-12-29. Maintainer: KuroNeko87.
+Status: N5 in progress (documentation done; candidate next), 2026-12-29. Maintainer: KuroNeko87.
 
 ## Baseline
 The published 1.20.1 port, tag `v1.20.1-1.0.0`
@@ -16,7 +16,7 @@ The versions of the maintainer's 1.21.1 test pack, so the port is tested against
 
 | Component | Version |
 |---|---|
-| Minecraft / NeoForge | 1.21.1 / 21.1.269 |
+| Minecraft / NeoForge | 1.21.1 / 21.1.269 (requirement `[21.1.206,)`, D-N5-01) |
 | Java | 21 |
 | Build | NeoForge ModDevGradle (replaces ForgeGradle), Gradle 8.x as ModDevGradle requires |
 | JEI | 19.76.1.484 |

@@ -1,9 +1,10 @@
 # Legendary Survival Overhaul integration
 
 Status: I4 built; a dev client started without a crash (2026-12-02, see 17); the values are not yet checked in play.
-Release verification: docs/TEST_MATRIX.md
+On 1.21.1: Legendary Survival Overhaul 1.21.1-2.4.7.2 reads the same file format, and all of MineFantasy's 98 files load
+(harness check compat-lso, D-N4-01). Release verification: docs/TEST_MATRIX.md
 
-Checked against Legendary Survival Overhaul `1.20.1` @ `165960e` (2.4.7). Everything is LSO's own datapack
+First checked against Legendary Survival Overhaul `1.20.1` @ `165960e` (2.4.7). Everything is LSO's own datapack
 format, shipped in MineFantasy's jar under `data/minefantasyreforged/legendarysurvivaloverhaul/`. LSO only reads
 files whose namespace mod is loaded, and without LSO nobody reads them. There is no Java dependency and no config
 switch: override any file with a datapack at the same path to change it.
@@ -46,7 +47,7 @@ leather chestplate cold 1.5, iron chestplate heat 1.0.
 | leather apron | 0 | 1.0 | the smith's apron, which MineFantasy already lets stop forge burns |
 
 Material makes no difference (steel plate and bronze plate are the same here): LSO's item data is per item, and
-MineFantasy's material lives in NBT. Cogwork armour is left out (a powered frame).
+MineFantasy's material lives in the item's data. Cogwork armour is left out (a powered frame).
 
 ## Food and drink
 

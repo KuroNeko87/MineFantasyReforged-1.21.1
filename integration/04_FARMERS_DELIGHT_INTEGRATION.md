@@ -1,9 +1,10 @@
 # Farmer's Delight integration
 
-Status: I3 built and checked in a dev client (2026-12-02, see 17). Release verification: docs/TEST_MATRIX.md
+Status: I3 built and checked in a dev client (2026-12-02, see 17). On 1.21.1: checked against Farmer's Delight
+1.21.1-1.3.4 (its tags, recipe ids and items, D-N4-01). Release verification: docs/TEST_MATRIX.md
 
-Checked against Farmer's Delight `1.20` @ `e854d56` (1.3.4 for MC 1.20.1). MineFantasy uses **no Farmer's Delight
-classes**: its knife hooks are a Forge tool action and tag ids, so nothing can fail without it.
+First checked against Farmer's Delight `1.20` @ `e854d56` (1.3.4 for MC 1.20.1). MineFantasy uses **no Farmer's
+Delight classes**: its knife hooks are NeoForge item abilities and tag ids, so nothing can fail without it.
 
 ## 1. Native interoperability (on by default)
 
@@ -12,7 +13,7 @@ MineFantasy's `stone_knife`, `standard_knife`, `ornate_knife` and `dragonforged_
 
 | What | How | Source of the rule in FD |
 |---|---|---|
-| Cutting board | tag `forge:tools/knives` | `CuttingBoardBlockEntity` accepts that tag; every FD cutting recipe's tool is `knife_dig` or that tag |
+| Cutting board | tag `c:tools/knife` | `CuttingBoardBlockEntity` accepts that tag; every FD cutting recipe's tool is `knife_dig` or that tag |
 | Straw from grass, cake slicing and other knife uses | tag `farmersdelight:tools/knives` | `straw_harvesters` includes it; `ItemUtils.isKnife` checks it |
 | Mining FD's knife blocks at tool speed, with drops | `CrafterToolItem` for `farmersdelight:mineable/knife` (switch `farmersDelight`) | FD's own knives use that tag |
 | FD's knife tool actions (`knife_dig`, `knife_harvest`) | `CrafterToolItem.canPerformAction` (switch `farmersDelight`) | `KnifeItem.KNIFE_ACTIONS` |
@@ -22,16 +23,18 @@ block. Stats and materials are unchanged.
 
 ### Food
 Only where the items are the same thing:
-- `forge:raw_meat` += raw horse meat, raw wolf chop, raw generic meat (FD: dog food).
-- `forge:dough`, `forge:dough/wheat` += MineFantasy dough (FD: raw pasta on the cutting board, dumplings).
-- `forge:berries`, `forge:fruits` += berries, juicy berries (FD: 3 recipes; other Delight add-ons use `forge:fruits`).
-- `forge:milk` += milk jug (FD cooking pot gives the jug back, as it does buckets and bottles).
-- `forge:flour`, `forge:flour/wheat` += flour; `forge:salt`, `forge:dusts/salt` += salt (in their clay pots, which
-  come back as the craft remainder). FD doesn't use these, but Delight add-ons and other mods do.
-- `forge:cheese` += cheese; `forge:bread` += bread roll (FD: sandwiches, burgers).
+- `c:foods/raw_meat` += raw horse meat, raw wolf chop, raw generic meat (FD: dog food).
+- `c:foods/dough`, `c:foods/dough/wheat` += MineFantasy dough (FD: raw pasta on the cutting board, dumplings).
+- `c:foods/berry`, `c:foods/fruit` += berries, juicy berries (FD: 3 recipes; other Delight add-ons use the fruit tag).
+- `c:drinks/milk` += milk jug (FD cooking pot gives the jug back, as it does buckets and bottles).
+- `c:flour`, `c:flour/wheat` += flour; `c:salt`, `c:dusts/salt` += salt (in their clay pots, which come back as
+  the craft remainder). FD doesn't use these, but Delight add-ons and other mods do.
+- `c:cheese` += cheese; `c:foods/bread` += bread roll (FD: sandwiches, burgers).
+On 1.20.1 these were the `forge:` tags (`forge:raw_meat`, `forge:dough`, `forge:berries`, `forge:fruits`, `forge:milk`,
+...); 1.21.1 renamed the common food and drink tags.
 Not tagged on purpose: oats (a bowl of porridge, not grain), bread slices (a slice in place of a loaf would halve
 FD's bread cost), meat strips/chunks/mince (already processed), sugar and cocoa (pots, no matching FD use).
-No metal tags were touched: MineFantasy already tags its own ingots (`forge:ingots/steel` and so on) and turns
+No metal tags were touched: MineFantasy already tags its own ingots (`c:ingots/steel` and so on) and turns
 bars into vanilla iron and gold ingots 1:1, which is what FD's recipes ask for.
 
 ### Looked at and left alone
@@ -58,7 +61,7 @@ item is removed:
 
 Not included, and why: flint and diamond knives (no metal work), the netherite knife (smithing table upgrade).
 
-How it works: the replacements live at `data/minefantasyreforged/recipes/compat/farmersdelight/<x>.json`, each
+How it works: the replacements live at `data/minefantasyreforged/recipe/compat/farmersdelight/<x>.json`, each
 conditioned on FD being loaded and the option. After the server starts and after every `/reload`, any loaded
 recipe `minefantasyreforged:compat/farmersdelight/<x>` removes `farmersdelight:<x>`. FD's files are never touched;
 with the option off nothing of FD changes. Packs can add their own replacement by putting a recipe in that folder.

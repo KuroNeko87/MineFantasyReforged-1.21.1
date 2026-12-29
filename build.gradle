@@ -247,6 +247,7 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
     inputs.property('bundled', bundled)
     doLast {
         def problems = []
+        def nestedNeoFloors = [:]   // bundled library -> the lowest NeoForge its own neoforge.mods.toml accepts
         def zip = new java.util.zip.ZipFile(jarFile.get().asFile)
         try {
             def names = zip.entries().toList()*.name
@@ -293,6 +294,9 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
                     }
                     inner.close()
                     if (!(innerToml =~ /modId\s*=\s*"${n.modId}"/).find()) problems << "nested ${n.artifact} does not declare modId \"${n.modId}\""
+                    def neoDep = innerToml?.split(/\[\[dependencies\./)?.drop(1)?.find { (it =~ /modId\s*=\s*"neoforge"/).find() }
+                    def neoFloor = neoDep ? (neoDep =~ /versionRange\s*=\s*"\[([0-9.]+)/).with { it.find() ? it.group(1) : null } : null
+                    if (neoFloor) nestedNeoFloors[n.artifact] = neoFloor
                 }
             }
             // resource namespaces: MineFantasy's own plus the shared tag/loot namespaces it contributes to
@@ -319,6 +323,22 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar') {
                         mandatory: (block =~ /type\s*=\s*"required"/).find(),
                         range    : (block =~ /versionRange\s*=\s*"([^"]*)"/).with { it.find() ? it.group(1) : null },
                         side     : (block =~ /side\s*=\s*"([^"]*)"/).with { it.find() ? it.group(1) : null }]
+            }
+            // MineFantasy's NeoForge floor is not below any bundled library's own (D-N5-01): the jar can't load where
+            // its Ponder or Flywheel refuses to, so a lower floor would be a false claim
+            def versionKey = { String v -> v.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 } }
+            def compareVersions = { String x, String y ->
+                def a1 = versionKey(x), b1 = versionKey(y)
+                for (int i = 0; i < Math.max(a1.size(), b1.size()); i++) {
+                    int c = (i < a1.size() ? a1[i] : 0) <=> (i < b1.size() ? b1[i] : 0)
+                    if (c != 0) return c
+                }
+                return 0
+            }
+            def ownNeoFloor = deps['neoforge']?.range?.with { r -> (r =~ /^\[([0-9.]+)/).with { it.find() ? it.group(1) : null } }
+            if (!ownNeoFloor) problems << "mods.toml neoforge range has no lower bound: ${deps['neoforge']?.range}"
+            else nestedNeoFloors.each { lib, floor ->
+                if (compareVersions(ownNeoFloor, floor) < 0) problems << "NeoForge floor ${ownNeoFloor} is below ${lib}'s own floor ${floor}"
             }
             def allowedMandatory = ['neoforge', 'minecraft'] + (bundled ? ['ponder', 'flywheel'] : [])
             deps.findAll { k, v -> v.mandatory && !(k in allowedMandatory) }.each { k, v -> problems << "mandatory dependency other than ${allowedMandatory.join('/')}: ${k}" }

@@ -1,65 +1,70 @@
-# MineFantasy Reforged 1.20.1-1.0.0
+# MineFantasy Reforged 1.21.1-1.0.0 (draft)
 
-The first stable release of the unofficial port of MineFantasy Reforged (1.12.2, version 0.3.9) to Minecraft 1.20.1
-Forge. **Back up your worlds**; 1.12.2 worlds cannot be converted. This port is not made, endorsed or supported by TeamMFR.
+The first release of the unofficial MineFantasy Reforged port on Minecraft 1.21.1 NeoForge. It continues the 1.20.1
+Forge port (`1.20.1-1.0.0`) with the same gameplay, balance, configuration, integrations and datapack features. This
+port is not made, endorsed or supported by TeamMFR.
+
+**Start a new world.** Worlds from the 1.20.1 port are not supported: an old world may load, but MineFantasy's item
+data (materials, heat, quality and similar) can be lost. Worlds from 1.12.2 can't be converted either.
 
 ## Installation
-- Minecraft 1.20.1 and Forge 47.1.32 or newer, on Java 17. It is built with Forge 47.3.0 and tested on 47.1.32, 47.3.0 and 47.4.32.
-- Put `minefantasyreforged-1.20.1-1.0.0.jar` into the `mods` folder of the client and of the server.
-- No other mod is required. The optional integrations (JEI, Farmer's Delight, Legendary Survival Overhaul, Better
-  Combat) switch on when those mods are installed. See the README.
+- Minecraft 1.21.1 and NeoForge 21.1.206 or newer, on Java 21. Built with NeoForge 21.1.269; the candidate run
+  starts it on 21.1.206 and 21.1.243 and checks that 21.1.205 refuses it. 21.1.206 is the oldest build the bundled
+  Ponder accepts.
+- Put `minefantasyreforged-1.21.1-1.0.0.jar` into the `mods` folder of the client and of the server.
+- No other mod is required. The optional integrations switch on when those mods are installed: JEI (with its
+  library `mezz_config`), Farmer's Delight, Legendary Survival Overhaul, Better Combat and Athena. See the README.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `minefantasyreforged-1.20.1-1.0.0.jar` | the mod, with Ponder and Flywheel inside |
-| `minefantasyreforged-1.20.1-1.0.0-sources.jar` | its source code (GPL-3.0) |
-| `minefantasyreforged-1.20.1-1.0.0-example-datapack.zip` | an example datapack. It is not active unless you install it (`docs/DATAPACKS.md`) |
+| `minefantasyreforged-1.21.1-1.0.0.jar` | the mod, with Ponder and Flywheel inside |
+| `minefantasyreforged-1.21.1-1.0.0-sources.jar` | its source code (GPL-3.0) |
+| `minefantasyreforged-1.21.1-1.0.0-example-datapack.zip` | an example datapack. It is not active unless you install it (`docs/DATAPACKS.md`) |
 | `SHA256SUMS`, `SHA512SUMS` | checksums of the files above |
 
-The checksums are in `SHA256SUMS` and `SHA512SUMS`. SHA-256 of the jar: `aafbcc2cbb7dc118db4674481b4c22c1c458ebe451530a339d3014d3c0878a5c`.
+SHA-256 of the jar: *(filled in from the validated build)*.
 
-This release passed the full verification run (build, GameTests, dedicated servers, clients, optional mods, JEI,
-datapacks, reproducible artifacts) and is identical to the verified release candidate except for its version. The
-candidate also passed the Forge 47.1.32 and 47.4.32 server checks and a manual check in a clean client.
+## Coming from 1.20.1
+- **Worlds**: start a new world (above).
+- **Datapacks** need the 1.21.1 formats: singular folders (`recipe`, `loot_table`, `advancement`, `tags/item`),
+  `neoforge:conditions`, item stacks with `id` and `components`, and the `c:` common tags. MineFantasy's own data
+  formats are otherwise unchanged. `tools/datapack/convert_to_1_21_1.py` in the source converts a 1.20.1 datapack and
+  reports anything it can't convert with certainty; `docs/DATAPACKS.md` shows the changes with examples.
+- **Configs** keep their files and settings (`config/minefantasyreforged-common.toml`, `-client.toml`).
+- Two small visible changes, both from Minecraft 1.21 itself: vanilla arrows shot from MineFantasy bows take Power,
+  Punch and Flame as in vanilla 1.21, and an item renamed in an anvil shows vanilla's rarity colour.
+
+## Integrations
+Tested with these versions (verification run 20261229-022009 and a test pack):
+
+| Mod | Version | Support |
+|---|---|---|
+| JEI | 19.76.1.484 (with mezz_config) | 15 recipe categories, 998 recipes, as on 1.20.1 |
+| Farmer's Delight | 1.21.1-1.3.4 | knives, food tags, optional progression enforcement (off by default) |
+| Legendary Survival Overhaul | 1.21.1-2.4.7.2 | temperature, thirst and body-damage data |
+| Better Combat | 2.4.0 | weapon animations and ranges; axe and scythe presets for MineFantasy's axes and scythes |
+| Athena | 4.0.6 | connected framed glass, blocks and panes |
+| KubeJS | 2101.7.2 | loads alongside; MineFantasy recipes are the same JSON as in datapacks |
 
 ## Bundled libraries
-The jar carries two libraries as separate nested jars through Forge's Jar-in-Jar. They are unmodified and not merged
-into MineFantasy's code. They show MineFantasy's 23 Ponder scenes (hold W over an item).
+The jar carries two libraries as separate nested jars through NeoForge's Jar-in-Jar. They are unmodified and not
+merged into MineFantasy's code. They show MineFantasy's 23 Ponder scenes (hold W over an item).
 
 | Library | Bundled | Accepted when another mod brings its own | Licence |
 |---|---|---|---|
-| [Ponder](https://github.com/Creators-of-Create/Ponder) | 1.0.92 | `[1.0.65,2.0)` | MIT, Copyright (c) 2022 The Create Team |
-| [Flywheel](https://github.com/Engine-Room/Flywheel) | 1.0.6 | `[1.0.0,2.0)` | MIT, Copyright (c) 2021-2024 Jozufozu |
+| [Ponder](https://github.com/Creators-of-Create/Ponder) | 1.0.82+mc1.21.1 | `[1.0.82+mc1.21.1,)` | MIT, Copyright (c) 2022 The Create Team |
+| [Flywheel](https://github.com/Engine-Room/Flywheel) | 1.0.6 | `[1.0.6,2.0)` | MIT, Copyright (c) 2021-2024 Jozufozu |
 
 The licence texts are in the jar's `META-INF/licenses/` and in the repository's `licenses/`; see also `NOTICE.txt`.
-When another mod brings its own copy, Forge loads one copy that every mod's range allows.
-
-## Ponder compatibility
-Results of verification run 20261228-010800:
-
-| Configuration | Result |
-|---|---|
-| MineFantasy alone, client and dedicated server | scenes registered and played; servers load the bundled Ponder 1.0.92 |
-| MineFantasy + Create 6.0.8 | one Ponder (MineFantasy's 1.0.92) and one Flywheel (Create's 1.0.5); no errors; scenes of both mods shown (manual check) |
-| MineFantasy + JEI | recipes and scenes both work (manual check) |
-| Client setting `[compat] ponder = false` | no MineFantasy scenes; nothing else changes |
-| Build without the bundled libraries (`-Pbundle_ponder=false`, not published) | runs without Ponder on client and server |
-| Mekanism: Ponders 1.0.4, Overgeared: Ponder 1.0.0 | their Ponder and Flywheel ranges overlap with MineFantasy's (read from their jars); not run together |
-
-## What's new since 1.0.0-beta.1
-See `CHANGELOG.md`. The main changes:
-- Ponder scenes.
-- Datapack data maps and materials, Forge conditions, and a defined override order.
-- Server-authoritative materials and armour weights.
-- Fixes to skill XP, dodge stamina, off-hand sync and salvaging.
-- The Forge requirement is now 47.1.32 or newer.
+With Create 6.0.10 installed, one Ponder and one Flywheel load and both mods' scenes work.
 
 ## Known limitations
 The full list is in `integration/18_KNOWN_LIMITATIONS.md`. In short:
 - Epic Fight is not supported. What happens if it is installed: `integration/06_EPIC_FIGHT_INTEGRATION.md`.
-- Integrations with mods that are not on 1.20.1 (Thaumcraft, Astral Sorcery, ...) are not ported.
+- Integrations with mods that are not on 1.21.1 (Thaumcraft, Astral Sorcery, ...) are not ported.
 - Some 1.12.2 behaviour differs on purpose or by necessity: see `PORTING.md`.
-- Untested: connected framed glass with Athena or CTM; KubeJS and CraftTweaker scripts (the recipe JSON they use is
-  tested through datapacks); Legendary Survival Overhaul's values in play (they load, but are not tuned).
+- Untested: the CTM connected-texture data (Athena's is tested), custom MineFantasy recipes from KubeJS or
+  CraftTweaker scripts (the recipe JSON they use is tested through datapacks), Legendary Survival Overhaul's values in
+  play (they load, but are not tuned).

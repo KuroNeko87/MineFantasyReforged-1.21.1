@@ -1,6 +1,9 @@
 # Upstream API references
 
-Status: filled from Phase 0 source inspection; versions re-checked at each milestone
+Status: filled from Phase 0 source inspection (1.20.1); versions re-checked at each milestone. The table below records
+the 1.20.1 sources. The 1.21.1 versions checked in N4 (D-N4-01): JEI 19.76.1.484 (with mezz_config), Farmer's Delight
+1.21.1-1.3.4, Legendary Survival Overhaul 1.21.1-2.4.7.2, Better Combat 2.4.0+1.21.1-neoforge (Player Animator 2.0.4,
+Cloth Config 15.0.166), Ponder 1.0.82+mc1.21.1 with Flywheel 1.0.6, Athena 4.0.6, Fusion 1.3.20, Create 6.0.10.
 
 ## Inspected sources
 

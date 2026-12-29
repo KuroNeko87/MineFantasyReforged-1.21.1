@@ -15,11 +15,11 @@ KubeJS changes to MineFantasy recipes show up after `/reload` like any other rec
 
 ## Farmer's Delight
 
-- `[compat] farmersDelight`: knife mining speed and knife tool actions. The tags `forge:tools/knives`,
-  `farmersdelight:tools/knives`, `forge:raw_meat`, `forge:dough(/wheat)` are data and stay regardless; override them in
+- `[compat] farmersDelight`: knife mining speed and knife tool actions. The tags `c:tools/knife`,
+  `farmersdelight:tools/knives`, `c:foods/raw_meat`, `c:foods/dough(/wheat)` are data and stay regardless; override them in
   a datapack to change them.
 - `[compat] farmersDelightProgression` (off): FD's skillet, cooking pot, stove and iron/golden knives move to the anvil. To add
-  your own: put an MFR recipe at `data/minefantasyreforged/recipes/compat/farmersdelight/<fd recipe path>.json` with
+  your own: put an MFR recipe at `data/minefantasyreforged/recipe/compat/farmersdelight/<fd recipe path>.json` with
   the same conditions; it replaces `farmersdelight:<path>` when loaded.
 
 ## Legendary Survival Overhaul
@@ -36,10 +36,9 @@ or override it in a resource pack.
 
 ## Better Combat
 
-Data under `data/minefantasyreforged/weapon_attributes/<item>.json` (one per weapon, see 07 and 11); override any of
-them with a datapack. `[compat] betterCombat` (common) switches MineFantasy's once-per-swing stamina rule. Better
-Combat's own id guesses still apply to MineFantasy's `*_axe` and `*_scythe` digging tools; add a file at the same path
-to change them.
+Data under `data/minefantasyreforged/weapon_attributes/<item>.json` (one per weapon, see 07 and 11, plus the `*_axe`
+and `*_scythe` digging tools with Better Combat's axe and scythe presets); override any of them with a datapack.
+`[compat] betterCombat` (common) switches MineFantasy's once-per-swing stamina rule.
 
 ## Epic Fight
 
@@ -49,13 +48,14 @@ Not supported (06). It loads and doesn't crash; MineFantasy ships no data for it
 
 Built in (08): Ponder and Flywheel come inside MineFantasy's jar, so there is nothing to install. Client config
 `[compat] ponder` (on) shows or hides MineFantasy's scenes; nothing else changes. A pack that already contains Create
-or another Ponder mod needs nothing extra: Forge loads one Ponder and one Flywheel that every mod accepts.
+or another Ponder mod needs nothing extra: NeoForge loads one Ponder and one Flywheel that every mod accepts.
 
 ## Scripting (KubeJS, CraftTweaker)
 
 Every MineFantasy recipe type is JSON with a registered serializer, so `event.custom({...})` (KubeJS) and
-`addJsonRecipe` (CraftTweaker) should work, and removal by id works as for any recipe. The scripting mods themselves
-are not tested; the JSON they would pass is (datapacks, R6). Every recipe format, data map and material field is
+`addJsonRecipe` (CraftTweaker) should work, and removal by id works as for any recipe. KubeJS 2101.7.2 loads alongside
+MineFantasy without errors (N4 test pack); custom MineFantasy recipes from scripts and CraftTweaker are not tested, but
+the JSON they pass is (datapacks, R6). Every recipe format, data map and material field is
 documented in `docs/DATAPACKS.md`, with a tested example datapack in each release.
 
 ## Checking a change

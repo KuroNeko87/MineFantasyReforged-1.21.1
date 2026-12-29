@@ -1,12 +1,14 @@
 # Integration overview
 
-Status: living document; updated every milestone
+Status: living document; updated every milestone. On 1.21.1 since N4 (2026-12-29): JEI 19.76.1.484, Farmer's Delight
+1.21.1-1.3.4, Legendary Survival Overhaul 1.21.1-2.4.7.2, Better Combat 2.4.0, Athena 4.0.6, bundled Ponder 1.0.82
+(D-N4-01). The milestone table below records the 1.20.1 work.
 
 MineFantasy Reforged integrates with four optional mods: JEI, Farmer's Delight, Legendary Survival Overhaul and Better
 Combat (Epic Fight dropped in I6, see 06). Ponder scenes are built in: Ponder and Flywheel come inside MineFantasy's jar
 (milestone RP, see 08). **None of the four is required**: MineFantasy runs on its own,
 client and dedicated server, with any subset installed. JEI in particular is compiled against as an API only and
-declared `mandatory=false` in `mods.toml`. (NEI never existed for 1.20.1; JEI is its successor.)
+declared optional in `neoforge.mods.toml`. (NEI never existed for 1.20.1 or 1.21.1; JEI is its successor.)
 
 The plan, findings and approved decisions are in [`../docs/INTEGRATION_ROADMAP.md`](../docs/INTEGRATION_ROADMAP.md).
 
@@ -37,7 +39,7 @@ blockstate. D9 no extra survival temperature effect from carrying hot metal. D10
 - `minefantasy.mfr.compat.common`: `Compat` (which mods are installed and switched on), `CompatConfig`.
 - `minefantasy.mfr.compat.<mod>`: everything that names another mod's classes. Nothing outside these packages may.
 - Data for other mods lives in their own data folders (`capabilities/`, `weapon_attributes/`,
-  `legendarysurvivaloverhaul/`) or behind `forge:mod_loaded` recipe conditions, so it is inert without them.
+  `legendarysurvivaloverhaul/`) or behind `neoforge:mod_loaded` recipe conditions, so it is inert without them.
 
 ## Config
 

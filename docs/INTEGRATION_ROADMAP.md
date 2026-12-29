@@ -1,5 +1,8 @@
 # MineFantasy Reforged 1.20.1 — Mod Integration Roadmap
 
+> Historical: the approved plan of the 1.20.1 integration work (2026-12-02), kept as written. The current state of
+> each integration on 1.21.1 is in `integration/` (and D-N4-01..03 in `DECISION_LOG.md`).
+
 Status: **Approved 2026-12-02 with every recommendation in section 11, plus: neither JEI nor any other recipe
 viewer may become a required dependency.** I1 (scaffolding) delivered; the living docs are in `integration/`.
 Written 2026-12-02 against the port as of milestone M8e. This document is the approval gate: the
