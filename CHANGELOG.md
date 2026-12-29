@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.21.1-1.0.0 (Minecraft 1.21.1, NeoForge 21.1.206+) — not released yet
+## 1.21.1-1.0.0 (Minecraft 1.21.1, NeoForge 21.1.206+)
 
 First release of the port on Minecraft 1.21.1 NeoForge. Gameplay, balance, configuration, integrations and datapack
 features are those of `1.20.1-1.0.0`; the code uses the 1.21.1 and NeoForge APIs (details in `PORTING.md` and

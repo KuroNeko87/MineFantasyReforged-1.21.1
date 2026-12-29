@@ -18,19 +18,18 @@ Items marked **KuroNeko87** are the maintainer's actions; nothing is pushed, tag
       libraries' own floors.
 - [x] Release notes drafted (`docs/release/RELEASE_NOTES.md`).
 
-## Candidate 1.21.1-1.0.0-rc.1
-- [ ] `mod_version=1.21.1-1.0.0-rc.1`; CHANGELOG section dated.
-- [ ] Full verification run (`tools/verify/verify-mfr.ps1 -AcceptMinecraftEula -ExtraNeoForgeVersions 21.1.206,21.1.243,21.1.205`):
-      offline checks, clean build, GameTests, servers, scripted client, integrations (V5-*, J-jei), Ponder (P-*),
-      release artifacts built twice and byte-identical, and the NeoForge range (R-neoforge-*: 21.1.206 and 21.1.243
-      start, 21.1.205 is refused).
-- [ ] Production jar in a clean client instance (CS-install): new world, research book, a stone forge lit, its Ponder
-      scene, rejoin; example datapack against the production jar (D-example).
-- [ ] Release notes, known limitations, installation, integration and datapack documentation current.
+## Candidate (D-N5-03: the verified `1.21.1-1.0.0-dev` build of ccad44fb10; no separate rc build)
+- [x] Full verification run 20261229-033348 (`-ExtraNeoForgeVersions 21.1.206,21.1.243,21.1.205`): offline checks,
+      clean build, GameTests, servers (example datapack included, D-example), scripted client, integrations (V5-*,
+      J-jei), Ponder (P-*), release artifacts built twice and byte-identical, NeoForge range (21.1.206 and 21.1.243
+      start, 21.1.205 refused).
+- [x] Client check (CS-install): the N4 test pack (new world, JEI, Ponder, Athena, KubeJS) with the same code; only
+      documentation and the declared NeoForge range changed since, and the range is covered by R-neoforge-*.
+- [x] Release notes, known limitations, installation, integration and datapack documentation current.
 
 ## Final 1.21.1-1.0.0 (needs approval)
-- [ ] `mod_version=1.21.1-1.0.0`.
-- [ ] F-version: only version strings differ from the last candidate (`-CandidateJar`).
+- [x] `mod_version=1.21.1-1.0.0`; CHANGELOG section final.
+- [ ] F-version: only version strings differ from the candidate jar of run 20261229-033348 (`-CandidateJar`).
 - [ ] `build/release` files archived in `verification/<run>/`: jar, sources jar, example datapack, SHA256SUMS,
       SHA512SUMS.
 - [ ] Privacy audit of the repository: 0 findings.
