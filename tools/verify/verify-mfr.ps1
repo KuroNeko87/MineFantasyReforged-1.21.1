@@ -388,12 +388,13 @@ function Invoke-OptionalMods($relJar) {
     }
   }
   $jeiName = "jei-1.21.1-neoforge"
+  $mezzConfigName = "mezz_config-1.21.1-neoforge"   # JEI 19.x requires it as a separate mod
   $sets = [ordered]@{
     'farmersdelight' = @{ Jars = @('farmers-delight'); Mods = @('farmersdelight') }
     'lso'            = @{ Jars = @('legendary-survival-overhaul'); Mods = @('legendarysurvivaloverhaul') }
     'bettercombat'   = @{ Jars = @('better-combat', 'playeranimator', 'cloth-config'); Mods = @('bettercombat') }
-    'jei'            = @{ Jars = @($jeiName); Mods = @('jei') }
-    'all'            = @{ Jars = @('farmers-delight', 'legendary-survival-overhaul', 'better-combat', 'playeranimator', 'cloth-config', $jeiName); Mods = @('farmersdelight', 'legendarysurvivaloverhaul', 'bettercombat', 'jei') }
+    'jei'            = @{ Jars = @($jeiName, $mezzConfigName); Mods = @('jei') }
+    'all'            = @{ Jars = @('farmers-delight', 'legendary-survival-overhaul', 'better-combat', 'playeranimator', 'cloth-config', $jeiName, $mezzConfigName); Mods = @('farmersdelight', 'legendarysurvivaloverhaul', 'bettercombat', 'jei') }
   }
   $optionalIds = @('jei', 'farmersdelight', 'legendarysurvivaloverhaul', 'bettercombat')
   foreach ($k in $fetched.Keys) { $facts["optional mod $k"] = $fetched[$k].Version }
@@ -683,10 +684,12 @@ try {
       $rc = Invoke-Logged $pyExe "-B `"$(Join-Path $repo $t[1])`"" $repo "$($t[0]).log"
       Add-Result $t[0] $(if ($rc -eq 0) { 'PASS' } else { 'FAIL' }) (Get-LastLine "$($t[0]).log")
     }
-    $before = Get-FileHash -Algorithm SHA256 (Join-Path $repo 'audit\inventory\port.csv') -ErrorAction SilentlyContinue
+    # compared as text without line endings: a checkout with core.autocrlf has CRLF, inventory.py writes LF
+    $portCsv = Join-Path $repo 'audit\inventory\port.csv'
+    $before = $(if (Test-Path $portCsv) { [IO.File]::ReadAllText($portCsv) -replace "`r", '' } else { $null })
     $rc = Invoke-Logged $pyExe "-B `"$(Join-Path $repo 'tools\inventory.py')`"" $repo 'S-inventory.log'
-    $after = Get-FileHash -Algorithm SHA256 (Join-Path $repo 'audit\inventory\port.csv') -ErrorAction SilentlyContinue
-    $same = ($before -and $after -and $before.Hash -eq $after.Hash)
+    $after = $(if (Test-Path $portCsv) { [IO.File]::ReadAllText($portCsv) -replace "`r", '' } else { $null })
+    $same = ($null -ne $before -and $null -ne $after -and $before -ceq $after)
     Add-Result 'S-inventory' $(if ($rc -ne 0) { 'FAIL' } elseif ($same) { 'PASS' } else { 'WARN' }) "$(Get-LastLine 'S-inventory.log')$(if (-not $same) { ' (port.csv changed: review and commit it)' })"
   }
 

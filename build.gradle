@@ -453,6 +453,7 @@ dependencies {
         }
     }
     optionalInspect "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    optionalInspect "net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezz_config_version}"
 }
 tasks.register('fetchOptionalMods', Copy) {
     description = 'V5 helper: copies the supported optional mods (production jars) to build/optional-mods.'
