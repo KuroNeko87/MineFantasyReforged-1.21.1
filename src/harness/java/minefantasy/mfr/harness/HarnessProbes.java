@@ -71,10 +71,10 @@ public final class HarnessProbes {
 				!= net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))
 			problems.add("the Farmer's Delight recipe must load exactly when Farmer's Delight is installed");
 		var bench = recipes.byKey(ResourceLocation.parse("minefantasyreforged:carpenter/research_bench"));
-		if (bench.isEmpty() || !(bench.get() instanceof minefantasy.mfr.recipe.CarpenterRecipe carpenter) || carpenter.getTime() != 5)
+		if (bench.isEmpty() || !(bench.get().value() instanceof minefantasy.mfr.recipe.CarpenterRecipe carpenter) || carpenter.getTime() != 5)
 			problems.add("same-id override of carpenter/research_bench (time 5) not in effect");
 		var ornate = recipes.byKey(ResourceLocation.parse("minefantasyreforged:special/ornate_knife"));
-		if (ornate.isEmpty() || !(ornate.get() instanceof minefantasy.mfr.recipe.SpecialRecipe special)
+		if (ornate.isEmpty() || !(ornate.get().value() instanceof minefantasy.mfr.recipe.SpecialRecipe special)
 				|| !special.getCatalyst().test(new ItemStack(Items.AMETHYST_SHARD)))
 			problems.add("same-id override of special/ornate_knife (catalyst tag with amethyst) not in effect");
 		if (recipes.byKey(ResourceLocation.parse("minefantasyreforged:salvage/acacia_fence")).isPresent())
@@ -123,10 +123,10 @@ public final class HarnessProbes {
 	public static String exampleRecipeHash(RecipeManager recipes)
 	{
 		List<String> ids = new ArrayList<>();
-		for (Recipe<?> recipe : recipes.getRecipes())
-			if (recipe.getId().getNamespace().equals("mfr_example") || recipe.getId().getNamespace().equals("minefantasyreforged")
-					&& (recipe.getId().getPath().equals("carpenter/research_bench") || recipe.getId().getPath().equals("special/ornate_knife")))
-				ids.add(recipe.getId() + "=" + net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()));
+		for (var holder : recipes.getRecipes())
+			if (holder.id().getNamespace().equals("mfr_example") || holder.id().getNamespace().equals("minefantasyreforged")
+					&& (holder.id().getPath().equals("carpenter/research_bench") || holder.id().getPath().equals("special/ornate_knife")))
+				ids.add(holder.id() + "=" + net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType()));
 		ids.sort(null);
 		return Integer.toHexString(String.join(",", ids).hashCode()) + "-" + ids.size();
 	}

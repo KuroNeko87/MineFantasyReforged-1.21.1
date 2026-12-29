@@ -3,7 +3,7 @@
   verification\<stamp>\summary.md (git-ignored) with every log next to it. Nothing is pushed or published.
 
   Checks (docs/TEST_MATRIX.md IDs)
-    V0-jdk     JAVA_HOME = a JDK 17; no org.gradle.java.home in gradle.properties
+    V0-jdk     JAVA_HOME = a JDK 21; no org.gradle.java.home in gradle.properties
     S-*        offline checks: tools/check_assets.py, audit_integration.py, preflight.py; inventory regenerated and
                compared with the committed audit/inventory/port.csv
     V1         fresh clone of the COMMITTED HEAD in %TEMP%, `gradlew clean build releaseArtifacts`
@@ -13,8 +13,8 @@
     V2         GameTests on a dedicated test server (`gradlew runGameTestServer`): every test is required and must
                pass (since R5 there are no expected failures; an optional or "R5-PENDING" result is a failure)
     S-boundary tools/audit_classes.py on the clone's compiled classes
-    V3         the RELEASE jar on two real Forge dedicated servers (Forge installed once from maven.minecraftforge.net
-               into verification\cache; -ForgeVersion picks the version), each with the verification harness mod
+    V3         the RELEASE jar on two real NeoForge dedicated servers (NeoForge installed once from maven.neoforged.net
+               into verification\cache; -NeoForgeVersion picks the version), each with the verification harness mod
     V4         the development client starts and reaches the title screen
     V10        scripted client (harness) against both servers, then a new singleplayer world: login/respawn/dimension
                syncs, thread probes for the 5 client-bound packets, /reload propagation, packet floods and a disconnect
@@ -31,41 +31,41 @@
                and with -AcceptMinecraftEula: P-server-bundled (PC-1/PC-7: server A runs the Ponder pinned in
                gradle.properties from MineFantasy's jar), P-scenes (PF-1/2/4: in the client's singleplayer world every
                storyboard is registered, its schematic valid and the scene plays to its end), P-coexist (PC-2/PC-10:
-               a third server with Create 6.0.8 next to the release jar loads one Ponder and one Flywheel, both
+               a third server with Create 6.0.10 next to the release jar loads one Ponder and one Flywheel, both
                inside MineFantasy's ranges), P-server-noponder and P-client-noponder (PC-12: the unbundled jar on a fourth server, and
                a client started without Ponder, run without errors). Ports 25613/25614, checked free first.
     R-bloomery (R7) server A, ordinary overworld: a bloomery under open sky lights and smelts, one with a block above
                refuses to light, one covered while burning goes out.
-    R-forge-*  (R7, -ExtraForgeVersions 47.1.32,47.4.32,...) the release jar on further Forge 47 dedicated servers
-               (port 25615); a version below the floor of forge_version_range must be refused.
+    R-neoforge-* (R7, -ExtraNeoForgeVersions 21.1.200,...) the release jar on further NeoForge 21.1 dedicated servers
+               (port 25615); a version below the floor of neo_version_range must be refused.
     V5-*       (R8, with -AcceptMinecraftEula) the release jar with the supported optional mods as players install them
                (Farmer's Delight, Legendary Survival Overhaul, Better Combat with its libraries, JEI; versions from the
                dev_* entries of gradle.properties), each alone and all together, one server at a time on port 25616:
                starts without errors, lists exactly those mods, and the harness finds MineFantasy's data inside each
                mod (knife tags and actions, LSO's loaded files, Better Combat's weapon attributes).
     F-version  (R9, -CandidateJar <validated candidate jar>) every entry of the release jar equals the candidate's; the
-               version-carrying text entries differ by the version string only.
+               version-carrying text entries (META-INF/neoforge.mods.toml, MANIFEST.MF) differ by the version string only.
     J-jei      (R8) in the client's singleplayer world JEI shows every MineFantasy category with as many recipes as the
                game loaded for it (heating and forge fuels: the smithing data), each with its stations.
 
   Usage (from the repository folder; commit first: V1 builds the committed state):
-    powershell -ExecutionPolicy Bypass -File tools\verify\verify-mfr.ps1 [-JavaHome <JDK 17>] [-KeepClone]
-      [-AcceptMinecraftEula] [-ForgeVersion 47.3.0]
+    powershell -ExecutionPolicy Bypass -File tools\verify\verify-mfr.ps1 [-JavaHome <JDK 21>] [-KeepClone]
+      [-AcceptMinecraftEula] [-NeoForgeVersion 21.1.269] [-ExtraNeoForgeVersions <v1>,<v2>]
 #>
 param(
-  [string] $JavaHome = (Join-Path $PSScriptRoot '..\..\..\jdk-17-dev'),
+  [string] $JavaHome = (Join-Path $PSScriptRoot '..\..\..\java\zulu21.54.201'),
   [switch] $KeepClone,
   [switch] $AcceptMinecraftEula,
-  [string] $ForgeVersion = '47.3.0',
-  # R7 (D-R4-04/D-R4-11): further Forge 47 versions to start the release jar on (server A setup without the client).
-  # A version below the floor of forge_version_range must be refused by Forge's dependency check instead.
-  [string[]] $ExtraForgeVersions = @(),
+  [string] $NeoForgeVersion = '21.1.269',
+  # R7 (D-R4-04/D-R4-11): further NeoForge 21.1 versions to start the release jar on (server A setup without the client).
+  # A version below the floor of neo_version_range must be refused by NeoForge's dependency check instead.
+  [string[]] $ExtraNeoForgeVersions = @(),
   # R9 (F-version): the validated candidate jar; the release jar built here may differ from it only in version strings
   [string] $CandidateJar = ''
 )
 $ErrorActionPreference = 'Stop'
-# "-ExtraForgeVersions 47.1.32,47.4.32" arrives as one string through powershell -File: split it
-$ExtraForgeVersions = @($ExtraForgeVersions | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+# "-ExtraNeoForgeVersions 21.1.200,21.1.250" arrives as one string through powershell -File: split it
+$ExtraNeoForgeVersions = @($ExtraNeoForgeVersions | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out = Join-Path $repo "verification\$stamp"
@@ -137,27 +137,37 @@ $script:spawned = New-Object System.Collections.Generic.List[object]
 function Test-PortFree([int] $port) {
   try { $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $port); $l.Start(); $l.Stop(); return $true } catch { return $false }
 }
+# NeoForge's server launch arguments, relative to the server folder (the installer writes them per version)
+function Get-NeoForgeArgsFile([string] $version) { return "libraries\net\neoforged\neoforge\$version\win_args.txt" }
+# installs a NeoForge dedicated server once per version into verification\cache; returns the folder, or $null on failure
+function Get-NeoForgeServer([string] $version, [string] $logName) {
+  $java = Join-Path $JavaHome 'bin\java.exe'
+  $cache = Join-Path $repo "verification\cache\neoforge-$version-server"
+  $argsFile = Get-NeoForgeArgsFile $version
+  if (-not (Test-Path (Join-Path $cache $argsFile))) {
+    New-Item -ItemType Directory -Force -Path $cache | Out-Null
+    $installer = Join-Path $cache "neoforge-$version-installer.jar"
+    Write-Log "downloading the NeoForge $version installer (once; kept in verification\cache)"
+    try { Invoke-WebRequest -UseBasicParsing -Uri "https://maven.neoforged.net/releases/net/neoforged/neoforge/$version/neoforge-$version-installer.jar" -OutFile $installer }
+    catch { Write-Log "NeoForge $version installer download failed: $($_.Exception.Message)" 'Yellow'; return $null }
+    $null = Invoke-Logged $java "-jar `"$installer`" --installServer `"$cache`"" $cache $logName
+  }
+  if (Test-Path (Join-Path $cache $argsFile)) { return $cache } else { return $null }
+}
 function Invoke-Multiplayer($relJar) {
   $java = Join-Path $JavaHome 'bin\java.exe'
   $env:JAVA_HOME = $JavaHome
   try {
-    # the harness mod for the servers (reobfuscated like a release; never published)
+    # the harness mod for the servers (never published)
     $rc = Invoke-Logged 'cmd.exe' '/c gradlew.bat --no-daemon --console=plain harnessJar' $clone 'V10-harness-build.log'
     $harnessJar = Get-ChildItem (Join-Path $clone 'build\harness') -Filter '*.jar' -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($rc -ne 0 -or -not $harnessJar) { foreach ($id in 'V3', 'V4', 'V10') { Add-Result $id 'FAIL' "harness jar not built (gradle exit $rc; V10-harness-build.log)" }; return }
 
-    # Forge dedicated server, installed once per version into verification\cache
-    $mcForge = "1.20.1-$ForgeVersion"
-    $cache = Join-Path $repo "verification\cache\forge-$mcForge-server"
-    $argsFile = "libraries\net\minecraftforge\forge\$mcForge\win_args.txt"
-    if (-not (Test-Path (Join-Path $cache $argsFile))) {
-      New-Item -ItemType Directory -Force -Path $cache | Out-Null
-      $installer = Join-Path $cache "forge-$mcForge-installer.jar"
-      Write-Log "downloading the Forge $mcForge installer (once; kept in verification\cache)"
-      Invoke-WebRequest -UseBasicParsing -Uri "https://maven.minecraftforge.net/net/minecraftforge/forge/$mcForge/forge-$mcForge-installer.jar" -OutFile $installer
-      $rc = Invoke-Logged $java "-jar `"$installer`" --installServer `"$cache`"" $cache 'V3-forge-install.log'
-    }
-    if (-not (Test-Path (Join-Path $cache $argsFile))) { Add-Result 'V3' 'FAIL' "Forge $mcForge server install failed (V3-forge-install.log)"; Add-Result 'V4' 'SKIP' 'no servers'; Add-Result 'V10' 'SKIP' 'no servers'; return }
+    # NeoForge dedicated server, installed once per version into verification\cache
+    $mcForge = "NeoForge $NeoForgeVersion"
+    $cache = Get-NeoForgeServer $NeoForgeVersion 'V3-neoforge-install.log'
+    if (-not $cache) { Add-Result 'V3' 'FAIL' "$mcForge server install failed (V3-neoforge-install.log)"; Add-Result 'V4' 'SKIP' 'no servers'; Add-Result 'V10' 'SKIP' 'no servers'; return }
+    $argsFile = Get-NeoForgeArgsFile $NeoForgeVersion
 
     $metalJson = Get-Content (Join-Path $clone 'src\main\resources\assets\minefantasyreforged\materials\minefantasyreforged\metal_types.json') -Raw | ConvertFrom-Json
     $defs = @(
@@ -185,7 +195,7 @@ function Invoke-Multiplayer($relJar) {
       if ($d.Disable) { Write-Utf8 (Join-Path $dir 'config\minefantasyreforged-common.toml') "[materials]`n`tdisabled = [`"$($d.Disable)`"]`n" }
       if ($d.Id -eq 'a') {
         $pack = Join-Path $dir 'world\datapacks\mfr_harness_reload'
-        Write-Utf8 (Join-Path $pack 'pack.mcmeta') '{"pack": {"pack_format": 15, "description": "MFR verification: reload probe"}}'
+        Write-Utf8 (Join-Path $pack 'pack.mcmeta') '{"pack": {"pack_format": 48, "description": "MFR verification: reload probe"}}'
         Write-Utf8 (Join-Path $pack 'data\mfr_harness\minefantasyreforged\forge_fuels\kelp.json') '{"ingredient": {"item": "minecraft:dried_kelp_block"}, "duration": 123, "temperature": 456, "lights": false}'
         # armour weights: an item no other file lists (horse), and an override of a built-in entry from a file with a
         # different id (turtle helmet; the mod's vanilla.json says medium 12): the higher datapack must win (R5-01)
@@ -229,7 +239,7 @@ function Invoke-Multiplayer($relJar) {
       foreach ($p in $procs.Values) { Stop-Tree $p }
       Add-Result 'V4' 'SKIP' 'servers not running'; Add-Result 'V10' 'SKIP' 'servers not running'; return
     }
-    Add-Result 'V3' 'PASS' "release jar $($relJar.Name) loaded on two Forge $mcForge dedicated servers"
+    Add-Result 'V3' 'PASS' "release jar $($relJar.Name) loaded on two $mcForge dedicated servers"
 
     # the scripted development client
     $clientResults = Join-Path $out 'V10-client-results.txt'
@@ -292,35 +302,26 @@ function Invoke-Multiplayer($relJar) {
   }
 }
 
-# R7 Forge range (D-R4-04/D-R4-11): the release jar with the harness on a dedicated server of each extra Forge version,
-# one at a time on port 25615. At or above the floor of forge_version_range: starts, no loading errors or exceptions,
-# MineFantasy and its Ponder and Flywheel loaded inside their ranges. Below the floor: Forge refuses it.
-function Invoke-ForgeRange($relJar) {
-  $java = Join-Path $JavaHome 'bin\java.exe'
+# R7 NeoForge range (D-R4-04/D-R4-11): the release jar with the harness on a dedicated server of each extra NeoForge
+# version, one at a time on port 25615. At or above the floor of neo_version_range: starts, no loading errors or
+# exceptions, MineFantasy and its Ponder and Flywheel loaded inside their ranges. Below the floor: NeoForge refuses it.
+function Invoke-NeoForgeRange($relJar) {
   $harnessJar = Get-ChildItem (Join-Path $clone 'build\harness') -Filter '*.jar' -ErrorAction SilentlyContinue | Select-Object -First 1
-  $forgeRange = ((Select-String -Path (Join-Path $clone 'gradle.properties') -Pattern '^forge_version_range=(.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value).Trim()
+  $forgeRange = ((Select-String -Path (Join-Path $clone 'gradle.properties') -Pattern '^neo_version_range=(.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value).Trim()
   $floor = $(if ($forgeRange -match '^\[([\d.]+),') { [version]$Matches[1] } else { $null })
-  $facts['Forge range (gradle.properties)'] = $forgeRange
+  $facts['NeoForge range (gradle.properties)'] = $forgeRange
   $env:JAVA_HOME = $JavaHome
   try {
-    foreach ($fv in $ExtraForgeVersions) {
-      $id = "R-forge-$fv"
-      $below = $floor -and ([version]$fv -lt $floor)
+    foreach ($fv in $ExtraNeoForgeVersions) {
+      $id = "R-neoforge-$fv"
+      $below = $floor -and ([version]($fv -replace '[-+].*$', '') -lt $floor)
       if (-not $harnessJar) { Add-Result $id 'FAIL' 'no harness jar (see V3)'; continue }
       if (-not (Test-PortFree 25615)) { Add-Result $id 'FAIL' 'port 25615 in use'; continue }
-      $mcForge = "1.20.1-$fv"
-      $cache = Join-Path $repo "verification\cache\forge-$mcForge-server"
-      $argsFile = "libraries\net\minecraftforge\forge\$mcForge\win_args.txt"
-      if (-not (Test-Path (Join-Path $cache $argsFile))) {
-        New-Item -ItemType Directory -Force -Path $cache | Out-Null
-        $installer = Join-Path $cache "forge-$mcForge-installer.jar"
-        Write-Log "downloading the Forge $mcForge installer (once; kept in verification\cache)"
-        try { Invoke-WebRequest -UseBasicParsing -Uri "https://maven.minecraftforge.net/net/minecraftforge/forge/$mcForge/forge-$mcForge-installer.jar" -OutFile $installer }
-        catch { Add-Result $id 'FAIL' "Forge $mcForge installer download failed: $($_.Exception.Message)"; continue }
-        $null = Invoke-Logged $java "-jar `"$installer`" --installServer `"$cache`"" $cache "$id-install.log"
-      }
-      if (-not (Test-Path (Join-Path $cache $argsFile))) { Add-Result $id 'FAIL' "Forge $mcForge server install failed ($id-install.log)"; continue }
-      $dir = Join-Path $out "server-forge-$fv"
+      $cache = Get-NeoForgeServer $fv "$id-install.log"
+      if (-not $cache) { Add-Result $id 'FAIL' "NeoForge $fv server download or install failed ($id-install.log, console.log)"; continue }
+      $argsFile = Get-NeoForgeArgsFile $fv
+      $java = Join-Path $JavaHome 'bin\java.exe'
+      $dir = Join-Path $out "server-neoforge-$fv"
       New-Item -ItemType Directory -Force -Path (Join-Path $dir 'mods') | Out-Null
       New-Item -ItemType Junction -Path (Join-Path $dir 'libraries') -Target (Join-Path $cache 'libraries') | Out-Null
       Copy-Item $relJar.FullName (Join-Path $dir 'mods')
@@ -328,9 +329,9 @@ function Invoke-ForgeRange($relJar) {
       Write-Utf8 (Join-Path $dir 'eula.txt') "eula=true`n"
       Write-Utf8 (Join-Path $dir 'server.properties') ("server-port=25615`nonline-mode=false`nenforce-secure-profile=false`nlevel-name=world`n" +
         "spawn-protection=0`nview-distance=4`nsimulation-distance=4`ndifficulty=peaceful`nspawn-monsters=false`nmax-players=2`n" +
-        "motd=MFR verification Forge $fv`nsync-chunk-writes=false`n")
-      $jvm = "-Xmx2G -Dmfr.harness.role=server -Dmfr.harness.server=forge-$fv `"-Dmfr.harness.out=$(Join-Path $dir 'harness-results.txt')`" `"@$argsFile`" nogui"
-      Write-Log "starting the release jar on Forge $fv$(if ($below) { ' (below the floor: expected to be refused)' })"
+        "motd=MFR verification NeoForge $fv`nsync-chunk-writes=false`n")
+      $jvm = "-Xmx2G -Dmfr.harness.role=server -Dmfr.harness.server=neoforge-$fv `"-Dmfr.harness.out=$(Join-Path $dir 'harness-results.txt')`" `"@$argsFile`" nogui"
+      Write-Log "starting the release jar on NeoForge $fv$(if ($below) { ' (below the floor: expected to be refused)' })"
       $proc = Start-Process -FilePath $java -ArgumentList $jvm -WorkingDirectory $dir -PassThru -NoNewWindow `
         -RedirectStandardOutput (Join-Path $dir 'stdout.log') -RedirectStandardError (Join-Path $dir 'stderr.log')
       $script:spawned.Add($proc)
@@ -345,14 +346,14 @@ function Invoke-ForgeRange($relJar) {
       Start-Sleep -Seconds 3
       $refused = (Test-Path $log) -and (Select-String -Path $log -Pattern 'Missing or unsupported mandatory dependencies' -Quiet)
       if ($below) {
-        if (-not $ready -and $refused) { Add-Result $id 'PASS' "Forge $fv is below the floor of $forgeRange and refused the jar (missing or unsupported mandatory dependencies)" }
-        else { Add-Result $id 'FAIL' "Forge $fv is below the floor of $forgeRange but $(if ($ready) { 'the server started' } else { 'no dependency refusal is logged' }) (server-forge-$fv)" }
+        if (-not $ready -and $refused) { Add-Result $id 'PASS' "NeoForge $fv is below the floor of $forgeRange and refused the jar (missing or unsupported mandatory dependencies)" }
+        else { Add-Result $id 'FAIL' "NeoForge $fv is below the floor of $forgeRange but $(if ($ready) { 'the server started' } else { 'no dependency refusal is logged' }) (server-neoforge-$fv)" }
         continue
       }
       $mods = Get-ModLines (Join-Path $dir 'harness-results.txt')
-      foreach ($k in $mods.Keys) { $facts["Forge $fv $k"] = $mods[$k] }
+      foreach ($k in $mods.Keys) { $facts["NeoForge $fv $k"] = $mods[$k] }
       $why = @()
-      if (-not $ready) { $why += "the server did not start (server-forge-$fv\logs, stdout.log)" }
+      if (-not $ready) { $why += "the server did not start (server-neoforge-$fv\logs, stdout.log)" }
       else {
         if ($refused -or (Select-String -Path $log -Pattern 'ModLoadingException|Failed to load' -Quiet)) { $why += 'mod loading errors in latest.log' }
         $ex = Get-LogExceptions $log
@@ -361,8 +362,8 @@ function Invoke-ForgeRange($relJar) {
         if (-not (Test-InRange "$($mods['ponder'])" $ponderRange)) { $why += "ponder $($mods['ponder']) outside $ponderRange" }
         if (-not (Test-InRange "$($mods['flywheel'])" $flywheelRange)) { $why += "flywheel $($mods['flywheel']) outside $flywheelRange" }
       }
-      if ($why.Count -gt 0) { Add-Result $id 'FAIL' (($why -join '; ') + " (server-forge-$fv)") }
-      else { Add-Result $id 'PASS' "release jar on Forge $fv`: started, MineFantasy $($mods['minefantasyreforged'] -replace ' .*$', ''), Ponder $($mods['ponder'] -replace ' .*$', ''), Flywheel $($mods['flywheel'] -replace ' .*$', ''); no errors" }
+      if ($why.Count -gt 0) { Add-Result $id 'FAIL' (($why -join '; ') + " (server-neoforge-$fv)") }
+      else { Add-Result $id 'PASS' "release jar on NeoForge $fv`: started, MineFantasy $($mods['minefantasyreforged'] -replace ' .*$', ''), Ponder $($mods['ponder'] -replace ' .*$', ''), Flywheel $($mods['flywheel'] -replace ' .*$', ''); no errors" }
     }
   } finally {
     $env:JAVA_HOME = $oldJavaHome
@@ -376,9 +377,8 @@ function Invoke-ForgeRange($relJar) {
 function Invoke-OptionalMods($relJar) {
   $java = Join-Path $JavaHome 'bin\java.exe'
   $harnessJar = Get-ChildItem (Join-Path $clone 'build\harness') -Filter '*.jar' -ErrorAction SilentlyContinue | Select-Object -First 1
-  $mcForge = "1.20.1-$ForgeVersion"
-  $cache = Join-Path $repo "verification\cache\forge-$mcForge-server"
-  $argsFile = "libraries\net\minecraftforge\forge\$mcForge\win_args.txt"
+  $cache = Join-Path $repo "verification\cache\neoforge-$NeoForgeVersion-server"
+  $argsFile = Get-NeoForgeArgsFile $NeoForgeVersion
   # versions.txt: "<group>:<name>:<version> <file>" per fetched jar
   $fetched = @{}
   $optDir = Join-Path $clone 'build\optional-mods'
@@ -387,7 +387,7 @@ function Invoke-OptionalMods($relJar) {
       if ($line -match '^[^:]+:([^:]+):(\S+) (.+)$') { $fetched[$Matches[1]] = @{ Version = $Matches[2]; File = (Join-Path $optDir $Matches[3].Trim()) } }
     }
   }
-  $jeiName = "jei-1.20.1-forge"
+  $jeiName = "jei-1.21.1-neoforge"
   $sets = [ordered]@{
     'farmersdelight' = @{ Jars = @('farmers-delight'); Mods = @('farmersdelight') }
     'lso'            = @{ Jars = @('legendary-survival-overhaul'); Mods = @('legendarysurvivaloverhaul') }
@@ -404,7 +404,7 @@ function Invoke-OptionalMods($relJar) {
       $set = $sets[$name]
       $missing = @($set.Jars | Where-Object { -not $fetched.ContainsKey($_) -or -not (Test-Path $fetched[$_].File) })
       if ($missing.Count -gt 0) { Add-Result $id 'FAIL' "not fetched: $($missing -join ', ') (P-unbundled-build.log, fetchOptionalMods)"; continue }
-      if (-not $harnessJar -or -not (Test-Path (Join-Path $cache $argsFile))) { Add-Result $id 'FAIL' 'no harness jar or Forge server install (see V3)'; continue }
+      if (-not $harnessJar -or -not (Test-Path (Join-Path $cache $argsFile))) { Add-Result $id 'FAIL' 'no harness jar or NeoForge server install (see V3)'; continue }
       if (-not (Test-PortFree 25616)) { Add-Result $id 'FAIL' 'port 25616 in use'; continue }
       $dir = Join-Path $out "server-v5-$name"
       New-Item -ItemType Directory -Force -Path (Join-Path $dir 'mods') | Out-Null
@@ -470,7 +470,7 @@ function Invoke-OptionalMods($relJar) {
 }
 
 # R9 F-version: every entry of the release jar equals the candidate's, except that the text entries carrying the
-# version (META-INF/mods.toml, META-INF/MANIFEST.MF, pack.mcmeta) may differ by the version string only
+# version (META-INF/neoforge.mods.toml, META-INF/MANIFEST.MF) may differ by the version string only
 function Compare-WithCandidate([string] $candidatePath, [string] $finalPath) {
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $read = {
@@ -491,15 +491,15 @@ function Compare-WithCandidate([string] $candidatePath, [string] $finalPath) {
   $fin = & $read $finalPath
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   $verOf = { param($bytes) $t = $utf8.GetString($bytes); if ($t -match '(?m)^\s*version\s*=\s*"([^"$]+)"') { $Matches[1] } else { '' } }
-  $vc = & $verOf $cand['META-INF/mods.toml']
-  $vf = & $verOf $fin['META-INF/mods.toml']
+  $vc = & $verOf $cand['META-INF/neoforge.mods.toml']
+  $vf = & $verOf $fin['META-INF/neoforge.mods.toml']
   $diff = New-Object System.Collections.Generic.List[string]
-  if (-not $vc -or -not $vf) { $diff.Add('no version in a mods.toml') }
+  if (-not $vc -or -not $vf) { $diff.Add('no version in a neoforge.mods.toml') }
   foreach ($name in $cand.Keys) { if (-not $fin.ContainsKey($name)) { $diff.Add("only in the candidate: $name") } }
   foreach ($name in $fin.Keys) {
     if (-not $cand.ContainsKey($name)) { $diff.Add("only in the release: $name"); continue }
     $a = $cand[$name]; $b = $fin[$name]
-    if ($name -in @('META-INF/mods.toml', 'META-INF/MANIFEST.MF', 'pack.mcmeta')) {
+    if ($name -in @('META-INF/neoforge.mods.toml', 'META-INF/MANIFEST.MF')) {
       if ($vc -and $utf8.GetString($a).Replace($vc, $vf) -ne $utf8.GetString($b)) { $diff.Add("$name differs beyond the version") }
     } elseif ([Convert]::ToBase64String($a) -ne [Convert]::ToBase64String($b)) { $diff.Add("$name differs") }
   }
@@ -518,12 +518,15 @@ function Get-ModLines([string] $resultsPath) {
   }
   return $mods
 }
-# "<version> <file>" from a [mfr-mods] line inside a Maven range "[low,high)": numeric parts compared, a qualifier ignored
+# "<version> <file>" from a [mfr-mods] line inside a Maven range "[low,high)" or "[low,)": numeric parts compared, a
+# qualifier ignored ("1.0.82+mc1.21.1" counts as 1.0.82)
 function Test-InRange([string] $modLine, [string] $range) {
-  if (-not $modLine -or $modLine -eq 'absent' -or $range -notmatch '^\[([\d.]+),([\d.]+)\)$') { return $false }
-  $low = $Matches[1]; $high = $Matches[2]
+  if (-not $modLine -or $modLine -eq 'absent' -or $range -notmatch '^\[([^,\]]+),([^,\)]*)\)$') { return $false }
+  $low = $Matches[1] -replace '[-+].*$', ''; $high = $Matches[2] -replace '[-+].*$', ''
   $ver = ($modLine -split ' ')[0] -replace '[-+].*$', ''
-  try { $v = [version]$ver; $l = [version]$low; $h = [version]$high } catch { return $false }
+  try { $v = [version]$ver; $l = [version]$low } catch { return $false }
+  if (-not $high) { return ($v -ge $l) }
+  try { $h = [version]$high } catch { return $false }
   return ($v -ge $l -and $v -lt $h)
 }
 # Ponder runtime checks (RP.4): server A's mod list, the client's scene probe, then servers C (release jar + Create)
@@ -549,16 +552,15 @@ function Invoke-PonderRuntime($relJar, $unbundledJar, $createJar) {
   $env:JAVA_HOME = $JavaHome
   try {
     $harnessJar = Get-ChildItem (Join-Path $clone 'build\harness') -Filter '*.jar' -ErrorAction SilentlyContinue | Select-Object -First 1
-    $mcForge = "1.20.1-$ForgeVersion"
-    $cache = Join-Path $repo "verification\cache\forge-$mcForge-server"
-    $argsFile = "libraries\net\minecraftforge\forge\$mcForge\win_args.txt"
+    $cache = Join-Path $repo "verification\cache\neoforge-$NeoForgeVersion-server"
+    $argsFile = Get-NeoForgeArgsFile $NeoForgeVersion
     $defs = @()
     if ($createJar) { $defs += @{ Id = 'c'; Port = 25613; Mods = @($relJar.FullName, $createJar.FullName) } }
-    else { Add-Result 'P-coexist' 'FAIL' 'Create 6.0.8 was not fetched into build/ponder-libs (P-unbundled-build.log)' }
+    else { Add-Result 'P-coexist' 'FAIL' 'Create was not fetched into build/ponder-libs (P-unbundled-build.log)' }
     if ($unbundledJar) { $defs += @{ Id = 'd'; Port = 25614; Mods = @($unbundledJar.FullName) } }
     else { Add-Result 'P-server-noponder' 'SKIP' 'no unbundled jar (P-unbundled)' }
     if (-not $harnessJar -or -not (Test-Path (Join-Path $cache $argsFile))) {
-      foreach ($d in $defs) { Add-Result $(if ($d.Id -eq 'c') { 'P-coexist' } else { 'P-server-noponder' }) 'FAIL' 'no harness jar or Forge server install (see V3)' }
+      foreach ($d in $defs) { Add-Result $(if ($d.Id -eq 'c') { 'P-coexist' } else { 'P-server-noponder' }) 'FAIL' 'no harness jar or NeoForge server install (see V3)' }
       $defs = @()
     }
     $busy = @($defs | Where-Object { -not (Test-PortFree $_.Port) } | ForEach-Object { $_.Port })
@@ -610,7 +612,7 @@ function Invoke-PonderRuntime($relJar, $unbundledJar, $createJar) {
           if ("$($mods['minefantasyreforged'])" -in @('', 'absent')) { $why += 'MineFantasy not in the mod list' }
           if ($d.Id -eq 'c') {
             if ("$($mods['create'])" -in @('', 'absent')) { $why += 'Create not in the mod list' }
-            # one Ponder inside MineFantasy's range (ponder_version_range); which copy Forge picks is its choice (RP-01)
+            # one Ponder inside MineFantasy's range (ponder_version_range); which copy NeoForge picks is its choice (RP-01)
             if (-not (Test-InRange "$($mods['ponder'])" $ponderRange)) { $why += "ponder $($mods['ponder']), outside MineFantasy's range $ponderRange" }
             if (-not (Test-InRange "$($mods['flywheel'])" $flywheelRange)) { $why += "flywheel $($mods['flywheel']), outside MineFantasy's range $flywheelRange" }
           } else {
@@ -670,7 +672,7 @@ try {
   Invoke-Logged (Join-Path $JavaHome 'bin\java.exe') '-version' $repo 'java-version.txt' | Out-Null
   $ver = Get-Content (Join-Path $out 'java-version.txt.err') -Raw
   $pinned = Select-String -Path (Join-Path $repo 'gradle.properties') -Pattern '^\s*org\.gradle\.java\.home' -Quiet
-  if ($ver -notmatch 'version "17\.' -or $pinned) { Add-Result 'V0-jdk' 'FAIL' "JDK: $(($ver -split "`n")[0].Trim()); org.gradle.java.home set: $pinned"; throw 'stop' }
+  if ($ver -notmatch 'version "21\.' -or $pinned) { Add-Result 'V0-jdk' 'FAIL' "JDK: $(($ver -split "`n")[0].Trim()); org.gradle.java.home set: $pinned"; throw 'stop' }
   $facts['JDK'] = ($ver -split "`n")[0].Trim()
   Add-Result 'V0-jdk' 'PASS' "$($facts['JDK']); gradle.properties sets no JDK"
 
@@ -764,7 +766,7 @@ try {
   }
 
   # ------------------------------------------------------------ P-unbundled (PC-12): the jar without Ponder and Flywheel
-  # Built after the release files were copied out (build/release is not touched). Also fetches Create 6.0.8 into
+  # Built after the release files were copied out (build/release is not touched). Also fetches Create 6.0.10 into
   # build/ponder-libs for P-coexist.
   $env:JAVA_HOME = $JavaHome
   Write-Log 'building the jar without Ponder (-Pbundle_ponder=false) and fetching Create and the optional mods for their servers'
@@ -808,10 +810,10 @@ try {
   } else {
     Invoke-OptionalMods $relJar
   }
-  if ($ExtraForgeVersions.Count -gt 0) {
-    if (-not $AcceptMinecraftEula) { foreach ($fv in $ExtraForgeVersions) { Add-Result "R-forge-$fv" 'SKIP' 'run with -AcceptMinecraftEula' } }
-    elseif (-not $relJar) { foreach ($fv in $ExtraForgeVersions) { Add-Result "R-forge-$fv" 'SKIP' 'no release jar from V1' } }
-    else { Invoke-ForgeRange $relJar }
+  if ($ExtraNeoForgeVersions.Count -gt 0) {
+    if (-not $AcceptMinecraftEula) { foreach ($fv in $ExtraNeoForgeVersions) { Add-Result "R-neoforge-$fv" 'SKIP' 'run with -AcceptMinecraftEula' } }
+    elseif (-not $relJar) { foreach ($fv in $ExtraNeoForgeVersions) { Add-Result "R-neoforge-$fv" 'SKIP' 'no release jar from V1' } }
+    else { Invoke-NeoForgeRange $relJar }
   }
 
   # ------------------------------------------------------------ S-boundary

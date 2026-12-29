@@ -373,7 +373,7 @@ public final class ExternalTools {
 
 	private static boolean installed(String namespace)
 	{
-		return namespace.equals("minecraft") || namespace.equals("forge") || ModList.get().isLoaded(namespace);
+		return namespace.equals("minecraft") || namespace.equals("c") || ModList.get().isLoaded(namespace);
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------

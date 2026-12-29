@@ -90,9 +90,9 @@ public final class DataPrecedence {
 	/**
 	 * Every JSON file under {@code directory}, lowest precedence first. Minecraft has already applied same-id
 	 * replacement: each id comes from the highest pack that has it. Unreadable files are reported and skipped. A file
-	 * whose top-level {@code "conditions"} (Forge conditions, as in recipes: {@code forge:mod_loaded}, {@code forge:not},
-	 * {@code forge:false}, {@code minefantasyreforged:config}, ...) are not met is left out, at debug level: that is how
-	 * a pack disables a built-in file (same id, {@code [{"type": "forge:false"}]}) or ships optional-mod data.
+	 * whose top-level {@code "neoforge:conditions"} (as in recipes: {@code neoforge:mod_loaded}, {@code neoforge:not},
+	 * {@code neoforge:false}, {@code minefantasyreforged:config}, ...) are not met is left out, at debug level: that is how
+	 * a pack disables a built-in file (same id, {@code [{"type": "neoforge:false"}]}) or ships optional-mod data.
 	 */
 	public static List<SourcedJson> read(ResourceManager manager, String directory, ICondition.IContext context)
 	{

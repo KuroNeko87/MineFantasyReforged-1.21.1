@@ -14,7 +14,7 @@ Checks
   G  global loot modifiers: every listed modifier has its file
   P  Ponder (once compat/ponder exists): storyboards match their scene ids and SCENE_COUNT; schematics exist, match
      tools/ponder_schematics.py and use real blocks and properties; scene texts are in en_us.json word for word
-  N  network: every packet handler hands its work to the game thread (NetworkEvent.Context#enqueueWork)
+  N  network: every payload handler runs on the game thread (NeoForge's default; no HandlerThread.NETWORK)
   D  example datapack (examples/datapack/minefantasy_example): pack.mcmeta; every recipe and data-map file against
      the loaders' required fields and valid values; MineFantasy item ids exist; files reusing a built-in id override
      an existing built-in file; optional-mod content carries a mod-loaded condition
@@ -108,16 +108,14 @@ def tag_file(kind, rid):
 # ------------------------------------------------------------------------------------------------ R recipes
 GRID_KEYS = ("pattern", "key")
 recipe_count = 0
-for root in (os.path.join(DATA, "recipes"), os.path.join(RES, "data", "minecraft", "recipes")):
+for root in (os.path.join(DATA, "recipe"), os.path.join(RES, "data", "minecraft", "recipe")):
     for path, r in json_files(root):
         recipe_count += 1
         t = r.get("type", "")
-        if t == "forge:conditional":
-            continue
         ns, _, name = t.partition(":")
         if ns == MODID and name not in SERIALIZERS:
             err("R", f"{rel(path)}: unknown recipe type {t}")
-        elif ns not in (MODID, "minecraft", "forge", "farmersdelight") and "conditions" not in r:
+        elif ns not in (MODID, "minecraft", "neoforge", "farmersdelight") and "neoforge:conditions" not in r:
             err("R", f"{rel(path)}: recipe type {t} of another mod without a mod-loaded condition")
         if ns == MODID:
             if all(k in r for k in GRID_KEYS):
@@ -170,7 +168,7 @@ for path, src in java_sources():
             continue  # Minecraft's own text
         if key not in LANG:
             err("L", f"{rel(path)}: translation key '{key}' has no en_us text")
-for path, adv in json_files(os.path.join(DATA, "advancements")):
+for path, adv in json_files(os.path.join(DATA, "advancement")):
     disp = adv.get("display", {})
     for part in ("title", "description"):
         key = disp.get(part, {}).get("translate") if isinstance(disp.get(part), dict) else None
@@ -218,14 +216,14 @@ def wg_exists(kind, rid):
 for path, pf in json_files(os.path.join(wg, "placed_feature")):
     if not wg_exists("configured_feature", pf.get("feature")):
         err("W", f"{rel(path)}: configured feature {pf.get('feature')} does not exist")
-for path, bm in json_files(os.path.join(DATA, "forge", "biome_modifier")):
+for path, bm in json_files(os.path.join(DATA, "neoforge", "biome_modifier")):
     feats = bm.get("features", [])
     for f in ([feats] if isinstance(feats, str) else feats):
         if isinstance(f, str) and not f.startswith("#") and not wg_exists("placed_feature", f):
             err("W", f"{rel(path)}: placed feature {f} does not exist")
 
 # ------------------------------------------------------------------------------------------------ G loot modifiers
-glm = os.path.join(RES, "data", "forge", "loot_modifiers", "global_loot_modifiers.json")
+glm = os.path.join(RES, "data", "neoforge", "loot_modifiers", "global_loot_modifiers.json")
 if os.path.exists(glm):
     for entry in json.loads(read(glm)).get("entries", []):
         ns, _, path = entry.partition(":")
@@ -275,7 +273,7 @@ if os.path.isdir(ponder_java):
         helper = re.search(rf'=\s*(\w+)\("{block_id}"', blocks_src)  # registered through a helper: anvil("...", ...)
         name = helper.group(1) if helper else None
         for _ in range(4):  # helpers may call helpers: cake(...) -> foodBlock(...)
-            body = re.search(rf"private static RegistryObject<\w+> {name}\([^)]*\)\s*\{{(.*?)\n\t\}}", blocks_src, re.S) if name else None
+            body = re.search(rf"private static DeferredHolder<[\w, ?]+> {name}\([^)]*\)\s*\{{(.*?)\n\t\}}", blocks_src, re.S) if name else None
             if not body:
                 return None
             m = re.search(r"new\s+([\w.]+)\(", body.group(1))
@@ -347,35 +345,19 @@ else:
     notes.append("Ponder: no compat/ponder package yet (check P inactive)")
 
 # ------------------------------------------------------------------------------------------------ N packet handlers
-# Every message on a SimpleChannel must run on the game thread: registered with consumerMainThread (Forge wraps the
-# handler in enqueueWork), or with consumerNetworkThread / consumer and a handler that queues its own work. The first
-# version of this check read only the handler bodies and missed consumerMainThread (R4-03, corrected 2026-12-27).
+# Every MineFantasy payload must run on the game thread. NeoForge runs a payload handler there unless its registrar
+# was told otherwise (HandlerThread.NETWORK), so: no such registration in the mod, every registration has a handler.
 handlers = 0
-handler_files = {}
 for path, src in java_sources():
-    for m in re.finditer(r"void\s+handle\s*\(\s*Supplier<NetworkEvent\.Context>", src):
-        start = src.index("{", m.end())
-        depth, end = 0, start
-        for i in range(start, len(src)):
-            depth += {"{": 1, "}": -1}.get(src[i], 0)
-            if depth == 0:
-                end = i
-                break
-        handler_files.setdefault(path, []).append("enqueueWork" in src[start:end])
-for path, src in java_sources():
-    if "/gametest/" in path.replace("\\", "/"):
-        continue
-    for m in re.finditer(r"messageBuilder\(\s*([\w.]+)\.class[^;]*?\.(consumerMainThread|consumerNetworkThread|consumer)\(\s*([\w.]+)::handle\s*\)", src, re.S):
+    if "HandlerThread.NETWORK" in src:
+        err("N", f"{rel(path)}: registers a payload handled on the network thread")
+    for m in re.finditer(r"registrar\.playTo(?:Client|Server)\(\s*([\w.]+)\.TYPE\s*,.*?,\s*([\w.]+)::handle\s*\)", src, re.S):
         handlers += 1
-        message, mode = m.group(1).split(".")[-1], m.group(2)
-        if mode == "consumerMainThread":
-            continue
-        owner = [p for p in handler_files if p.endswith(os.sep + message.split("$")[0] + ".java") or message in read(p)]
-        if not any(all(flags) for p in owner for flags in [handler_files[p]]):
-            err("N", f"{rel(path)}: {message} is handled on the network thread ({mode} without enqueueWork in its handler)")
+        if m.group(1).split(".")[-1] != m.group(2).split(".")[-1]:
+            err("N", f"{rel(path)}: {m.group(1)} is handled by {m.group(2)}")
 if handlers == 0:
-    err("N", "no packet registrations found (check N would prove nothing)")
-notes.append(f"{handlers} packet registrations checked for game-thread handling")
+    err("N", "no payload registrations found (check N would prove nothing)")
+notes.append(f"{handlers} payload registrations checked for game-thread handling")
 
 # ------------------------------------------------------------------------------------------------ T: GameTest status
 # Since R5 every GameTest is required: no optional tests, no r5_* names, no pending helper (an expected failure must
@@ -423,14 +405,14 @@ example_files = 0
 
 
 def has_mod_condition(d, mod):
-    return any(c.get("type") == "forge:mod_loaded" and c.get("modid") == mod for c in d.get("conditions", []))
+    return any(c.get("type") == "neoforge:mod_loaded" and c.get("modid") == mod for c in d.get("neoforge:conditions", []))
 
 
 if os.path.isdir(EXAMPLE):
     try:
         mcmeta = json.loads(read(os.path.join(EXAMPLE, "pack.mcmeta")))
-        if mcmeta.get("pack", {}).get("pack_format") != 15:
-            err("D", "example pack.mcmeta: pack_format must be 15 (Minecraft 1.20.1)")
+        if mcmeta.get("pack", {}).get("pack_format") != 48:
+            err("D", "example pack.mcmeta: pack_format must be 48 (Minecraft 1.21.1)")
     except (OSError, json.JSONDecodeError) as e:
         err("D", f"example pack.mcmeta unreadable: {e}")
     for path, d in json_files(os.path.join(EXAMPLE, "data")):
@@ -440,20 +422,20 @@ if os.path.isdir(EXAMPLE):
         text = json.dumps(d)
         for m in re.finditer(r'"(%s:[a-z0-9_/]+)"' % MODID, text):
             rid = m.group(1)
-            if '"item": "%s"' % rid in text or '"%s"' % rid in json.dumps(d.get("items", [])) or '"%s"' % rid in json.dumps(d.get("values", [])):
+            if '"item": "%s"' % rid in text or '"id": "%s"' % rid in text or '"%s"' % rid in json.dumps(d.get("items", [])) or '"%s"' % rid in json.dumps(d.get("values", [])):
                 if rid not in ITEMS:
                     err("D", f"{rel(path)}: {rid} is not a MineFantasy item")
         for mod in OPTIONAL_MODS:
             if f'"{mod}:' in text and not has_mod_condition(d, mod) and "/crafter_tools/" not in rp and "/damage_ratios/" not in rp:
-                err("D", f"{rel(path)}: uses {mod} content without a forge:mod_loaded condition")
-        conditions_only = set(d) == {"conditions"}
+                err("D", f"{rel(path)}: uses {mod} content without a neoforge:mod_loaded condition")
+        conditions_only = set(d) == {"neoforge:conditions"}
         if ns == MODID:
             # same id as a built-in file: must override or disable something that exists
             if not os.path.exists(os.path.join(DATA, kind_path)):
                 err("D", f"{rel(path)}: reuses the built-in namespace but {MODID}:{kind_path} does not exist")
         if conditions_only:
             continue
-        if kind_path.startswith("recipes/"):
+        if kind_path.startswith("recipe/"):
             t = d.get("type", "")
             tns, _, tname = t.partition(":")
             if tns != MODID or tname not in SERIALIZERS:

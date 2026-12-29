@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Field;
@@ -76,9 +76,9 @@ public final class HarnessCompat {
 		NeoForge.EVENT_BUS.addListener(HarnessCompat::tick);
 	}
 
-	private static void tick(TickEvent.ServerTickEvent event)
+	private static void tick(ServerTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END || tick > DELAY)
+		if (tick > DELAY)
 			return;
 		if (++tick == DELAY)
 			run();
@@ -119,7 +119,7 @@ public final class HarnessCompat {
 		ItemAbility knifeDig = ItemAbility.get("knife_dig");
 		ItemAbility knifeHarvest = ItemAbility.get("knife_harvest");
 		java.util.Set<Item> knives = new java.util.HashSet<>();
-		for (String tag : List.of("forge:tools/knives", "farmersdelight:tools/knives"))
+		for (String tag : List.of("c:tools/knife", "farmersdelight:tools/knives"))
 		{
 			List<Item> mfr = new ArrayList<>();
 			boolean foreign = false;
@@ -148,8 +148,8 @@ public final class HarnessCompat {
 		}
 		boolean progression = active && CompatConfig.FD_PROGRESSION.get();
 		int replacements = 0;
-		for (Recipe<?> recipe : server.getRecipeManager().getRecipes())
-			if (MFR.equals(recipe.getId().getNamespace()) && recipe.getId().getPath().startsWith("compat/farmersdelight/"))
+		for (var holder : server.getRecipeManager().getRecipes())
+			if (MFR.equals(holder.id().getNamespace()) && holder.id().getPath().startsWith("compat/farmersdelight/"))
 				replacements++;
 		if (!progression && replacements > 0)
 			problems.add(replacements + " progression replacement recipes loaded while the progression option is off or the mod absent");

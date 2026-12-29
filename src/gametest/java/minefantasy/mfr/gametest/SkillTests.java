@@ -65,7 +65,7 @@ public class SkillTests {
 	public static void weaponModifier(GameTestHelper helper)
 	{
 		List<String> problems = new ArrayList<>();
-		Player player = helper.makeMockPlayer();
+		Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
 		for (int level : new int[] {1, 24, 25, 26, 50, 75, 99, 100})
 		{
 			Skills.setLevel(player, Skill.COMBAT, level);
@@ -203,7 +203,7 @@ public class SkillTests {
 	{
 		List<String> problems = new ArrayList<>();
 		AnvilRecipe recipe = null;
-		for (AnvilRecipe candidate : helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.ANVIL.get()))
+		for (AnvilRecipe candidate : MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.ANVIL.get()))
 			if (candidate.getSkill() == SKILL)
 			{
 				recipe = candidate;

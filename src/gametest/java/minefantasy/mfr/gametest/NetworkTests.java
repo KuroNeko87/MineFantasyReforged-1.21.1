@@ -30,7 +30,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -39,7 +38,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.network.NetworkDirection;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
@@ -93,7 +91,7 @@ public final class NetworkTests {
 			reloaded.load(saved);
 			if (!reloaded.hasResearch(entry.getName()))
 				problems.add("purchased research missing after save/load");
-			int syncIndex = Gt.indexOf(new SyncPlayerDataPacket(new CompoundTag()), NetworkDirection.PLAY_TO_CLIENT);
+			int syncIndex = Gt.indexOf(new SyncPlayerDataPacket(new CompoundTag()));
 			if (Gt.drainOutbound(player).stream().noneMatch(p -> Gt.mfrIndex(p) == syncIndex))
 				problems.add("no player-data sync sent to the client after the purchase");
 			connected(problems, player);
@@ -157,23 +155,22 @@ public final class NetworkTests {
 	{
 		ServerPlayer player = Gt.serverPlayer(helper);
 		List<String> problems = new ArrayList<>();
-		int index = Gt.indexOf(new ResearchPurchasePacket("x"), NetworkDirection.PLAY_TO_SERVER);
-		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-		buf.writeByte(index);
+		net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(),
+				helper.getLevel().registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
 		buf.writeUtf("a".repeat(5000), 32767);
 		Set<String> before = new HashSet<>(PlayerData.get(player).getResearch());
-		Gt.receiveRawOffThread(player, new ServerboundCustomPayloadPacket(MineFantasyReforged.id("main"), buf));
+		Gt.receiveUndecodableOffThread(player, () -> ResearchPurchasePacket.decode(buf));
 		helper.runAfterDelay(SETTLE, () -> {
 			if (!PlayerData.get(player).getResearch().equals(before))
 				problems.add("research changed by a malformed packet");
-			if (player.connection.connection.isConnected())
+			if (Gt.connected(player))
 				problems.add("sender still connected after an undecodable packet");
 			Gt.remove(player);
 			Gt.check(helper, "researchPurchaseMalformed", problems, "5000-character name refused");
 		});
 	}
 
-	/** A server-to-client packet sent by a client: Forge disconnects the sender and the handler never runs */
+	/** A server-to-client packet sent by a client: refused by the decoder, the handler never runs */
 	@GameTest(template = "empty")
 	public static void wrongDirectionRejected(GameTestHelper helper)
 	{
@@ -181,13 +178,25 @@ public final class NetworkTests {
 		List<String> problems = new ArrayList<>();
 		CompoundTag forged = PlayerData.get(player).save();
 		Set<String> before = new HashSet<>(PlayerData.get(player).getResearch());
-		Gt.receiveOffThread(player, new SyncPlayerDataPacket(forged));
-		Gt.receiveOffThread(player, new StaminaSyncPacket(1, 1, 0, 0, 0, 0));
+		// The bytes a client would send, read by the server's own decoder: NeoForge refuses to decode a payload sent
+		// in the wrong direction (it becomes an unknown, discarded payload; Forge 1.20.1 disconnected the sender)
+		for (net.minecraft.network.protocol.common.custom.CustomPacketPayload forgedPayload : List.of(
+				new SyncPlayerDataPacket(forged), new StaminaSyncPacket(1, 1, 0, 0, 0, 0)))
+		{
+			net.minecraft.network.RegistryFriendlyByteBuf bytes = RoundTripTests.buffer(helper);
+			bytes.writeResourceLocation(forgedPayload.type().id());
+			if (forgedPayload instanceof SyncPlayerDataPacket sync)
+				sync.encode(bytes);
+			else
+				((StaminaSyncPacket) forgedPayload).encode(bytes);
+			var decoded = net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket.STREAM_CODEC.decode(bytes);
+			if (decoded.payload().getClass() == forgedPayload.getClass())
+				problems.add(forgedPayload.type().id() + " decoded on the server although it is server-to-client only");
+			Gt.receiveRawOffThread(player, decoded);
+		}
 		helper.runAfterDelay(SETTLE, () -> {
 			if (!PlayerData.get(player).getResearch().equals(before))
 				problems.add("player data changed by a client-sent sync packet");
-			if (player.connection.connection.isConnected())
-				problems.add("sender still connected after sending a server-to-client packet");
 			Gt.remove(player);
 			Gt.check(helper, "wrongDirectionRejected", problems, "client-sent sync packets refused");
 		});
@@ -448,8 +457,9 @@ public final class NetworkTests {
 			items.set(i, new ItemStack(Items.DIRT, 1 + i));
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.setDamageValue(37);
-		sword.setHoverName(net.minecraft.network.chat.Component.literal("gt blade"));
-		sword.enchant(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, 3);
+		sword.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("gt blade"));
+		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 3);
 		ItemStack expected = sword.copy();
 		player.setItemSlot(EquipmentSlot.OFFHAND, sword);
 		int firstFree = player.getInventory().getFreeSlot();
@@ -457,7 +467,7 @@ public final class NetworkTests {
 		helper.runAfterDelay(SETTLE, () -> {
 			ItemStack placed = items.get(firstFree);
 			if (!ItemStack.matches(placed, expected))
-				problems.add("slot " + firstFree + " holds " + placed + " " + placed.getTag() + ", expected " + expected + " " + expected.getTag());
+				problems.add("slot " + firstFree + " holds " + placed + " " + placed.getComponentsPatch() + ", expected " + expected + " " + expected.getComponentsPatch());
 			if (count(player, Items.IRON_SWORD) != 1 || droppedNear(player, Items.IRON_SWORD) != 0)
 				problems.add("swords: " + count(player, Items.IRON_SWORD) + " held, " + droppedNear(player, Items.IRON_SWORD) + " dropped");
 			for (int i = 0; i < items.size(); i += 2)
@@ -627,12 +637,7 @@ public final class NetworkTests {
 
 	private static ServerPlayer joinCapturing(GameTestHelper helper, List<String> problems)
 	{
-		var level = helper.getLevel();
-		ServerPlayer player = new ServerPlayer(level.getServer(), level,
-				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "mfr-gt-join"));
-		var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-		new io.netty.channel.embedded.EmbeddedChannel(connection);
-		level.getServer().getPlayerList().placeNewPlayer(connection, player);
+		ServerPlayer player = Gt.join(helper.getLevel(), "mfr-gt-join");
 		List<Object> sent = Gt.drainOutbound(player);
 		int login = -1;
 		for (int i = 0; i < sent.size(); i++)
@@ -643,8 +648,8 @@ public final class NetworkTests {
 			}
 		if (login < 0)
 			problems.add("no login packet captured (" + sent.size() + " packets)");
-		int playerData = Gt.indexOf(new SyncPlayerDataPacket(new CompoundTag()), NetworkDirection.PLAY_TO_CLIENT);
-		int stamina = Gt.indexOf(new StaminaSyncPacket(0, 0, 0, 0, 0, 0), NetworkDirection.PLAY_TO_CLIENT);
+		int playerData = Gt.indexOf(new SyncPlayerDataPacket(new CompoundTag()));
+		int stamina = Gt.indexOf(new StaminaSyncPacket(0, 0, 0, 0, 0, 0));
 		int smithing = smithingIndex();
 		for (int[] wanted : new int[][] {{playerData}, {stamina}, {smithing}})
 		{
@@ -665,7 +670,7 @@ public final class NetworkTests {
 
 	private static int smithingIndex()
 	{
-		return Gt.indexOf(new SmithingData.SyncPacket(List.of(), List.of(), List.of(), List.of()), NetworkDirection.PLAY_TO_CLIENT);
+		return Gt.indexOf(new SmithingData.SyncPacket(List.of(), List.of(), List.of(), List.of()));
 	}
 
 	/**
@@ -745,7 +750,7 @@ public final class NetworkTests {
 
 	private static void connected(List<String> problems, ServerPlayer player)
 	{
-		if (!player.connection.connection.isConnected())
+		if (!Gt.connected(player))
 			problems.add("legitimate request disconnected the player");
 	}
 }

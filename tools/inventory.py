@@ -65,7 +65,7 @@ for n in re.findall(r'TYPES\.register\("([a-z0-9_]+)"', src):
 for n in re.findall(r'SERIALIZERS\.register\("([a-z0-9_]+)"', src):
     add("recipe_serializer", f"{MODID}:{n}", "MFRRecipes")
 # nested messages are registered by their qualified name (e.g. minefantasy.mfr.heating.SmithingData.SyncPacket)
-for n in re.findall(r'messageBuilder\(([\w.]+)\.class', java("network/MFRNetwork.java")):
+for n in re.findall(r'registrar\.playTo(?:Client|Server)\(\s*([\w.]+)\.TYPE', java("network/MFRNetwork.java")):
     parts = n.split(".")
     add("packet", ".".join(parts[-2:]) if parts[-1][:1].isupper() and len(parts) > 1 and parts[-2][:1].isupper() else parts[-1], "MFRNetwork")
 for dirpath, _, files in os.walk(os.path.join(JAVA, "config")):
@@ -79,8 +79,8 @@ entries = json.loads(read(os.path.join(RES, "assets", MODID, "knowledge", MODID,
 for e in entries:
     add("research", e["name"], "knowledge/entries.json")
 data = os.path.join(RES, "data", MODID)
-for sub, kind in (("advancements", "advancement"), ("worldgen/configured_feature", "configured_feature"),
-                  ("worldgen/placed_feature", "placed_feature"), ("forge/biome_modifier", "biome_modifier"),
+for sub, kind in (("advancement", "advancement"), ("worldgen/configured_feature", "configured_feature"),
+                  ("worldgen/placed_feature", "placed_feature"), ("neoforge/biome_modifier", "biome_modifier"),
                   ("loot_modifiers", "loot_modifier"), ("damage_type", "damage_type")):
     root = os.path.join(data, sub)
     for dirpath, _, files in os.walk(root):
@@ -88,7 +88,7 @@ for sub, kind in (("advancements", "advancement"), ("worldgen/configured_feature
             if f.endswith(".json"):
                 add(kind, f"{MODID}:" + os.path.relpath(os.path.join(dirpath, f), root).replace("\\", "/")[:-5], sub)
 recipes_by_type = {}
-for dirpath, _, files in os.walk(os.path.join(data, "recipes")):
+for dirpath, _, files in os.walk(os.path.join(data, "recipe")):
     for f in files:
         if f.endswith(".json"):
             t = json.loads(read(os.path.join(dirpath, f))).get("type", "?")

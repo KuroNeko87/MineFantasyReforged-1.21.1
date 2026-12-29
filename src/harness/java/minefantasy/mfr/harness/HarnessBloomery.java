@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,9 +84,9 @@ final class HarnessBloomery {
 		return server.overworld().getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery ? bloomery : null;
 	}
 
-	private static void tick(TickEvent.ServerTickEvent event)
+	private static void tick(ServerTickEvent.Post event)
 	{
-		if (event.phase != TickEvent.Phase.END || tick > DONE)
+		if (tick > DONE)
 			return;
 		tick++;
 		if (tick == SETTLE)

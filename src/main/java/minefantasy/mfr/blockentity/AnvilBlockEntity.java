@@ -562,6 +562,15 @@ public class AnvilBlockEntity extends SyncedBlockEntity implements minefantasy.m
 		return new AnvilMenu(id, playerInventory, this);
 	}
 
+	/** A new anvil gets its hit values when it is placed (NeoForge 1.21 runs onLoad only at the end of that tick) */
+	@Override
+	public void setLevel(net.minecraft.world.level.Level level)
+	{
+		super.setLevel(level);
+		if (!level.isClientSide && leftHit == 0)
+			reassignHitValues();
+	}
+
 	@Override
 	public void onLoad()
 	{

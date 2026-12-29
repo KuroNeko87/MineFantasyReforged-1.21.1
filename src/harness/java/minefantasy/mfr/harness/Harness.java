@@ -9,7 +9,6 @@ package minefantasy.mfr.harness;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.fml.DistExecutor;
 import net.neoforged.fml.common.Mod;
 
 /**
@@ -31,6 +30,9 @@ public final class Harness {
 		if (role.equals("server"))
 			NeoForge.EVENT_BUS.register(ServerHarness.class);
 		else if (role.equals("client"))
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NeoForge.EVENT_BUS.register(ClientHarness.class));
+			{
+			if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+				NeoForge.EVENT_BUS.register(ClientHarness.class);
+		}
 	}
 }

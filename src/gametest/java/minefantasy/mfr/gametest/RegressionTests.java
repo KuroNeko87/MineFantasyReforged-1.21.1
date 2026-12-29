@@ -35,7 +35,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.util.LazyOptional;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -238,19 +237,25 @@ public final class RegressionTests {
 		Gt.check(helper, "datapackAddsForgeFuel", problems, "added fuel loaded next to the built-in ones");
 	}
 
-	/** MFR-024: the player-data capability must invalidate the LazyOptional it handed out when the player's caps go */
+	/**
+	 * MFR-024 (1.20.1: the player-data capability had to invalidate the LazyOptional it handed out). 1.21 keeps player
+	 * data in a data attachment, which hands out no lazy references: the test checks that every player has their own
+	 * data, the same object on every lookup.
+	 */
 	@GameTest(template = "empty")
 	public static void playerDataInvalidated(GameTestHelper helper)
 	{
 		ServerPlayer player = Gt.serverPlayer(helper);
+		ServerPlayer other = Gt.serverPlayer(helper);
 		List<String> problems = new ArrayList<>();
-		LazyOptional<PlayerData> held = player.getCapability(PlayerData.CAPABILITY);
-		if (!held.isPresent())
-			problems.add("no player data capability on a new player");
-		player.invalidateCaps();
-		if (held.isPresent())
-			problems.add("LazyOptional handed out before invalidateCaps is still present afterwards");
-		player.reviveCaps();
+		PlayerData held = PlayerData.get(player);
+		if (held == null || !player.hasData(PlayerData.ATTACHMENT))
+			problems.add("no player data attachment on a new player");
+		if (PlayerData.get(player) != held)
+			problems.add("a second lookup returned other player data");
+		if (PlayerData.get(other) == held)
+			problems.add("two players share player data");
+		Gt.remove(other);
 		Gt.remove(player);
 		Gt.check(helper, "MFR-024 player-data-invalidate", problems, "fixed in R5");
 	}
@@ -273,7 +278,7 @@ public final class RegressionTests {
 					problems.add(mod + " is active without the mod installed");
 			}
 		}
-		for (var key : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKeys())
+		for (var key : net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet())
 			if (absent.contains(key.getNamespace()))
 				problems.add("item " + key + " registered although " + key.getNamespace() + " is not installed");
 		Gt.check(helper, "optionalModsIsolated", problems, "inactive: " + absent);

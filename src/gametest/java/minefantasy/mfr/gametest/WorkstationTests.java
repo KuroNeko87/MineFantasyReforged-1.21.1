@@ -86,7 +86,7 @@ public final class WorkstationTests {
 		}
 		TannerRecipe recipe = null;
 		ItemStack tool = ItemStack.EMPTY;
-		for (TannerRecipe candidate : helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.TANNER.get()))
+		for (TannerRecipe candidate : MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.TANNER.get()))
 		{
 			ItemStack found = findTool(candidate.getTool(), candidate.getToolTier(), true);
 			if (!found.isEmpty() && candidate.getIngredients().get(0).getItems().length > 0)
@@ -107,7 +107,7 @@ public final class WorkstationTests {
 		rack.getInventory().setStackInSlot(0, input.copy());
 		float efficiency = ToolHelper.getCrafterEfficiency(tool);
 		int strokes = (int) Math.ceil(recipe.getTime() / efficiency);
-		String what = recipe.getId() + " (time " + recipe.getTime() + ", " + recipe.getTool() + " tier " + recipe.getToolTier()
+		String what = Gt.recipeId(helper, recipe) + " (time " + recipe.getTime() + ", " + recipe.getTool() + " tier " + recipe.getToolTier()
 				+ ", efficiency " + efficiency + ", " + strokes + " strokes)";
 
 		// a tool of another type does nothing
@@ -131,8 +131,8 @@ public final class WorkstationTests {
 			problems.add("tool damage " + player.getMainHandItem().getDamageValue() + " after " + (strokes - 1) + " strokes");
 
 		// save and reload in the middle of the work
-		CompoundTag saved = rack.saveWithFullMetadata();
-		BlockEntity reloaded = BlockEntity.loadStatic(pos, rack.getBlockState(), saved);
+		CompoundTag saved = rack.saveWithFullMetadata(helper.getLevel().registryAccess());
+		BlockEntity reloaded = BlockEntity.loadStatic(pos, rack.getBlockState(), saved, helper.getLevel().registryAccess());
 		if (!(reloaded instanceof TanningRackBlockEntity copy) || copy.getProgress() != rack.getProgress()
 				|| !ItemStack.isSameItemSameComponents(copy.getHung(), rack.getHung()))
 			problems.add("progress or hung item lost through save/reload");
@@ -282,7 +282,7 @@ public final class WorkstationTests {
 				f.setAccessible(true);
 			AnvilRecipe recipe = null;
 			ItemStack hammer = ItemStack.EMPTY;
-			for (AnvilRecipe candidate : helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.ANVIL.get()))
+			for (AnvilRecipe candidate : MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.ANVIL.get()))
 			{
 				if (candidate.getBenchTier() > anvil.getTier())
 					continue;
@@ -304,7 +304,7 @@ public final class WorkstationTests {
 			}
 			if (recipe == null)
 				throw new NoSuchFieldException("no anvil recipe could be laid out on the test anvil");
-			what = recipe.getId() + " (time " + recipe.getTime() + ")";
+			what = Gt.recipeId(helper, recipe) + " (time " + recipe.getTime() + ")";
 			float efficiency = ToolHelper.getCrafterEfficiency(hammer);
 
 			// a non-hammer does nothing
@@ -330,8 +330,8 @@ public final class WorkstationTests {
 				problems.add("right blow: balance " + balance.getFloat(anvil) + ", 1.12.2 " + (right - left));
 
 			// save/reload in the middle of the work
-			CompoundTag saved = anvil.saveWithFullMetadata();
-			BlockEntity reloaded = BlockEntity.loadStatic(pos, anvil.getBlockState(), saved);
+			CompoundTag saved = anvil.saveWithFullMetadata(helper.getLevel().registryAccess());
+			BlockEntity reloaded = BlockEntity.loadStatic(pos, anvil.getBlockState(), saved, helper.getLevel().registryAccess());
 			if (!(reloaded instanceof AnvilBlockEntity copy) || raw.getFloat(copy) != raw.getFloat(anvil)
 					|| copy.getQualityBalance() != anvil.getQualityBalance())
 				problems.add("progress or balance lost through save/reload");
@@ -409,7 +409,7 @@ public final class WorkstationTests {
 				f.setAccessible(true);
 			AnvilRecipe recipe = null;
 			ItemStack hammer = ItemStack.EMPTY;
-			for (AnvilRecipe candidate : helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.ANVIL.get()))
+			for (AnvilRecipe candidate : MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.ANVIL.get()))
 			{
 				ItemStack result = candidate.getResult();
 				if (candidate.getBenchTier() > anvil.getTier() || result.getMaxStackSize() != 1 || !result.isDamageableItem()
@@ -431,7 +431,7 @@ public final class WorkstationTests {
 			}
 			if (recipe == null)
 				throw new NoSuchFieldException("no anvil recipe for a damageable, enchantable tool could be laid out");
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
 			for (float target : new float[] {0.02F, 0.05F, 0.12F, 0.30F, 0.55F, 0.80F, 0.95F})
 			{
@@ -455,14 +455,14 @@ public final class WorkstationTests {
 				}
 				float expectedQuality = minefantasy.mfr.gametest.reference.UpstreamAnvil.quality(finalBalance);
 				float quality = minefantasy.mfr.tool.ToolHelper.getQuality(out);
-				boolean qualitySet = out.hasTag() && out.getTag().contains(ToolHelper.QUALITY_TAG);
+				boolean qualitySet = out.has(minefantasy.mfr.init.MFRComponents.QUALITY.get());
 				if (expectedQuality >= 0F && !Gt.near(quality, expectedQuality))
 					problems.add("balance " + target + ": quality " + quality + ", 1.12.2 " + expectedQuality);
 				int expectedDamage = minefantasy.mfr.gametest.reference.UpstreamAnvil.perfect(finalBalance) ? 0
 						: (int) (minefantasy.mfr.gametest.reference.UpstreamAnvil.damage(finalBalance) * out.getMaxDamage());
 				if (out.getDamageValue() != expectedDamage)
 					problems.add("balance " + target + ": durability damage " + out.getDamageValue() + ", 1.12.2 " + expectedDamage);
-				boolean inferior = out.hasTag() && out.getTag().getBoolean(ToolHelper.INFERIOR_TAG);
+				boolean inferior = out.getOrDefault(minefantasy.mfr.init.MFRComponents.INFERIOR.get(), false);
 				boolean expectedInferior = !minefantasy.mfr.gametest.reference.UpstreamAnvil.perfect(finalBalance)
 						&& minefantasy.mfr.gametest.reference.UpstreamAnvil.damage(finalBalance) > 0.5F;
 				if (inferior != expectedInferior)

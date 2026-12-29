@@ -89,8 +89,8 @@ public final class CombatTests {
 					float valueMod = 1F;
 					switch (condition)
 					{
-						case "inferior" -> { piece.getOrCreateTag().putBoolean(minefantasy.mfr.tool.ToolHelper.INFERIOR_TAG, true); valueMod = 0.8F; }
-						case "superior" -> { piece.getOrCreateTag().putBoolean(minefantasy.mfr.tool.ToolHelper.INFERIOR_TAG, false); valueMod = 1.2F; }
+						case "inferior" -> { piece.set(minefantasy.mfr.init.MFRComponents.INFERIOR.get(), true); valueMod = 0.8F; }
+						case "superior" -> { piece.set(minefantasy.mfr.init.MFRComponents.INFERIOR.get(), false); valueMod = 1.2F; }
 						case "half worn" -> { piece.setDamageValue(piece.getMaxDamage() / 2); valueMod = Math.max(0.1F, (1F - (float) piece.getDamageValue() / piece.getMaxDamage()) / 0.8F); }
 						default -> { }
 					}

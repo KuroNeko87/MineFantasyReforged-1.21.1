@@ -131,7 +131,7 @@ public final class ExternalToolsTests {
 			CarpenterRecipe recipe = null;
 			// recipes without research first (a pre-unlocked entry counts only once its parent is known, so adding the
 			// entry alone isn't always enough); the research is checked below either way
-			List<CarpenterRecipe> candidates = new ArrayList<>(helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.CARPENTER.get()));
+			List<CarpenterRecipe> candidates = new ArrayList<>(MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.CARPENTER.get()));
 			candidates.sort((a, b) -> Boolean.compare(!a.getResearch().isEmpty(), !b.getResearch().isEmpty()));
 			for (CarpenterRecipe candidate : candidates)
 			{
@@ -157,7 +157,7 @@ public final class ExternalToolsTests {
 			}
 			if (recipe == null)
 				throw new NoSuchFieldException("no carpenter recipe for a hammer of tier 2 or less could be laid out");
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			String research = ((minefantasy.mfr.recipe.GridRecipe.Craft) craftField.get(bench)).research();
 			if (!research.isEmpty())
 				minefantasy.mfr.knowledge.PlayerData.get(player).addResearch(research);

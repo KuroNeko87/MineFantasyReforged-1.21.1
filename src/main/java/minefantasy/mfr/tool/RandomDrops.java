@@ -41,7 +41,7 @@ import java.util.Map;
  * Random finds while mining with a handpick or digging with a trow (1.12.2 RandomOre/RandomDigs), from
  * {@code data/<ns>/minefantasyreforged/random_drops/*.json}:
  * <pre>
- * {"tool": "handpick", "block": "#forge:stone", "drop": {"item": "minefantasyreforged:flux"}, "chance": 2.0,
+ * {"tool": "handpick", "block": "#c:stones", "drop": {"id": "minefantasyreforged:flux"}, "chance": 2.0,
  *  "harvest_level": -1, "min_y": -64, "max_y": 64, "silk_disable": false, "research": ""}
  * </pre>
  * "chance" is in percent, raised by fortune (x 1 + fortune / 2). "harvest_level" is what the tool must reach.

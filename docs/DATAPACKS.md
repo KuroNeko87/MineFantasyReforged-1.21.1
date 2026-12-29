@@ -7,32 +7,33 @@ release jar, with the results checked on the server and on a connected client.
 Contents: [Basics](#basics) · [Shared formats](#shared-formats) · [Recipe types](#recipe-types) ·
 [Data maps](#data-maps) · [Materials](#materials) · [Which definition wins](#which-definition-wins) ·
 [Reload, sync and JEI](#reload-sync-and-jei) · [Example datapack](#the-example-datapack) ·
-[Messages and troubleshooting](#messages-and-troubleshooting)
+[Messages and troubleshooting](#messages-and-troubleshooting) ·
+[Moving a 1.20.1 datapack to 1.21.1](#moving-a-1201-datapack-to-1211)
 
 ## Basics
 
-A datapack is a folder or zip with a `pack.mcmeta` (`"pack_format": 15` for Minecraft 1.20.1) and a `data` folder.
+A datapack is a folder or zip with a `pack.mcmeta` (`"pack_format": 48` for Minecraft 1.21.1) and a `data` folder.
 Put it in `<world>/datapacks/`, or on a modpack in whatever folder your global-datapack mod uses, and run `/reload`
 or restart. MineFantasy needs no other mod for any of this.
 
 | What | Path |
 |---|---|
-| Recipes | `data/<namespace>/recipes/<any/path>.json` |
+| Recipes | `data/<namespace>/recipe/<any/path>.json` |
 | Data maps | `data/<namespace>/minefantasyreforged/<map>/<any/path>.json` |
 | Materials | `data/<namespace>/minefantasyreforged/materials/<any/path>.json` |
-| Item tags you use | `data/<namespace>/tags/items/<path>.json` (Minecraft's own format) |
+| Item tags you use | `data/<namespace>/tags/item/<path>.json` (Minecraft's own format) |
 
 Use your own namespace for new things. Use `minefantasyreforged` only to replace or disable a built-in file (same
 path as the built-in file).
 
-**Conditions.** Every recipe, data-map file and material entry accepts Forge's top-level `"conditions"` list. If
+**Conditions.** Every recipe, data-map file and material entry accepts NeoForge's top-level `"neoforge:conditions"` list. If
 they aren't met, the file is left out (logged at debug level only). Useful conditions:
 
 | Condition | Meaning |
 |---|---|
-| `{"type": "forge:mod_loaded", "modid": "farmersdelight"}` | the mod is installed; use it for every file that names another mod's items |
-| `{"type": "forge:not", "value": {...}}` | inverts another condition |
-| `{"type": "forge:false"}` | never; a file with the id of a built-in file and only this condition disables it |
+| `{"type": "neoforge:mod_loaded", "modid": "farmersdelight"}` | the mod is installed; use it for every file that names another mod's items |
+| `{"type": "neoforge:not", "value": {...}}` | inverts another condition |
+| `{"type": "neoforge:false"}` | never; a file with the id of a built-in file and only this condition disables it |
 | `{"type": "minefantasyreforged:config", "option": "<option>"}` | a MineFantasy common config switch is on: `hardcore_ingots`, `allow_stone_age`, `prevent_furnace_food`, `prevent_furnace_ceramic`, `remove_books_craft`, `remove_talismans_craft`, `remove_craft_bread`, `remove_craft_pumpkin_pie`, `remove_craft_cake`, `remove_craft_flint_and_steel`, `remove_craft_bucket`, `easy_research`, `fd_progression`; unknown options count as off and log a warning |
 
 Exception: `crafter_tools` and `damage_ratios` need no condition for absent mods; ids of mods that aren't installed
@@ -40,8 +41,9 @@ are skipped quietly.
 
 ## Shared formats
 
-**Ingredient.** Anything Minecraft accepts: `{"item": "minecraft:copper_ingot"}`, `{"tag": "forge:ingots/copper"}`,
-a list of those (any of them), Forge's `{"type": "forge:partial_nbt", "item": ..., "nbt": "..."}`, and MineFantasy's
+**Ingredient.** Anything Minecraft and NeoForge accept: `{"item": "minecraft:copper_ingot"}`, `{"tag": "c:ingots/copper"}`,
+a list of those (any of them), NeoForge's `{"type": "neoforge:components", "items": ..., "components": {...}}` (the item
+with those data components; see [Result](#shared-formats) for MineFantasy's), and MineFantasy's
 material ingredient:
 
 ```json
@@ -52,9 +54,11 @@ material ingredient:
 It matches the item made of any material of that type (`metal_material`, `wood_material`, `leather_material`), except
 the excluded ones. In JEI it shows one stack per material.
 
-**Result.** `{"item": "...", "count": 1, "nbt": "..."}` (`count` defaults to 1). A MineFantasy item of a given
-material: `{"item": "minefantasyreforged:bar", "nbt": "{mf_custom_materials:{main_material:\"steel\"}}"}`;
-tools and weapons also take `haft_material`.
+**Result.** Minecraft's item stack: `{"id": "...", "count": 1, "components": {...}}` (`count` defaults to 1). A
+MineFantasy item of a given material: `{"id": "minefantasyreforged:bar", "components": {"minefantasyreforged:materials":
+{"main_material": "steel"}}}`; tools and weapons also take `haft_material`. A `neoforge:components` ingredient matches
+the whole component, so `{"main_material": "steel"}` matches steel items without a haft (bars, hunks, plates, timber);
+for "any material" use MineFantasy's material ingredient.
 
 **Tools** (`"tool"`): `hands`, `other`, `brush`, `hammer`, `heavy_hammer`, `needle`, `knife`, `mallet`, `shears`,
 `saw`, `spanner`, `spoon`, `wash`. A **tool tier** is the tool's crafter tier (from its material; `-1` = any).
@@ -93,7 +97,7 @@ What each type supports. "—" means the feature doesn't exist for that station;
 | `transformation` | ✓ | ✓ | — | ✓ | — | ✓ | Transformations |
 | `timber`, `syringe` | — | — | — | — | (dynamic) | — | (crafting table) |
 
-Every type can be added, overridden (same id) and disabled (same id, `forge:false`) as shown in
+Every type can be added, overridden (same id) and disabled (same id, `neoforge:false`) as shown in
 [Which definition wins](#which-definition-wins).
 
 ### Grid recipes: `anvil`, `carpenter`, `kitchen_bench`
@@ -122,8 +126,8 @@ Shaped recipes placed anywhere in the bench grid (anvil 6×4, carpenter and kitc
 Heatable inputs (bars, ingots, hunks, anything in `heatables`) must be hot and workable on the anvil.
 
 ```json
-{"type": "minefantasyreforged:anvil", "pattern": ["NNN"], "key": {"N": {"tag": "forge:nuggets/iron"}},
- "result": {"item": "minecraft:chain"}, "tool": "hammer", "anvil_tier": 1, "time": 6,
+{"type": "minefantasyreforged:anvil", "pattern": ["NNN"], "key": {"N": {"tag": "c:nuggets/iron"}},
+ "result": {"id": "minecraft:chain"}, "tool": "hammer", "anvil_tier": 1, "time": 6,
  "research": "smelt_iron", "skill": "artisanry", "skill_xp": 1, "vanilla_xp": 0.1}
 ```
 
@@ -229,14 +233,14 @@ Right-click a block with a crafting tool to turn it into another.
 ### `timber`, `syringe`
 
 Dynamic crafting-table recipes (planks → timber of the plank's wood; syringe + potion). They have nothing to
-configure; a datapack can only disable them (same id, `forge:false`).
+configure; a datapack can only disable them (same id, `neoforge:false`).
 
 ## Data maps
 
 All in `data/<namespace>/minefantasyreforged/<map>/`. Each file is one entry for the ingredient maps
 (`forge_fuels`, `blast_fuels`, `carbon`, `heatables`, `random_drops`) or a list of entries (`armour_weights`,
 `food_stats`). None of them has an "add to" or "remove from" field: you add files, replace files (same id) or disable
-files (same id, `forge:false`).
+files (same id, `neoforge:false`).
 
 ### `armour_weights`
 
@@ -290,7 +294,7 @@ shown in JEI's heating category.
 ### `random_drops`
 
 ```json
-{"tool": "trow", "block": "#minecraft:sand", "drop": {"item": "minecraft:gold_nugget"}, "chance": 1.0,
+{"tool": "trow", "block": "#minecraft:sand", "drop": {"id": "minecraft:gold_nugget"}, "chance": 1.0,
  "harvest_level": -1, "min_y": 40, "max_y": 100, "silk_disable": false, "research": "ores"}
 ```
 
@@ -301,7 +305,7 @@ none). **Random drops add up**: every matching entry rolls. Server-side only.
 ### `crafter_tools`
 
 ```json
-{"items": ["farmersdelight:iron_knife", "#forge:tools/knives"], "tool": "knife", "tier": 1, "efficiency": 1.5}
+{"items": ["farmersdelight:iron_knife", "#c:tools/knife"], "tool": "knife", "tier": 1, "efficiency": 1.5}
 ```
 
 Other mods' items as crafting tools. `items`: ids or `#tags`; `tool`: any tool except `hands`/`other`; `tier` ≥ 0;
@@ -324,7 +328,7 @@ weapon. Synced.
 `metal_material`, `wood_material`, `leather_material`, each a list.
 
 ```json
-{"metal_material": [{"name": "orichalcum", "materialIngredient": {"tag": "forge:ingots/orichalcum"},
+{"metal_material": [{"name": "orichalcum", "materialIngredient": {"tag": "c:ingots/orichalcum"},
   "properties": {"tier": 2, "durability": 2.5, "flexibility": 1.1, "sharpness": 2.0, "hardness": 2.6, "resistance": 40,
    "density": 2.8, "melting_point": 1300, "rarity": "UNCOMMON", "enchantability": 18, "craft_tier": 2,
    "craft_time_modifier": 6.0, "unbreakable": false},
@@ -362,8 +366,8 @@ client that joins.
 1. **Same resource id: the higher datapack replaces the file** (Minecraft's own rule). This is the normal way to change
    or disable a built-in definition. Nothing is reported.
 2. **Different resource ids, same entry: the higher datapack wins.** "Higher" is the order of `/datapack list`: packs
-   enabled later win. All mods' built-in data sits in one pack (`mod_resources`; `main` in a development environment),
-   below world datapacks, so a world datapack always beats a mod.
+   enabled later win. Each mod's built-in data is its own pack (`mod/<modid>`), below world datapacks, so a world
+   datapack always beats a mod; between mods, their order in `/datapack list` decides.
 3. **Same datapack: the later full resource id wins**, compared as `namespace:path` text (`mymod:weights` beats
    `minefantasyreforged:vanilla`).
 4. **`crafter_tools` and `damage_ratios` prefer an exact item or entity id over a tag** before 2 and 3. The other maps
@@ -377,8 +381,8 @@ client that joins.
 Whenever different files compete for the same entry, the server log says so once per (re)load:
 
 ```
-armour_weights: minecraft:turtle_helmet is defined by [minefantasyreforged:vanilla [mod_resources], mymod:armour [file/my_pack]];
-mymod:armour [file/my_pack] wins: higher-priority datapack file/my_pack over mod_resources
+armour_weights: minecraft:turtle_helmet is defined by [minefantasyreforged:vanilla [mod/minefantasyreforged], mymod:armour [file/my_pack]];
+mymod:armour [file/my_pack] wins: higher-priority datapack file/my_pack over mod/minefantasyreforged
 ```
 
 **Change one built-in value** (rule 2): add a file with your own id listing only that entry.
@@ -398,12 +402,12 @@ mymod:armour [file/my_pack] wins: higher-priority datapack file/my_pack over mod
 **Disable a built-in recipe or data file** (rule 1 with a condition):
 
 ```json
-// data/minefantasyreforged/recipes/salvage/acacia_fence.json
-{"conditions": [{"type": "forge:false"}]}
+// data/minefantasyreforged/recipe/salvage/acacia_fence.json
+{"neoforge:conditions": [{"type": "neoforge:false"}]}
 ```
 
 **A mod's defaults that modpacks can still override**: ship them in your mod's namespace; world datapacks win over
-mods, and between mods the later id wins.
+mods.
 
 ## Reload, sync and JEI
 
@@ -424,11 +428,11 @@ of it. Drop the zip into `<world>/datapacks/` and `/reload`. Optional-mod parts 
 
 | Part | Files (`data/...`) |
 |---|---|
-| A new recipe for every configurable type | `mfr_example/recipes/<type>/...`: anvil (nuggets → chain; a material arrowhead recipe), carpenter (barrel from plank and slab tags), kitchen bench, alloy (orichalcum bars from copper and gold ingot tags), bloomery, big furnace, blast furnace, quern, roast, salvage, tanner, transformation |
-| Optional-mod recipe | `mfr_example/recipes/carpenter/farmersdelight_cutting_board.json` (with `forge:mod_loaded`) |
-| Overrides of built-in recipes | `minefantasyreforged/recipes/carpenter/research_bench.json` (time 5), `minefantasyreforged/recipes/special/ornate_knife.json` (catalyst from the pack's own tag `mfr_example:ornate_catalysts`, which adds amethyst shards) |
-| Disabled built-in recipe | `minefantasyreforged/recipes/salvage/acacia_fence.json` |
-| Every data map | `mfr_example/minefantasyreforged/<map>/...`: turtle helmet weight (beats the built-in entry), food stats (one file only with Farmer's Delight), forge fuels (one by tag), blast fuel for charcoal (beats the built-in `#coals` entry), carbon, heatable chain, a trow drop, Farmer's Delight knives as crafting tools (exact ids with a `#forge:tools/knives` fallback), vanilla shears as a crafting tool, trident and knife damage types |
+| A new recipe for every configurable type | `mfr_example/recipe/<type>/...`: anvil (nuggets → chain; a material arrowhead recipe), carpenter (barrel from plank and slab tags), kitchen bench, alloy (orichalcum bars from copper and gold ingot tags), bloomery, big furnace, blast furnace, quern, roast, salvage, tanner, transformation |
+| Optional-mod recipe | `mfr_example/recipe/carpenter/farmersdelight_cutting_board.json` (with `neoforge:mod_loaded`) |
+| Overrides of built-in recipes | `minefantasyreforged/recipe/carpenter/research_bench.json` (time 5), `minefantasyreforged/recipe/special/ornate_knife.json` (catalyst from the pack's own tag `mfr_example:ornate_catalysts`, which adds amethyst shards) |
+| Disabled built-in recipe | `minefantasyreforged/recipe/salvage/acacia_fence.json` |
+| Every data map | `mfr_example/minefantasyreforged/<map>/...`: turtle helmet weight (beats the built-in entry), food stats (one file only with Farmer's Delight), forge fuels (one by tag), blast fuel for charcoal (beats the built-in `#coals` entry), carbon, heatable chain, a trow drop, Farmer's Delight knives as crafting tools (exact ids with a `#c:tools/knife` fallback), vanilla shears as a crafting tool, trident and knife damage types |
 | Custom material | `mfr_example/minefantasyreforged/materials/orichalcum.json` |
 | Built-in data replaced / disabled | `minefantasyreforged/minefantasyreforged/forge_fuels/charcoal.json`, `minefantasyreforged/minefantasyreforged/random_drops/handpick_diamond_shards_stone.json` |
 
@@ -451,11 +455,97 @@ Problems with a datapack file are reported in the server log (`logs/latest.log`)
 | `<map>: <entry> is defined by [...]; <file> wins: <reason>` | a precedence conflict, resolved as described; not an error |
 | `Unknown config option in recipe condition: x` | the `minefantasyreforged:config` option doesn't exist; counts as off |
 
-- **A recipe doesn't appear**: look for its parsing error; check `conditions`; check that another recipe with a
+- **A recipe doesn't appear**: look for its parsing error; check `neoforge:conditions`; check that another recipe with a
   different id doesn't already take the same input (the first match wins at the station).
 - **A requirement seems ignored**: a misspelt `research` counts as unlocked; an unknown `skill` gives no XP.
 - **An override has no effect**: the file must have exactly the built-in path, or a later id / higher pack (see the
   conflict line in the log); `/datapack list` shows the order.
-- **Another mod's item is missing**: add `forge:mod_loaded` so the file loads only with that mod.
+- **Another mod's item is missing**: add `neoforge:mod_loaded` so the file loads only with that mod.
 - **A material shows a raw key as its name**: add `material.<name>.name` in a resource pack.
 - **Clients see old values**: they update on joining and on `/reload`; a client with JEI open may need to reopen it.
+
+## Moving a 1.20.1 datapack to 1.21.1
+
+Minecraft 1.21.1 and NeoForge changed the datapack formats, and MineFantasy uses the new ones only: a pack written
+for MineFantasy on Forge 1.20.1 has to be converted. The source repository has a converter,
+`tools/datapack/convert_to_1_21_1.py` (Python 3, nothing to install):
+
+```
+python convert_to_1_21_1.py my_pack            # or my_pack.zip
+```
+
+It writes the converted pack to `my_pack-1.21.1` and never changes the original. `conversion-report.txt` in the new
+folder lists everything it did: **WARN** lines were converted but should be checked (for example a `forge` tag that
+became a `c` tag by the general rule), **UNSUPPORTED** lines were left as they were and need fixing by hand (for
+example NBT with no 1.21 component to match on). Delete the report before sharing the pack. `--strict` makes it exit
+with an error when anything is unsupported.
+
+What changes:
+
+| 1.20.1 | 1.21.1 |
+|---|---|
+| `pack_format` 15 | 48 |
+| folders `recipes`, `loot_tables`, `advancements`, `tags/items`, `tags/blocks` | `recipe`, `loot_table`, `advancement`, `tags/item`, `tags/block` |
+| `data/<ns>/forge/biome_modifier`, `data/forge/loot_modifiers` | `data/<ns>/neoforge/biome_modifier`, `data/neoforge/loot_modifiers` |
+| `forge` tags (`#forge:ingots/tin`, `#forge:leather`, `#forge:tools/knives`) | `c` tags (`#c:ingots/tin`, `#c:leathers`, `#c:tools/knife`) |
+| `"conditions"`, `forge:mod_loaded`, `forge:not`, `forge:false` | `"neoforge:conditions"`, `neoforge:mod_loaded`, `neoforge:not`, `neoforge:false` |
+| item stack `{"item", "count", "nbt"}` | `{"id", "count", "components"}` |
+| `mf_custom_materials:{main_material, haft_material}` | component `minefantasyreforged:materials` with the same two fields |
+| bombs' `casing_type`, `filling_type`, `fuse_type`, `powder_type`, `stickyBomb` | component `minefantasyreforged:explosive` (`casing`, `filling`, `fuse`, `powder`, `sticky`) |
+| `MFCraftQuality`, `MF_Inferior`, `mfr_crafted_by_name` | components `minefantasyreforged:quality`, `inferior`, `crafted_by` |
+| ingredient `forge:partial_nbt` | `neoforge:components` |
+| loot `set_nbt` / `copy_nbt` | `set_components` / `copy_components` (`set_custom_data` / `copy_custom_data` for other NBT) |
+| worldgen `{"type": "minecraft:uniform", "value": {...}}` | `{"type": "minecraft:uniform", "min_inclusive": ..., "max_inclusive": ...}` |
+| `minecraft:grass` | `minecraft:short_grass` |
+
+MineFantasy's own fields (tools, tiers, research, skills, the data-map fields) are the same.
+
+Before, a 1.20.1 alloy recipe in `data/mypack/recipes/alloy/orichalcum_bar.json`:
+
+```json
+{"type": "minefantasyreforged:alloy",
+ "ratio": [{"ingredient": {"tag": "forge:ingots/copper"}, "count": 2}, {"ingredient": {"tag": "forge:ingots/gold"}, "count": 1}],
+ "repeat": 3, "crucible_tier": 1,
+ "result": {"item": "minefantasyreforged:bar", "nbt": "{mf_custom_materials:{main_material:\"orichalcum\"}}", "count": 3},
+ "research": "smelt_bronze", "skill": "artisanry", "skill_xp": 2, "vanilla_xp": 0.5}
+```
+
+After, in `data/mypack/recipe/alloy/orichalcum_bar.json`:
+
+```json
+{"type": "minefantasyreforged:alloy",
+ "ratio": [{"ingredient": {"tag": "c:ingots/copper"}, "count": 2}, {"ingredient": {"tag": "c:ingots/gold"}, "count": 1}],
+ "repeat": 3, "crucible_tier": 1,
+ "result": {"id": "minefantasyreforged:bar", "components": {"minefantasyreforged:materials": {"main_material": "orichalcum"}}, "count": 3},
+ "research": "smelt_bronze", "skill": "artisanry", "skill_xp": 2, "vanilla_xp": 0.5}
+```
+
+A recipe that needs a material input, before:
+
+```json
+{"type": "forge:partial_nbt", "item": "minefantasyreforged:bar", "nbt": "{mf_custom_materials:{main_material:\"mithril\"}}"}
+```
+
+after:
+
+```json
+{"type": "neoforge:components", "items": "minefantasyreforged:bar", "components": {"minefantasyreforged:materials": {"main_material": "mithril"}}}
+```
+
+An optional-mod data file, before and after:
+
+```json
+{"conditions": [{"type": "forge:mod_loaded", "modid": "farmersdelight"}], "entries": [...]}
+{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "farmersdelight"}], "entries": [...]}
+```
+
+A chest loot entry, before and after:
+
+```json
+{"function": "minecraft:set_nbt", "tag": "{mf_custom_materials:{main_material:\"iron\"}}"}
+{"function": "minecraft:set_components", "components": {"minefantasyreforged:materials": {"main_material": "iron"}}}
+```
+
+**Worlds.** Datapacks convert; saved worlds don't. Start a new world when moving from MineFantasy 1.20.1 to 1.21.1:
+an old world may load, but MineFantasy's item data (materials, heat, quality and so on) is not converted and can be
+lost.

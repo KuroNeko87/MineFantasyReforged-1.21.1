@@ -22,12 +22,20 @@ public final class MFRNetwork {
 	/** The payload protocol version: both sides must match (1.20.1's channel version 4) */
 	private static final String VERSION = "4";
 
+	/** The payload types in registration order (diagnostics and the GameTests) */
+	public static final java.util.List<CustomPacketPayload.Type<?>> TYPES = new java.util.ArrayList<>();
+
 	private MFRNetwork() {}
 
 	/** Mod bus: RegisterPayloadHandlersEvent. Handlers run on the main thread (1.20.1 consumerMainThread). */
 	public static void register(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event)
 	{
 		net.neoforged.neoforge.network.registration.PayloadRegistrar registrar = event.registrar(VERSION);
+		TYPES.clear();
+		TYPES.addAll(java.util.List.of(SyncPlayerDataPacket.TYPE, LevelUpPacket.TYPE, ResearchPurchasePacket.TYPE, StaminaSyncPacket.TYPE,
+				BalancePacket.TYPE, DodgePacket.TYPE, RemoveOffhandPacket.TYPE, minefantasy.mfr.heating.SmithingData.SyncPacket.TYPE,
+				minefantasy.mfr.armour.ArmourWeights.SyncPacket.TYPE, minefantasy.mfr.tool.ExternalTools.SyncPacket.TYPE,
+				minefantasy.mfr.material.CustomMaterialRegistry.SyncPacket.TYPE));
 		registrar.playToClient(SyncPlayerDataPacket.TYPE, codec(SyncPlayerDataPacket::encode, SyncPlayerDataPacket::decode), SyncPlayerDataPacket::handle);
 		registrar.playToClient(LevelUpPacket.TYPE, codec(LevelUpPacket::encode, LevelUpPacket::decode), LevelUpPacket::handle);
 		registrar.playToServer(ResearchPurchasePacket.TYPE, codec(ResearchPurchasePacket::encode, ResearchPurchasePacket::decode), ResearchPurchasePacket::handle);

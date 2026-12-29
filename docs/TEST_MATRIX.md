@@ -13,6 +13,10 @@ exists in a MineFantasy-specific form; "n/a" carries a reason.
 
 Status: ✅ passed (latest run in the log) · ⏳ planned (milestone) · ❌ failed · n/a.
 
+1.21.1 port (N3): the check definitions below describe the NeoForge 1.21.1 build; the statuses are the results of the
+baseline `1.20.1-1.0.0` until the first 1.21.1 checkpoint run is in the log. Since N3 the offline tools read the
+1.21.1 data layout (`recipe`, `loot_table`, `advancement`, `tags/item`, `neoforge:conditions`).
+
 ### Offline (every delivery)
 | ID | Check | Reference | Status |
 |---|---|---|---|
@@ -27,7 +31,7 @@ Status: ✅ passed (latest run in the log) · ⏳ planned (milestone) · ❌ fai
 ### Build and release (device, verification script)
 | ID | Check | Reference | Status |
 |---|---|---|---|
-| V0-jdk | the script's JDK is a JDK 17; no `org.gradle.java.home` in committed files | Athenaeum V0-jdk | ✅ (R1 script); repeated in R4 |
+| V0-jdk | the script's JDK is a JDK 21 (1.20.1: 17); no `org.gradle.java.home` in committed files | Athenaeum V0-jdk | ✅ (R1 script); repeated in R4 |
 | V1 | `gradlew clean build` from a **clean checkout** (fresh clone outside the working folder) | Athenaeum V1 | ✅ (verification script, every checkpoint) |
 | R-jar | `verifyReleaseJar`: own classes only, no test code, no nested jars (from RP: exactly the bundled Ponder and Flywheel, with valid jar-in-jar metadata and their licence files), resource namespaces, expanded `mods.toml` and `pack.mcmeta`, LICENSE and NOTICE, no mandatory dependency but Forge/Minecraft (from RP: plus the bundled ones), SRG names | Athenaeum/Pyrotech `verifyReleaseJar` | ✅ (2026-12-27, after the R2-03 fix) |
 | R-release | `releaseArtifacts`: jar, sources jar, example datapack zip (R6), SHA256SUMS and SHA512SUMS | Athenaeum R-release | ✅ |
@@ -40,7 +44,7 @@ Status: ✅ passed (latest run in the log) · ⏳ planned (milestone) · ❌ fai
 | ID | Check | Reference | Status |
 |---|---|---|---|
 | V2 | GameTests (`src/gametest`, never in the jar) | Pyrotech 279 GameTests | ✅ 84 of 84 (run 20261228-121008; after RC-02 in a clean clone of 6140aa0, 2026-12-28) |
-| V3 | the **release jar** on two Forge dedicated servers (installed from maven.minecraftforge.net into `verification\cache`, `-ForgeVersion` selectable for the Forge range), with the verification harness mod; start without mod-loading errors | Athenaeum V3 | ✅ run 20261228-121008 |
+| V3 | the **release jar** on two NeoForge dedicated servers (installed from maven.neoforged.net into `verification\cache`, `-NeoForgeVersion` selectable; 1.20.1: Forge from maven.minecraftforge.net), with the verification harness mod; start without mod-loading errors | Athenaeum V3 | ✅ run 20261228-121008 |
 | V4 | development client reaches the title screen (harness check `client-start`); joining worlds is covered by V10 | Athenaeum V4 | ✅ run 20261228-121008 |
 | V5 | each optional mod alone and all together, server and client (JEI, Farmer's Delight, LSO, Better Combat + libraries; Epic Fight installed: no crash) | Athenaeum CS-optional | ✅ run 20261228-130715 (five servers: each mod alone and all together) |
 | V10 | scripted client (`src/harness`, mod `mfr_testharness`, never released) against both release-jar servers, then a new singleplayer world: login/respawn/dimension syncs; thread probes for the 5 client-bound packets; `/reload` through `/datapack disable/enable` (forge fuel, armour weight); packet floods (off-hand removal with vanilla hand swaps, research, dodges) and a disconnect during one, checked by item counts, stamina, research and server-log exceptions; two server material sets (steel 7.25 / 3.5, bronze disabled on B) and the client's own set afterwards; since R5 (R4-10) client and server slots compared with item data, without a resend, after the flood, after single removals with a partly filled and a full inventory, and after reconnecting; every check required, every server exception unexpected; R5-01 with a real datapack: an override of a built-in armour weight from a different file id, a same-id replacement of the coal forge fuel, both gone after `/datapack disable` and back after enable, checked on client and server, plus the conflict diagnostic in server A's log; R6: the release's example datapack zip on server B, checked on server and client after joining and after `/reload` (a recipe per type, same-id recipe override and removal, the data maps, the material; client and server example recipes compared). Details: `audits/R4_NETWORK_AUDIT.md` §5 | Athenaeum V10 | ✅ run 20261228-121008 (48 checks) |
@@ -48,7 +52,7 @@ Status: ✅ passed (latest run in the log) · ⏳ planned (milestone) · ❌ fai
 | J-jei | JEI categories registered with expected recipe counts; locked-research display | Pyrotech J-jei | ✅ run 20261228-130715 (15 categories, 998 recipes) |
 | CS-install | production jar on a clean server from the official Forge installer (V3), and in a clean client instance (short manual check after the release-candidate run, `audits/R7_AUDIT.md` §4) | Athenaeum CS-install / production client check | ✅ R7 (V3 in run 20261228-121008; client check 2026-12-28) |
 | R-bloomery | server A, ordinary overworld: a bloomery under open sky lights and smelts, one with a block above refuses, one covered while burning goes out (`HarnessBloomery`) | RC item (D-R4-21) | ✅ run 20261228-121008 (RC-01 fixed) |
-| R-forge-* | the release jar on Forge 47.1.32 and 47.4.32 dedicated servers (starts, no errors, Ponder and Flywheel in range) and refused on 47.1.30 (`-ExtraForgeVersions`) | D-R4-04, D-R4-11 | ✅ run 20261228-095104 |
+| R-neoforge-* (1.20.1: R-forge-*) | the release jar on further NeoForge 21.1 dedicated servers (starts, no errors, Ponder and Flywheel in range); a version below `neo_version_range` refused (`-ExtraNeoForgeVersions`). 1.20.1: Forge 47.1.32 and 47.4.32, refused on 47.1.30 | D-R4-04, D-R4-11 | ✅ run 20261228-095104 |
 | P-perf | tick-time baseline on a test world (optional, informational) | Athenaeum P-perf | optional, not planned for 1.0.0 |
 
 ### GameTests by MineFantasy system (R4)
@@ -197,3 +201,4 @@ salvage, special, syringe, tanner, timber, transformation — and the data maps,
 | 2026-12-28 | R7 candidate | maintainer, clean Forge 47.3.0 client instance with only the rc.1 jar | CS-install client half: new world, research book, stone forge lit, its Ponder scene, rejoin | **pass** | R7_AUDIT §5 |
 | 2026-12-28 | R8/R9 consolidated | maintainer's machine, verification 20261228-130715 (HEAD c91741afdd, version 1.20.1-1.0.0) | every check passes (F-version, V5-* five servers, J-jei, V10 55 checks, P-*) except V2: 1 GameTest (RC-02, config file watcher race in the test) | **fail, classified** (RC-02) | R8_AUDIT §6 |
 | 2026-12-28 | RC-02 targeted | clean clone of 6140aa0 | GameTests 84 of 84 (watch removed, no config reload); `releaseArtifacts` SHA256SUMS identical to run 20261228-130715 | **pass** | R8_AUDIT §6 |
+| 2026-12-28 | N3 sandbox | Linux workspace, NeoForge 21.1.269, JDK 21, 1.21.1 tree after N1 (f440373) plus the N2/N3 changes | `gradlew clean build releaseArtifacts` (checkPonderApiFloor, licenseHeaderCheck, verifyReleaseJar OK); `runGameTestServer` 84 of 84; check_assets, audit_integration, preflight, audit_classes OK; inventory unchanged except the renamed source folders. Not a device run: V3/V4/V10/V5 and the verification script itself are open | **pass (sandbox)** | DECISION_LOG D-N2-01, D-N3-01 |

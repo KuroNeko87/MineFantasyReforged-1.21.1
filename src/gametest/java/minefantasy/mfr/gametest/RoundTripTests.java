@@ -25,7 +25,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,38 +53,46 @@ public class RoundTripTests {
 	{
 		List<String> problems = new ArrayList<>();
 		int checked = 0;
-		for (Recipe<?> recipe : helper.getLevel().getRecipeManager().getRecipes())
+		for (RecipeHolder<?> holder : helper.getLevel().getRecipeManager().getRecipes())
 		{
+			Recipe<?> recipe = holder.value();
 			RecipeSerializer serializer = recipe.getSerializer();
 			ResourceLocation key = BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer);
 			if (key == null || !key.getNamespace().equals(MineFantasyReforged.MOD_ID))
 				continue;
 			checked++;
+			StreamCodec<RegistryFriendlyByteBuf, Recipe<?>> codec = serializer.streamCodec();
 			try
 			{
-				FriendlyByteBuf first = new FriendlyByteBuf(Unpooled.buffer());
-				serializer.toNetwork(first, recipe);
+				RegistryFriendlyByteBuf first = buffer(helper);
+				codec.encode(first, recipe);
 				byte[] written = Arrays.copyOf(first.array(), first.writerIndex());
-				Recipe<?> copy = serializer.fromNetwork(recipe.getId(), first);
+				Recipe<?> copy = codec.decode(first);
 				if (first.readableBytes() != 0)
 				{
-					problems.add(recipe.getId() + ": " + first.readableBytes() + " bytes left unread");
+					problems.add(holder.id() + ": " + first.readableBytes() + " bytes left unread");
 					continue;
 				}
-				FriendlyByteBuf second = new FriendlyByteBuf(Unpooled.buffer());
-				serializer.toNetwork(second, copy);
+				RegistryFriendlyByteBuf second = buffer(helper);
+				codec.encode(second, copy);
 				byte[] rewritten = Arrays.copyOf(second.array(), second.writerIndex());
 				if (!Arrays.equals(written, rewritten))
-					problems.add(recipe.getId() + ": copy serializes differently (" + written.length + " vs " + rewritten.length + " bytes)");
+					problems.add(holder.id() + ": copy serializes differently (" + written.length + " vs " + rewritten.length + " bytes)");
 			}
 			catch (RuntimeException e)
 			{
-				problems.add(recipe.getId() + ": " + e);
+				problems.add(holder.id() + ": " + e);
 			}
 		}
 		if (checked == 0)
 			problems.add("no MineFantasy recipes found");
 		Gt.check(helper, "recipe network round trip", problems, checked + " recipes");
+	}
+
+	static RegistryFriendlyByteBuf buffer(GameTestHelper helper)
+	{
+		return new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(),
+				net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
 	}
 
 	/** Every MineFantasy block entity (with an item in its first slot when it has an item handler) saves, loads and saves the same */
@@ -105,11 +116,10 @@ public class RoundTripTests {
 				if (original == null)
 					continue;
 				checked++;
-				original.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
-					if (handler.getSlots() > 0)
-						handler.insertItem(0, new ItemStack(Items.IRON_INGOT), false);
-				});
-				CompoundTag saved = original.saveWithFullMetadata();
+				var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+				if (handler != null && handler.getSlots() > 0)
+					handler.insertItem(0, new ItemStack(Items.IRON_INGOT), false);
+				CompoundTag saved = original.saveWithFullMetadata(helper.getLevel().registryAccess());
 				BlockEntity loaded = original.getType().create(pos, state);
 				if (loaded == null)
 				{
@@ -117,8 +127,8 @@ public class RoundTripTests {
 					continue;
 				}
 				loaded.setLevel(level);
-				loaded.load(saved);
-				CompoundTag resaved = loaded.saveWithFullMetadata();
+				loaded.loadWithComponents(saved, helper.getLevel().registryAccess());
+				CompoundTag resaved = loaded.saveWithFullMetadata(helper.getLevel().registryAccess());
 				if (!saved.equals(resaved))
 					problems.add(id + ": saved " + saved + " but reloaded " + resaved);
 			}

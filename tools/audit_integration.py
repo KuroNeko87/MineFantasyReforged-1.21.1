@@ -50,24 +50,23 @@ check("foreign classes only inside compat/<mod>", problems)
 check("compat/jei is reached only through JEI", [rel for rel, src in java_files()
                                                 if "compat.jei" in src and not rel.startswith("minefantasy/mfr/compat/jei/")])
 
-# 3. Every dependency except forge and minecraft is optional; Ponder and Flywheel are mandatory exactly when they are
-#    bundled (the ${ponder_mandatory} switch of build.gradle), never hard-coded
-toml = open(os.path.join(RES, "META-INF", "mods.toml"), encoding="utf-8").read()
-deps = re.findall(r'modId="([^"]+)"\s*\n\s*mandatory=([^\s]+)', toml)
-problems = [f"{mod} mandatory={mand}" for mod, mand in deps
-            if mod not in ("forge", "minecraft", "ponder", "flywheel") and mand != "false"]
-problems += [f"{mod} mandatory={mand} (expected ${{ponder_mandatory}})" for mod, mand in deps
-             if mod in ("ponder", "flywheel") and mand != "${ponder_mandatory}"]
+# 3. Every dependency except NeoForge and Minecraft is optional; Ponder and Flywheel are required exactly when they
+#    are bundled (the ${ponder_type} switch of build.gradle), never hard-coded
+toml = open(os.path.join(RES, "META-INF", "neoforge.mods.toml"), encoding="utf-8").read()
+deps = re.findall(r'modId="([^"]+)"\s*\n\s*type="([^"]+)"', toml)
+problems = [f"{mod} type={typ}" for mod, typ in deps
+            if mod not in ("neoforge", "minecraft", "ponder", "flywheel") and typ != "optional"]
+problems += [f"{mod} type={typ} (expected ${{ponder_type}})" for mod, typ in deps
+             if mod in ("ponder", "flywheel") and typ != "${ponder_type}"]
 problems += [f"no {mod} dependency" for mod in ("ponder", "flywheel") if mod not in dict(deps)]
-check("mods.toml dependencies (optional, Ponder/Flywheel follow the bundle switch)", problems)
+check("neoforge.mods.toml dependencies (optional, Ponder/Flywheel follow the bundle switch)", problems)
 
 # 4. Nothing is bundled into the jar except Ponder and Flywheel through Jar-in-Jar (D-R2-07): no shading, no other mod
 gradle = open(os.path.join(ROOT, "build.gradle"), encoding="utf-8").read()
-bundle_lines = [line.strip() for line in gradle.splitlines() if re.search(r"^\s*(jarJar|shadow|implementation|api)\b", line)
-                and "net.minecraftforge:forge" not in line]
-allowed = ("jarJar.enable()", "jarJar(group: 'net.createmod.ponder'", "jarJar(group: 'dev.engine-room.flywheel'")
+bundle_lines = [line.strip() for line in gradle.splitlines() if re.search(r"^\s*(jarJar|shadow|implementation|api)\b", line)]
+allowed = ("jarJar(ponderModule)", "jarJar(flywheelModule)")
 # Ponder on the development classpath (compile + dev client); classpath only, never jar contents (verifyReleaseJar)
-dev_classpath = ('implementation(fg.deobf("net.createmod.ponder:',)
+dev_classpath = ('implementation("${ponderModule}:${ponder_version}")',)
 check("no bundled mods besides Ponder and Flywheel (Jar-in-Jar only)",
       [line for line in bundle_lines if not line.startswith(allowed + dev_classpath)]
       + [f"missing: {a}" for a in allowed if not any(line.startswith(a) for line in bundle_lines)]
@@ -89,23 +88,23 @@ check(f"LSO insulation for all {len(armour)} armour pieces",
 
 # 7. Integration recipes carry their mod condition, so they vanish without the mod
 problems = []
-for path in glob.glob(os.path.join(DATA, "recipes", "compat", "*", "*.json")):
+for path in glob.glob(os.path.join(DATA, "recipe", "compat", "*", "*.json")):
     mod = os.path.basename(os.path.dirname(path))
-    conds = json.dumps(json.load(open(path, encoding="utf-8")).get("conditions", []))
-    if '"forge:mod_loaded"' not in conds or f'"{mod}"' not in conds:
+    conds = json.dumps(json.load(open(path, encoding="utf-8")).get("neoforge:conditions", []))
+    if '"neoforge:mod_loaded"' not in conds or f'"{mod}"' not in conds:
         problems.append(os.path.relpath(path, DATA))
 check("compat recipes conditioned on their mod", problems)
 
-# 8. No MineFantasy recipe outputs another mod's item outside recipes/compat
+# 8. No MineFantasy recipe outputs another mod's item outside recipe/compat
 problems = []
-for path in glob.glob(os.path.join(DATA, "recipes", "**", "*.json"), recursive=True):
+for path in glob.glob(os.path.join(DATA, "recipe", "**", "*.json"), recursive=True):
     if os.sep + "compat" + os.sep in path:
         continue
     text = open(path, encoding="utf-8").read()
     for ns in ("farmersdelight", "legendarysurvivaloverhaul", "bettercombat", "epicfight", "create"):
         if f'"{ns}:' in text:
             problems.append(f"{os.path.relpath(path, DATA)} names {ns}")
-check("other mods' items only in recipes/compat", problems)
+check("other mods' items only in recipe/compat", problems)
 
 # 9. Tags never require another mod's items (a missing required entry breaks the whole tag)
 problems = []

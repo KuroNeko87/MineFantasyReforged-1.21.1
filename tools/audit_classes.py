@@ -33,7 +33,7 @@ FOREIGN = {
 }
 CLIENT_PREFIXES = ("net/minecraft/client/", "com/mojang/blaze3d/")
 CLIENT_CODE = (OWN + "client/", OWN + "compat/jei/", OWN + "compat/ponder/")
-ONLY_IN = "Lnet/minecraftforge/api/distmarker/OnlyIn;"
+ONLY_IN = "Lnet/neoforged/api/distmarker/OnlyIn;"
 
 # operand sizes of the JVM opcodes (-1 = variable: tableswitch, lookupswitch, wide)
 OPLEN = [0] * 256

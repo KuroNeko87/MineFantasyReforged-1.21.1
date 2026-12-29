@@ -31,7 +31,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
-import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
@@ -56,10 +55,9 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
-import net.neoforged.neoforge.network.NetworkDirection;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -107,9 +105,9 @@ public final class ClientHarness {
 	private ClientHarness() {}
 
 	@SubscribeEvent
-	public static void tick(TickEvent.ClientTickEvent event)
+	public static void tick(ClientTickEvent.Pre event)
 	{
-		if (event.phase != TickEvent.Phase.START || finished)
+		if (finished)
 			return;
 		if (!built)
 		{
@@ -287,7 +285,7 @@ public final class ClientHarness {
 			String name = "mfr_harness_sp_" + System.currentTimeMillis();
 			mc().createWorldOpenFlows().createFreshLevel(name,
 					new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-					new WorldOptions(WorldOptions.randomSeed(), false, false), WorldPresets::createNormalWorldDimensions);
+					new WorldOptions(WorldOptions.randomSeed(), false, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
 			return true;
 		});
 		add("sp-joined", 20 * 60 * 3, () -> mc().player != null && mc().level != null);
@@ -338,7 +336,7 @@ public final class ClientHarness {
 		});
 		add("sp-leave", 20 * 30, () -> {
 			mc().level.disconnect();
-			mc().clearLevel(new GenericDirtMessageScreen(Component.literal("Leaving")));
+			mc().disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.literal("Leaving")));
 			mc().setScreen(new TitleScreen());
 			return true;
 		});
@@ -347,7 +345,7 @@ public final class ClientHarness {
 	private static void connect(String id, String address)
 	{
 		add(id + "-connect", 20, () -> {
-			ConnectScreen.startConnecting(new TitleScreen(), mc(), ServerAddress.parseString(address), new ServerData("mfr-harness-" + id, address, false), false);
+			ConnectScreen.startConnecting(new TitleScreen(), mc(), ServerAddress.parseString(address), new ServerData("mfr-harness-" + id, address, ServerData.Type.OTHER), false, null);
 			return true;
 		});
 		add(id + "-joined", 20 * 90, () -> {
@@ -474,7 +472,7 @@ public final class ClientHarness {
 	@SuppressWarnings("unchecked")
 	private static void deliverOffThread(Object message)
 	{
-		Packet<ClientGamePacketListener> packet = (Packet<ClientGamePacketListener>) MFRNetwork.CHANNEL.toVanillaPacket(message, NetworkDirection.PLAY_TO_CLIENT);
+		Packet<ClientGamePacketListener> packet = (Packet<ClientGamePacketListener>) (Packet<?>) new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket((net.minecraft.network.protocol.common.custom.CustomPacketPayload) message);
 		ClientPacketListener listener = mc().getConnection();
 		Throwable[] thrown = new Throwable[1];
 		Thread thread = new Thread(() -> {
@@ -503,7 +501,7 @@ public final class ClientHarness {
 	@SuppressWarnings("unchecked")
 	private static void deliverHere(Object message)
 	{
-		Packet<ClientGamePacketListener> packet = (Packet<ClientGamePacketListener>) MFRNetwork.CHANNEL.toVanillaPacket(message, NetworkDirection.PLAY_TO_CLIENT);
+		Packet<ClientGamePacketListener> packet = (Packet<ClientGamePacketListener>) (Packet<?>) new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket((net.minecraft.network.protocol.common.custom.CustomPacketPayload) message);
 		packet.handle(mc().getConnection());
 	}
 
@@ -667,7 +665,7 @@ public final class ClientHarness {
 			for (int i = 0; i < 10; i++)
 				MFRNetwork.sendToServer(new ResearchPurchasePacket(spamResearch));
 			mc().level.disconnect();
-			mc().clearLevel();
+			mc().disconnect();
 			mc().setScreen(new TitleScreen());
 			return true;
 		});

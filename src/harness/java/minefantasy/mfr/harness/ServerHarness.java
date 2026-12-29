@@ -125,7 +125,7 @@ public final class ServerHarness {
 				player.getInventory().items.set(i, new ItemStack(Items.COBBLESTONE, 1 + i));
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.setDamageValue(37);
-		sword.setHoverName(net.minecraft.network.chat.Component.literal("harness blade"));
+		sword.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("harness blade"));
 		player.setItemSlot(EquipmentSlot.OFFHAND, sword);
 		Stamina.refill(player);
 		String research = StringArgumentType.getString(context, "research");
@@ -170,8 +170,8 @@ public final class ServerHarness {
 			{
 				ItemStack stack = inventory.getItem(i);
 				out.append(i).append('=').append(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).append('x').append(stack.getCount());
-				if (stack.getTag() != null)
-					out.append('#').append(Integer.toHexString(stack.getTag().hashCode()));   // damage, name, enchantments...
+				if (!stack.getComponentsPatch().isEmpty())
+					out.append('#').append(Integer.toHexString(stack.getComponentsPatch().toString().hashCode()));   // damage, name, enchantments...
 				out.append(' ');
 			}
 		return out.length() == 0 ? "(empty)" : out.toString().trim();

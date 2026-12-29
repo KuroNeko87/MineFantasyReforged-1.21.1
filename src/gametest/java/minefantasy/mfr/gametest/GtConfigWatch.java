@@ -22,7 +22,7 @@ import net.neoforged.fml.loading.FMLPaths;
  * them off; the log shows the reload in that second). In the development server only, MineFantasy's common config
  * file is no longer watched, so the values the tests set stay set. Nothing of this is in the released jar.
  */
-@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, bus = EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class GtConfigWatch {
 
 	private GtConfigWatch() {}

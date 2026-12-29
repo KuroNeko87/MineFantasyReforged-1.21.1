@@ -92,7 +92,7 @@ public final class StationTests {
 			CarpenterRecipe recipe = null;
 			ItemStack tool = ItemStack.EMPTY;
 			// recipes that need research first, so the research check runs; any other recipe as a fallback
-			List<CarpenterRecipe> candidates = new ArrayList<>(helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.CARPENTER.get()));
+			List<CarpenterRecipe> candidates = new ArrayList<>(MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.CARPENTER.get()));
 			candidates.sort((a, b) -> Boolean.compare(a.getResearch().isEmpty(), b.getResearch().isEmpty()));
 			for (CarpenterRecipe candidate : candidates)
 			{
@@ -112,7 +112,7 @@ public final class StationTests {
 			}
 			if (recipe == null)
 				throw new NoSuchFieldException("no carpenter recipe with research and a tool could be laid out");
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			float step = Math.max(0.2F, ToolHelper.getCrafterEfficiency(tool));
 
 			// research not known yet: the click wears the tool but adds nothing
@@ -149,7 +149,7 @@ public final class StationTests {
 				problems.add("progress " + rawProgress.getFloat(bench) + " after " + (strokes - 1) + " strokes, 1.12.2 " + (strokes - 1) * step);
 			if (!bench.getInventory().getStackInSlot(CarpenterBlockEntity.OUTPUT).isEmpty())
 				problems.add("finished before " + strokes + " strokes");
-			BlockEntity copy = BlockEntity.loadStatic(pos, bench.getBlockState(), bench.saveWithFullMetadata());
+			BlockEntity copy = BlockEntity.loadStatic(pos, bench.getBlockState(), bench.saveWithFullMetadata(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
 			if (!(copy instanceof CarpenterBlockEntity reloaded) || rawProgress.getFloat(reloaded) != rawProgress.getFloat(bench))
 				problems.add("progress lost through save/reload");
 			lastHit.setLong(bench, -100L);
@@ -197,7 +197,7 @@ public final class StationTests {
 			lit.setAccessible(true);
 			tick.setAccessible(true);
 			AlloyRecipe recipe = null;
-			for (AlloyRecipe candidate : level.getRecipeManager().getAllRecipesFor(MFRRecipes.ALLOY.get()))
+			for (AlloyRecipe candidate : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.ALLOY.get()))
 			{
 				if (candidate.getCrucibleTier() > crucible.getTier())
 					continue;
@@ -225,7 +225,7 @@ public final class StationTests {
 				throw new NoSuchFieldException("no tier-0 alloy could be laid out");
 			if (!recipe.getResearch().isEmpty())
 				crucible.setKnownResearch(Set.of(recipe.getResearch()));
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			int[] before = counts(crucible.getInventory(), CrucibleBlockEntity.OUTPUT);
 			ItemStack expected = recipe.getResult(minefantasy.mfr.recipe.CraftingGrid.of(crucible.getInventory(), 3, 3));
 
@@ -318,7 +318,7 @@ public final class StationTests {
 			if (!(level.getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery))
 				throw new NoSuchFieldException("no bloomery block entity");
 			BloomeryRecipe recipe = null;
-			for (BloomeryRecipe candidate : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BLOOMERY.get()))
+			for (BloomeryRecipe candidate : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BLOOMERY.get()))
 				if (candidate.getIngredient().getItems().length > 0)
 				{
 					recipe = candidate;
@@ -335,7 +335,7 @@ public final class StationTests {
 				throw new NoSuchFieldException("no bloomery recipe or carbon item");
 			if (!recipe.getResearch().isEmpty())
 				bloomery.setKnownResearch(Set.of(recipe.getResearch()));
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			int ore = 3;
 			int uses = SmithingData.getCarbonUses(new ItemStack(carbon));
 			int needed = (int) Math.ceil(ore / (float) uses);
@@ -530,7 +530,7 @@ public final class StationTests {
 					|| !(level.getBlockEntity(cruciblePos) instanceof CrucibleBlockEntity crucible))
 				throw new NoSuchFieldException("blast furnace block entities missing");
 			BlastFurnaceRecipe recipe = null;
-			for (BlastFurnaceRecipe candidate : level.getRecipeManager().getAllRecipesFor(MFRRecipes.BLAST_FURNACE.get()))
+			for (BlastFurnaceRecipe candidate : MFRRecipes.all(level.getRecipeManager(), MFRRecipes.BLAST_FURNACE.get()))
 				if (candidate.getIngredient().getItems().length > 0)
 				{
 					recipe = candidate;
@@ -545,7 +545,7 @@ public final class StationTests {
 				}
 			if (recipe == null || fuel == null)
 				throw new NoSuchFieldException("no blast furnace recipe or blast fuel / carbon item");
-			what = recipe.getId().toString();
+			what = Gt.recipeId(helper, recipe).toString();
 			if (!recipe.getResearch().isEmpty())
 				chamber.setKnownResearch(Set.of(recipe.getResearch()));
 			chamber.getInventory().setStackInSlot(BlastFurnaceBlockEntity.CARBON, new ItemStack(fuel));

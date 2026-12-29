@@ -53,7 +53,7 @@ import java.util.Optional;
  *  "result_state": {"block": "minecraft:oak_slab", "properties": {"type": "bottom"}},
  *  "progressive": {"property": "bites", "increment": true}                    (each use steps the property; the
  *                                                                              result comes at max_progress),
- *  "consumables": [{"item": "minefantasyreforged:nail", "count": 1}], "offhand": {...}, "drop": {"item": ...},
+ *  "consumables": [{"item": "minefantasyreforged:nail", "count": 1}], "offhand": {...}, "drop": {"id": ...},
  *  "drop_on_progress": false, "max_progress": 4, "sound": "minefantasyreforged:block.sawcarpenter",
  *  "research": "", "skill": "construction", "skill_xp": 1, "vanilla_xp": 0.2}
  * </pre>

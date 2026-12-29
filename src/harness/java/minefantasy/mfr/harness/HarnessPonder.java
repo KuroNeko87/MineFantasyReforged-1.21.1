@@ -119,7 +119,7 @@ final class HarnessPonder {
 		CompoundTag nbt;
 		try (InputStream in = resource.get().open())
 		{
-			nbt = NbtIo.read(new DataInputStream(new GZIPInputStream(in)), new NbtAccounter(0x2000000L));
+			nbt = NbtIo.read(new DataInputStream(new GZIPInputStream(in)), NbtAccounter.create(0x2000000L));
 		}
 		catch (Exception e)
 		{

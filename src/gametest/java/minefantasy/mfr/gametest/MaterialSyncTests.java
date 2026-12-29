@@ -23,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.network.NetworkDirection;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
@@ -99,7 +98,7 @@ public final class MaterialSyncTests {
 		{
 			raw.release();
 		}
-		if (Gt.indexOf(new CustomMaterialRegistry.SyncPacket(List.of()), NetworkDirection.PLAY_TO_CLIENT) < 0)
+		if (Gt.indexOf(new CustomMaterialRegistry.SyncPacket(List.of())) < 0)
 			problems.add("material SyncPacket is not registered as a server-to-client message");
 		Gt.check(helper, "materialPacketRoundTrip", problems, sent.size() + " materials");
 	}

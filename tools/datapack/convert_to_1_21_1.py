@@ -524,7 +524,7 @@ def convert_item_predicate(p, rep, file, where):
 # --------------------------------------------------------------------------------------------- recipes
 
 COOKING = {"minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking"}
-INGREDIENT_KEYS = ("ingredient", "ingredients", "input", "inputs", "catalyst", "pot", "base", "addition", "template")
+INGREDIENT_KEYS = ("ingredient", "ingredients", "input", "inputs", "catalyst", "pot", "base", "addition", "template", "offhand")
 STACK_KEYS = ("result", "burnt", "drop", "output")
 KNOWN_MFR = {"anvil", "carpenter", "kitchen_bench", "special", "salvage", "transformation", "alloy", "quern", "roast",
              "tanner", "bloomery", "big_furnace", "blast_furnace", "timber", "syringe"}

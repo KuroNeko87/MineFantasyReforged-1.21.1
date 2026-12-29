@@ -19,8 +19,10 @@ and verified; R4-07 and R4-08 documented as intentional differences; no expected
 | R9 | final `1.20.1-1.0.0` and publication (needs approval) | 🔨 final files verified (run 20261228-130715); awaits authorization to tag and publish |
 
 ## Toolchain
-Forge 47.3.0, Minecraft 1.20.1, official mappings, ForgeGradle `[6.0.24,6.2)`, Gradle 8.8 (wrapper), JDK 17 from
-`JAVA_HOME` (D-R1-09). Mod id `minefantasyreforged`; version `1.20.1-1.0.0-rc.1` since R7 (D-R1-04).
+1.21.1 port: NeoForge 21.1.269, Minecraft 1.21.1, ModDevGradle 2.0.x, JDK 21 from `JAVA_HOME`; milestones and
+status in `NEOFORGE_1.21.1_PLAN.md` (N1 compiled and committed; N2 data and N3 tests ported, sandbox-verified,
+awaiting the first device checkpoint). 1.20.1 baseline: Forge 47.3.0, ForgeGradle `[6.0.24,6.2)`, Gradle 8.8, JDK 17
+(D-R1-09). Mod id `minefantasyreforged`.
 
 ## Upstream
 TeamMFR/MineFantasyReforged, branch `1.12.2`, commit `576878160908bc491252ba4cc88f2003a8b509aa` (v0.3.9), GPL-3.0.

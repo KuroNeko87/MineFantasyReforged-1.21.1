@@ -35,7 +35,7 @@ import java.util.Set;
  * Farmer's Delight (I3). Uses no Farmer's Delight classes: its knife tool actions are plain Forge ItemAbilities and its
  * block tag is just a tag id, so nothing here can fail when it isn't installed.
  * <ul>
- * <li>MineFantasy knives are FD knives through the tags {@code forge:tools/knives} (cutting board) and
+ * <li>MineFantasy knives are FD knives through the tags {@code c:tools/knife} (cutting board) and
  * {@code farmersdelight:tools/knives} (straw, slicing). With FD on, they also mine FD's knife blocks at tool speed
  * and answer FD's knife tool actions (CrafterToolItem).</li>
  * <li>Optional progression ([compat] farmersDelightProgression, off): a loaded recipe

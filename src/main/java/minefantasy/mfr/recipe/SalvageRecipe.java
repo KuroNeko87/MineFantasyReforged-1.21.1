@@ -39,7 +39,7 @@ import java.util.List;
  * Salvage recipe (1.12.2 SalvageRecipeStandard/Shared): what an item breaks back down into on the salvage bench.
  * <pre>
  * {"type": "minefantasyreforged:salvage", "ingredient": {...},
- *  "outputs": [{"item": "minefantasyreforged:bar", "count": 3, "material_type": "metal_material"}, {"item": "minecraft:stick"}]}
+ *  "outputs": [{"id": "minefantasyreforged:bar", "count": 3, "material_type": "metal_material"}, {"id": "minecraft:stick"}]}
  * </pre>
  * An output with a "material_type" takes the salvaged item's material of that type (its main one first, else its haft).
  */

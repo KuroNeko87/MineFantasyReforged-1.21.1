@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-MineFantasy Reforged 1.20.1 port: asset/data converter.
+MineFantasy Reforged 1.20.1 port: asset/data converter (historical: it writes the Forge 1.20.1 formats; for 1.21.1,
+run its data output through tools/datapack/convert_to_1_21_1.py).
 
     python tools/convert_assets.py <path to the MineFantasyReforged 1.12.2 checkout>
 

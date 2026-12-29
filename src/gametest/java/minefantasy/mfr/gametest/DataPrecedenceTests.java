@@ -181,7 +181,7 @@ public final class DataPrecedenceTests {
 		});
 
 		// random_drops: additive, in precedence order
-		String drop = "{\"tool\": \"trow\", \"block\": \"minecraft:sponge\", \"drop\": {\"item\": \"%s\"}, \"chance\": 1.0}";
+		String drop = "{\"tool\": \"trow\", \"block\": \"minecraft:sponge\", \"drop\": {\"id\": \"%s\"}, \"chance\": 1.0}";
 		List<RandomDrops.Entry> drops = RandomDrops.parse(sorted(file(pack, drop.formatted("minecraft:carrot")), file(builtIn, drop.formatted("minecraft:apple")),
 				file(later, drop.formatted("minecraft:potato"))));
 		List<Item> order = drops.stream().map(e -> e.drop().getItem()).toList();
@@ -257,7 +257,7 @@ public final class DataPrecedenceTests {
 			for (SourcedJson file : builtIn(manager, kind))
 			{
 				JsonObject json = file.json().getAsJsonObject();
-				for (ItemStack stack : Ingredient.fromJson(json.get("ingredient")).getItems())
+				for (ItemStack stack : minefantasy.mfr.util.MFRJson.ingredient(json.get("ingredient")).getItems())
 				{
 					checked++;
 					String actual = describeLookup(kind, stack);
@@ -269,7 +269,7 @@ public final class DataPrecedenceTests {
 		for (SourcedJson file : builtIn(manager, "random_drops"))
 		{
 			JsonObject json = file.json().getAsJsonObject();
-			Item drop = BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(GsonHelper.getAsJsonObject(json, "drop"), "item")));
+			Item drop = BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(GsonHelper.getAsJsonObject(json, "drop"), "id")));
 			float chance = GsonHelper.getAsFloat(json, "chance");
 			checked++;
 			if (RandomDrops.getEntries().stream().noneMatch(e -> e.drop().is(drop) && e.chance() == chance))

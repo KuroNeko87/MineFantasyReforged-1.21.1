@@ -8,56 +8,50 @@
 package minefantasy.mfr.gametest;
 
 import minefantasy.mfr.MineFantasyReforged;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.network.NetworkDirection;
-import net.neoforged.neoforge.network.NetworkEvent;
-import net.neoforged.neoforge.network.NetworkRegistry;
-import net.neoforged.neoforge.network.simple.SimpleChannel;
-
-import java.util.function.Supplier;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.HandlerThread;
 
 /**
- * Calibration for the thread tests: a test-only channel whose handler records the thread it runs on, without
- * queueing. Gt.receiveOffThread is only trusted when this packet, delivered the same way, is handled on the delivering
- * thread. Accepts a missing or different version on the other side, so it never blocks a connection.
+ * Calibration for the thread tests: a test-only payload whose handler records the thread it runs on, without
+ * queueing (it runs on the network thread). Gt.receiveOffThread is only trusted when this payload, delivered the same
+ * way, is handled on the delivering thread. Optional, so it never blocks a connection.
  */
-@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = MineFantasyReforged.MOD_ID)
 public final class GtProbe {
 
-	static SimpleChannel channel;
+	static volatile boolean registered;
 	static volatile String lastThread;
 
 	private GtProbe() {}
 
 	@SubscribeEvent
-	public static void setup(FMLCommonSetupEvent event)
+	public static void register(RegisterPayloadHandlersEvent event)
 	{
-		event.enqueueWork(() -> {
-			channel = NetworkRegistry.newSimpleChannel(MineFantasyReforged.id("gt_probe"), () -> "1", version -> true, version -> true);
-			channel.messageBuilder(Probe.class, 0, NetworkDirection.PLAY_TO_SERVER).encoder(Probe::encode).decoder(Probe::decode)
-					.consumerNetworkThread(Probe::handle).add();
-		});
+		event.registrar("1").optional().executesOn(HandlerThread.NETWORK).playToServer(Probe.TYPE, Probe.STREAM_CODEC, Probe::handle);
+		registered = true;
 	}
 
-	public record Probe() {
-		void encode(FriendlyByteBuf buf)
+	public record Probe() implements CustomPacketPayload {
+
+		public static final Type<Probe> TYPE = new Type<>(MineFantasyReforged.id("gt_probe"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Probe> STREAM_CODEC = StreamCodec.unit(new Probe());
+
+		@Override
+		public Type<Probe> type()
 		{
+			return TYPE;
 		}
 
-		static Probe decode(FriendlyByteBuf buf)
-		{
-			return new Probe();
-		}
-
-		/** Runs where Forge dispatches it: never queued */
-		void handle(Supplier<NetworkEvent.Context> context)
+		/** Runs where NeoForge dispatches it: never queued */
+		void handle(IPayloadContext context)
 		{
 			lastThread = Thread.currentThread().getName();
-			context.get().setPacketHandled(true);
 		}
 	}
 }

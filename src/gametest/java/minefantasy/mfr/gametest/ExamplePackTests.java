@@ -26,7 +26,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -64,7 +63,7 @@ public final class ExamplePackTests {
 
 		boolean conditionsOnly()
 		{
-			return json.keySet().equals(java.util.Set.of("conditions"));
+			return json.keySet().equals(java.util.Set.of("neoforge:conditions"));
 		}
 	}
 
@@ -102,7 +101,7 @@ public final class ExamplePackTests {
 
 	private static boolean conditionsMet(JsonObject json)
 	{
-		return !json.has("conditions") || CraftingHelper.processConditions(json, "conditions", ICondition.IContext.EMPTY);
+		return !json.has("neoforge:conditions") || minefantasy.mfr.util.MFRJson.conditionsMatch(json, ICondition.IContext.EMPTY);
 	}
 
 	@GameTest(template = "empty")
@@ -113,15 +112,15 @@ public final class ExamplePackTests {
 		int loaded = 0, skipped = 0;
 		for (PackFile file : files(problems))
 		{
-			if (!file.path().startsWith("recipes/"))
+			if (!file.path().startsWith("recipe/"))
 				continue;
-			ResourceLocation id = file.id("recipes");
+			ResourceLocation id = file.id("recipe");
 			if (file.namespace().equals(MineFantasyReforged.MOD_ID) && server.getRecipeManager().byKey(id).isEmpty())
 				problems.add(id + ": overrides or removes a built-in recipe that doesn't exist");
 			if (!conditionsMet(file.json()))
 			{
 				skipped++;
-				if (!file.conditionsOnly() && !file.json().toString().contains("forge:mod_loaded"))
+				if (!file.conditionsOnly() && !file.json().toString().contains("neoforge:mod_loaded"))
 					problems.add(id + ": conditions not met although it doesn't depend on an absent mod");
 				continue;
 			}
@@ -133,9 +132,10 @@ public final class ExamplePackTests {
 					problems.add(id + ": unknown recipe type " + file.json().get("type"));
 					continue;
 				}
-				Recipe<?> recipe = serializer.fromJson(id, file.json(), ICondition.IContext.EMPTY);
-				Recipe<?> copy = roundTrip(serializer, id, recipe);
-				if (copy == null || !copy.getId().equals(id) || copy.getType() != recipe.getType()
+				Recipe<?> recipe = serializer.codec().codec().parse(net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,
+						server.registryAccess()), file.json()).getOrThrow(com.google.gson.JsonParseException::new);
+				Recipe<?> copy = roundTrip(helper, serializer, recipe);
+				if (copy == null || copy.getType() != recipe.getType()
 						|| !net.minecraft.world.item.ItemStack.matches(copy.getResultItem(server.registryAccess()), recipe.getResultItem(server.registryAccess())))
 					problems.add(id + ": changed in the network round trip");
 				loaded++;
@@ -151,13 +151,13 @@ public final class ExamplePackTests {
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static Recipe<?> roundTrip(RecipeSerializer serializer, ResourceLocation id, Recipe<?> recipe)
+	private static Recipe<?> roundTrip(GameTestHelper helper, RecipeSerializer serializer, Recipe<?> recipe)
 	{
-		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+		net.minecraft.network.RegistryFriendlyByteBuf buf = RoundTripTests.buffer(helper);
 		try
 		{
-			serializer.toNetwork(buf, recipe);
-			return serializer.fromNetwork(id, buf);
+			serializer.streamCodec().encode(buf, recipe);
+			return (Recipe<?>) serializer.streamCodec().decode(buf);
 		}
 		finally
 		{

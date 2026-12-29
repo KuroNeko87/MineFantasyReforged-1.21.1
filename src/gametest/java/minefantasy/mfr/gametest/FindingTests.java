@@ -78,7 +78,7 @@ public class FindingTests {
 		List<String> problems = new ArrayList<>();
 		ItemStack input = new ItemStack(Items.FLINT_AND_STEEL);
 		SalvageRecipe found = null;
-		for (SalvageRecipe recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(MFRRecipes.SALVAGE.get()))
+		for (SalvageRecipe recipe : MFRRecipes.all(helper.getLevel().getRecipeManager(), MFRRecipes.SALVAGE.get()))
 			if (recipe.matches(input))
 				found = recipe;
 		if (found == null)
@@ -132,7 +132,7 @@ public class FindingTests {
 		{
 			raw.release();
 		}
-		if (Gt.indexOf(new ArmourWeights.SyncPacket(java.util.Map.of()), net.neoforged.neoforge.network.NetworkDirection.PLAY_TO_CLIENT) < 0)
+		if (Gt.indexOf(new ArmourWeights.SyncPacket(java.util.Map.of())) < 0)
 			problems.add("ArmourWeights.SyncPacket is not registered as a server-to-client message");
 		Gt.check(helper, "armourWeightsSynced", problems, "handler, registration and round trip");
 	}

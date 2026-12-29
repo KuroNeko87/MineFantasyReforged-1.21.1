@@ -67,7 +67,7 @@ for kind, name in reg.blocks:
     for rel in (f"blockstates/{name}.json",) + (() if kind == "blockOnly" else (f"models/item/{name}.json",)):
         if not os.path.exists(os.path.join(assets, rel)):
             errors.append(f"block {name}: missing {rel}")
-    if name not in ("crucible_mythic", "crucible_master", "component", "world_gen_marker") and kind not in ("cake", "pie", "cheese", "firepit") and not os.path.exists(os.path.join(OUT, "data", MODID, "loot_tables", "blocks", name + ".json")):
+    if name not in ("crucible_mythic", "crucible_master", "component", "world_gen_marker") and kind not in ("cake", "pie", "cheese", "firepit") and not os.path.exists(os.path.join(OUT, "data", MODID, "loot_table", "blocks", name + ".json")):
         errors.append(f"block {name}: missing loot table")
     if f"block.{MODID}.{name}" not in lang:
         errors.append(f"block {name}: no en_us name")
@@ -82,7 +82,7 @@ def items_in(data):
     found = []
     if isinstance(data, dict):
         for k, v in data.items():
-            if k in ("item", "name") and isinstance(v, str) and ":" in v:
+            if k in ("item", "id", "name") and isinstance(v, str) and ":" in v:
                 found.append(v)
             elif k == "Name" and isinstance(v, str):
                 found.append(v)
@@ -94,8 +94,8 @@ def items_in(data):
     return found
 
 
-for root in (os.path.join(OUT, "data", MODID, "recipes"), os.path.join(OUT, "data", MODID, "loot_tables"),
-             os.path.join(OUT, "data", MODID, "worldgen"), os.path.join(OUT, "data", "minecraft", "recipes")):
+for root in (os.path.join(OUT, "data", MODID, "recipe"), os.path.join(OUT, "data", MODID, "loot_table"),
+             os.path.join(OUT, "data", MODID, "worldgen"), os.path.join(OUT, "data", "minecraft", "recipe")):
     for path, d in all_json(root):
         for ref in items_in(d):
             if ref.startswith(MODID + ":") and ref not in reg.ids and "/" not in ref:
@@ -104,12 +104,15 @@ for root in (os.path.join(OUT, "data", MODID, "recipes"), os.path.join(OUT, "dat
                     continue
                 errors.append(f"{path}: unknown id {ref}")
 
+ENTITY_IDS = set(re.findall(r'ENTITIES\.register\("([a-z0-9_]+)"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "main", "java", "minefantasy", "mfr", "init", "MFREntities.java"), encoding="utf-8").read()))
 for path, d in all_json(os.path.join(OUT, "data")):
     if "/tags/" in path.replace("\\", "/"):
         for v in d["values"]:
             if isinstance(v, dict):
                 continue  # optional entries ({"id": ..., "required": false}) may point at later milestones
             if v.startswith(MODID + ":") and v not in reg.ids:
+                if "/entity_type/" in path.replace("\\", "/") and v.split(":")[1] in ENTITY_IDS:
+                    continue
                 if "/damage_type/" in path.replace("\\", "/") and os.path.exists(
                         os.path.join(OUT, "data", MODID, "damage_type", v.split(":")[1] + ".json")):
                     continue
@@ -126,13 +129,13 @@ if os.path.exists(kfile):
         for page in e["pages"]:
             if page["type"] == "image" and not exists_texture(page["texture"].replace("textures/", "").removesuffix(".png")):
                 errors.append(f"knowledge {e['name']}: missing image {page['texture']}")
-        icon = e.get("icon", {}).get("item", "")
+        icon = e.get("icon", {}).get("id", "")
         if icon.startswith(MODID + ":") and icon not in reg.ids:
             errors.append(f"knowledge {e['name']}: unknown icon {icon}")
         for key in (f"knowledge.{e['name']}", f"knowledge.{e['name']}.desc"):
             if key not in lang:
                 errors.append(f"knowledge {e['name']}: no en_us {key}")
-    adv_dir = os.path.join(OUT, "data", MODID, "advancements")
+    adv_dir = os.path.join(OUT, "data", MODID, "advancement")
     unlocked = {e["name"] for e in entries if e.get("unlocked")}
     for path, d in all_json(adv_dir):
         for crit in d.get("criteria", {}).values():
@@ -144,7 +147,7 @@ if os.path.exists(kfile):
         parent = d.get("parent")
         if parent and not os.path.exists(os.path.join(adv_dir, parent.split(":")[1] + ".json")):
             errors.append(f"{path}: unknown parent {parent}")
-    artefact_dir = os.path.join(OUT, "data", MODID, "tags", "items", "artefacts")
+    artefact_dir = os.path.join(OUT, "data", MODID, "tags", "item", "artefacts")
     for f in os.listdir(artefact_dir):
         if f[:-5] not in names:
             errors.append(f"artefact tag {f} has no research entry")
