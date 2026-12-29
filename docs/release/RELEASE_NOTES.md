@@ -26,7 +26,8 @@ data (materials, heat, quality and similar) can be lost. Worlds from 1.12.2 can'
 
 The checksums are in `SHA256SUMS` and `SHA512SUMS`. SHA-256 of the jar: `a476e047f7ea19e0f7cea3bc206b8a57649d52bf846d04f695531ec54f50f2fe`.
 
-This release passed the full verification run 20261229-042529 (build, GameTests, dedicated servers, clients,
+The published jar was downloaded again and its SHA-256 matches. This release passed the full verification run
+20261229-042529 (build, GameTests, dedicated servers, clients,
 optional mods, JEI, Ponder, datapacks, reproducible artifacts) and differs from the verified candidate of run
 20261229-033348 only in its version; the candidate also passed the NeoForge 21.1.206, 21.1.243 and 21.1.205 checks.
 

@@ -1,8 +1,7 @@
 # Project status
 
-**Current state (2026-12-29): 1.21.1 NeoForge port, N4 closed (checkpoint 20261229-022009 and test pack); N5:
-final `1.21.1-1.0.0` files verified (run 20261229-042529), publication awaits authorization; NeoForge `[21.1.206,)`
-(D-N5-01). Milestones:
+**Current state (2026-12-29): 1.21.1 NeoForge port, N4 closed (checkpoint 20261229-022009 and test pack); N5
+closed: `1.21.1-1.0.0` published (tag `v1.21.1-1.0.0`, D-N5-04); NeoForge `[21.1.206,)` (D-N5-01). Milestones:
 `NEOFORGE_1.21.1_PLAN.md`. The 1.20.1 port was published as `1.20.1-1.0.0`; the record below is its release phase.**
 
 1.20.1 release phase (2026-12-28): RP closed (D-RP-03): Ponder is supported, with 23 scenes, bundled through Jar-in-Jar. R7 closed (D-R7-02): candidate `1.20.1-1.0.0-rc.1`, Forge `[47.1.32,)` (D-R7-01), verified in run 20261228-121008 and a manual client check; not published. Release scope frozen (D-R8-04). R8 closed (D-R8-06): the final 1.20.1-1.0.0 files of run 20261228-130715 are verified; R9 (tag and publish) awaits the maintainer's authorization. Next: the 1.21.1 NeoForge port. All approved findings fixed
