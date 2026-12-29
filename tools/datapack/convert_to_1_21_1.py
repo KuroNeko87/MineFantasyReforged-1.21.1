@@ -249,6 +249,7 @@ FORGE_TAGS = {
     "bookshelves": "bookshelves", "dyes": "dyes", "enchanting_fuels": "enchanting_fuels",
     "dough": "foods/dough", "dough/wheat": "foods/dough/wheat", "fruits": "foods/fruit", "milk": "drinks/milk",
     "milk/milk": "drinks/milk", "cooked_meats": "foods/cooked_meat", "raw_meats": "foods/raw_meat",
+    "cooked_meat": "foods/cooked_meat", "raw_meat": "foods/raw_meat",
     "vegetables": "foods/vegetable", "cooked_fishes": "foods/cooked_fish", "raw_fishes": "foods/raw_fish",
     "berries": "foods/berry", "bread": "foods/bread", "cookies": "foods/cookie",
 }

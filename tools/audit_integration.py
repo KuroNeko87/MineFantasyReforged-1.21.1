@@ -77,6 +77,18 @@ items = open(os.path.join(JAVA, "minefantasy", "mfr", "init", "MFRItems.java"), 
 weapons = re.findall(r'weapon\("([a-z_]+)", WeaponType', items)
 check(f"Better Combat attributes for all {len(weapons)} weapons",
       [w for w in weapons if not os.path.isfile(os.path.join(DATA, "weapon_attributes", w + ".json"))])
+# ... and for the axes and scythes Better Combat's id fallback gave its axe and scythe on 1.20.1: on 1.21.1 that fallback
+# only sees an item's stored attribute component, which MineFantasy's digging tools leave empty (D-N4-02)
+tools = re.findall(r'digTool\("([a-z_]+)", DigTool\.(AXE|SCYTHE)\b', items)
+preset_problems = []
+for tool, kind in tools:
+    path = os.path.join(DATA, "weapon_attributes", tool + ".json")
+    want = "bettercombat:" + kind.lower()
+    if not os.path.isfile(path):
+        preset_problems.append(f"{tool}: no file")
+    elif json.load(open(path, encoding="utf-8")).get("parent") != want:
+        preset_problems.append(f"{tool}: parent is not {want}")
+check(f"Better Combat axe/scythe presets for all {len(tools)} digging axes and scythes", preset_problems)
 
 # 6. LSO insulation for every armour piece
 lang = json.load(open(os.path.join(RES, "assets", "minefantasyreforged", "lang", "en_us.json"), encoding="utf-8"))

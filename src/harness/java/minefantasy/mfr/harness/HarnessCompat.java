@@ -42,7 +42,9 @@ import java.util.Map;
  * exactly when it is active; the progression replacements stay out of the recipe list while that option is off.</li>
  * <li>compat-lso: every MineFantasy file in Legendary Survival Overhaul's data folders was loaded by LSO's own loader
  * (its maps are read by reflection: LSO's classes are never compiled against).</li>
- * <li>compat-bettercombat: Better Combat returns weapon attributes for every MineFantasy weapon_attributes file.</li>
+ * <li>compat-bettercombat: Better Combat returns weapon attributes for every MineFantasy weapon_attributes file; where
+ * a file sets attack_range, Better Combat uses that value (it does when the item's attribute component has no entity
+ * reach modifier: MineFantasy supplies its modifiers per stack, so the 1.20.1 ranges hold).</li>
  * </ul>
  * Runs 40 ticks after the server started, after the mods' own start-up work.
  */
@@ -234,8 +236,11 @@ public final class HarnessCompat {
 			return "not installed: inactive (" + files.size() + " weapon_attributes files stay unused)";
 		}
 		Method attributes = Class.forName("net.bettercombat.logic.WeaponRegistry").getMethod("getAttributes", ItemStack.class);
+		Method attackRange = Class.forName("net.bettercombat.api.WeaponAttributes").getMethod("attackRange");
+		Method hasRange = Class.forName("net.bettercombat.logic.EntityAttributeHelper").getMethod("itemHasRangeAttribute", ItemStack.class);
 		int found = 0;
 		int missing = 0;
+		int ranged = 0;
 		for (ResourceLocation id : files)
 		{
 			Item item = BuiltInRegistries.ITEM.get(id);
@@ -244,13 +249,44 @@ public final class HarnessCompat {
 				problems.add("weapon_attributes/" + id.getPath() + " names no registered item");
 				continue;
 			}
-			if (attributes.invoke(null, new ItemStack(item)) != null)
-				found++;
-			else if (missing++ < 3)
-				problems.add(id + " has no Better Combat attributes");
+			ItemStack stack = new ItemStack(item);
+			Object attr = attributes.invoke(null, stack);
+			if (attr == null)
+			{
+				if (missing++ < 3)
+					problems.add(id + " has no Better Combat attributes");
+				continue;
+			}
+			found++;
+			Double range = fileAttackRange(id);
+			if (range == null)
+				continue;
+			ranged++;
+			double used = (Double) attackRange.invoke(attr);
+			if (Math.abs(used - range) > 1e-6)
+				problems.add(id + ": Better Combat attack_range " + used + ", file " + range);
+			if ((Boolean) hasRange.invoke(null, stack))
+				problems.add(id + ": Better Combat sees an entity reach modifier and ignores attack_range");
 		}
 		if (missing > 3)
 			problems.add((missing - 3) + " more weapons without Better Combat attributes");
-		return "installed: Better Combat attributes for " + found + "/" + files.size() + " MineFantasy weapons";
+		return "installed: Better Combat attributes for " + found + "/" + files.size() + " MineFantasy weapons and tools, attack_range used for " + ranged;
+	}
+
+	/** attributes.attack_range of MineFantasy's own weapon_attributes file, or null when it sets none */
+	private static Double fileAttackRange(ResourceLocation id)
+	{
+		ResourceLocation file = ResourceLocation.fromNamespaceAndPath(MFR, "weapon_attributes/" + id.getPath() + ".json");
+		try (var reader = server.getResourceManager().getResourceOrThrow(file).openAsReader())
+		{
+			com.google.gson.JsonObject json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+			if (!json.has("attributes") || !json.getAsJsonObject("attributes").has("attack_range"))
+				return null;
+			return json.getAsJsonObject("attributes").get("attack_range").getAsDouble();
+		}
+		catch (java.io.IOException e)
+		{
+			return null;
+		}
 	}
 }

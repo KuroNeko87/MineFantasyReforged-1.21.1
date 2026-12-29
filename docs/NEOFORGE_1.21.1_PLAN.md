@@ -1,6 +1,6 @@
 # MineFantasy Reforged: 1.21.1 NeoForge port plan
 
-Status: N3 (tests and tooling ported), 2026-12-28. Maintainer: KuroNeko87.
+Status: N4 (integrations), 2026-12-29. Maintainer: KuroNeko87.
 
 ## Baseline
 The published 1.20.1 port, tag `v1.20.1-1.0.0`
@@ -52,6 +52,8 @@ Each ends with a checkpoint run; tests run only at checkpoints (targeted checks 
   their 1.21.1 versions, with V5 and J-jei; Athena/Fusion and KubeJS checked in the maintainer's test pack.
 - **N5 release.** Documentation for 1.21.1, then a candidate, one consolidated verification run, the public
   audit, and the release `1.21.1-1.0.0` after the maintainer's authorization.
+  Documentation includes: README, PORTING, CONTRIBUTING and `integration/` for 1.21.1 (Better Combat 2.x fallback,
+  D-N4-02; connected textures, D-N4-01), and the new-world note for players coming from 1.20.1 (D-N1-05).
 
 ## Rules carried over
 The approval gates (D-R1-16), the privacy and attribution rules, the release scope freeze before a release
